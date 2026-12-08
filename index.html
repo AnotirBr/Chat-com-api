@@ -258,5 +258,229 @@ aside.drawer.open{transform:translateX(0)}
   <aside class="drawer" id="drawer" aria-label="Configurações">
     <div class="drawer-head">
       <h2>Configurações</h2>
-      <button class="btn icon" id="closeCfgBtn" type
-        
+      <button class="btn icon" id="closeCfgBtn" type="button" aria-label="Fechar">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="section">
+        <h3>Conexão &amp; API</h3>
+        <div class="row">
+          <button class="btn" id="presetNexa" type="button">CloudNexaPro</button>
+          <button class="btn" id="presetAnthropic" type="button">Anthropic Oficial</button>
+        </div>
+        <div class="field">
+          <label for="baseUrl">Base URL (endpoint)</label>
+          <input id="baseUrl" type="url" placeholder="https://cloudnexapro.site/api/public">
+          <p class="hint">Resolve automaticamente para <code>/v1/messages</code>. Para localhost, use <code>http://localhost:3000/api</code>.</p>
+        </div>
+        <div class="field">
+          <label for="apiKey">Token / Chave da API</label>
+          <input id="apiKey" type="password" autocomplete="off" placeholder="Cole sua chave (NEXA ou sk-ant-...)">
+        </div>
+        <label class="check">
+          <input id="persistKey" type="checkbox">
+          Salvar chave neste navegador (localStorage)
+        </label>
+        <div class="row">
+          <div class="field">
+            <label for="authMode">Autenticação</label>
+            <select id="authMode">
+              <option value="bearer">Bearer (Authorization)</option>
+              <option value="x-api-key">x-api-key (Anthropic)</option>
+              <option value="both">Ambos os headers</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="streamMode">Resposta</label>
+            <select id="streamMode">
+              <option value="true">Streaming (tempo real)</option>
+              <option value="false">Completa (JSON)</option>
+            </select>
+          </div>
+        </div>
+        <label class="check">
+          <input id="browserAccess" type="checkbox">
+          Enviar header <code>anthropic-dangerous-direct-browser-access</code>
+        </label>
+      </div>
+
+      <div class="section">
+        <h3>Modelo &amp; Parâmetros</h3>
+        <div class="field">
+          <label for="modelSelect">Modelo</label>
+          <select id="modelSelect">
+            <option value="claude-sonnet-5-5">claude-sonnet-5-5</option>
+            <option value="claude-haiku-5-5">claude-haiku-5-5</option>
+            <option value="claude-opus-5-5">claude-opus-5-5</option>
+            <option value="claude-sonnet-4-5">claude-sonnet-4-5</option>
+            <option value="claude-3-7-sonnet-latest">claude-3-7-sonnet-latest</option>
+            <option value="claude-3-5-sonnet-latest">claude-3-5-sonnet-latest</option>
+            <option value="claude-3-5-haiku-latest">claude-3-5-haiku-latest</option>
+            <option value="__custom__">Personalizado...</option>
+          </select>
+        </div>
+        <div class="field" id="customModelWrap" style="display:none">
+          <label for="customModel">ID do modelo personalizado</label>
+          <input id="customModel" type="text" placeholder="Ex: claude-sonnet-4-20250514">
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="maxTokens">Max Tokens</label>
+            <input id="maxTokens" type="number" min="64" max="64000" step="64" value="2048">
+          </div>
+          <div class="field">
+            <label for="temperature">Temperatura (0 a 1)</label>
+            <input id="temperature" type="number" min="0" max="1" step="0.1" value="0.7">
+          </div>
+        </div>
+        <div class="field">
+          <label for="systemPrompt">System Prompt (opcional)</label>
+          <textarea id="systemPrompt" rows="3" placeholder="Ex: Responda de forma direta em português do Brasil."></textarea>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Vincular ao GitHub</h3>
+        <div class="field">
+          <label for="ghRepo">Repositório (usuario/repo)</label>
+          <input id="ghRepo" type="text" placeholder="seu-usuario/seu-repositorio">
+          <p class="hint">Exibe um atalho no topo e permite salvar conversas direto no repositório.</p>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="ghBranch">Branch</label>
+            <input id="ghBranch" type="text" value="main" placeholder="main">
+          </div>
+          <div class="field">
+            <label for="ghFolder">Pasta</label>
+            <input id="ghFolder" type="text" value="conversas" placeholder="conversas">
+          </div>
+        </div>
+        <div class="field">
+          <label for="ghToken">GitHub Token (PAT opcional)</label>
+          <input id="ghToken" type="password" autocomplete="off" placeholder="ghp_... ou github_pat_...">
+          <p class="hint">Necessário apenas para enviar a conversa ao repo (permissão Contents) ou criar Gist (permissão Gist).</p>
+        </div>
+        <div class="row">
+          <button class="btn" id="saveGhRepoBtn" type="button">Salvar no Repo</button>
+          <button class="btn" id="saveGhGistBtn" type="button">Criar Gist</button>
+        </div>
+        <div class="gh-status" id="ghStatus"></div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+
+  // Storage keys
+  const STORE_CFG = 'claude_chat_cfg_v2';
+  const STORE_CHATS = 'claude_chat_history_v2';
+  const STORE_THEME = 'claude_chat_theme_v2';
+  const STORE_KEY = 'claude_chat_api_key_v2';
+  const STORE_GH_TOKEN = 'claude_chat_gh_token_v2';
+
+  const DEFAULT_CFG = {
+    baseUrl: 'https://cloudnexapro.site/api/public',
+    authMode: 'bearer',
+    browserAccess: false,
+    stream: true,
+    model: 'claude-sonnet-5-5',
+    customModel: '',
+    maxTokens: 2048,
+    temperature: 0.7,
+    systemPrompt: '',
+    persistKey: false,
+    ghRepo: '',
+    ghBranch: 'main',
+    ghFolder: 'conversas'
+  };
+
+  let cfg = loadJSON(STORE_CFG, DEFAULT_CFG);
+  cfg = { ...DEFAULT_CFG, ...cfg };
+  let chats = loadJSON(STORE_CHATS, []);
+  let activeChatId = chats[0]?.id || null;
+  let controller = null;
+
+  // Helpers
+  function loadJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch { return fallback; }
+  }
+  function saveJSON(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+  }
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+  function activeModel() {
+    return cfg.model === '__custom__' ? (cfg.customModel.trim() || 'claude-sonnet-5-5') : cfg.model;
+  }
+  function resolveEndpoint(base) {
+    const clean = (base || '').trim().replace(/\/+$/, '');
+    if (!clean) return 'https://api.anthropic.com/v1/messages';
+    if (clean.endsWith('/v1/messages')) return clean;
+    if (clean.endsWith('/v1')) return clean + '/messages';
+    return clean + '/v1/messages';
+  }
+  function getApiKey() {
+    try {
+      return (cfg.persistKey ? localStorage.getItem(STORE_KEY) : sessionStorage.getItem(STORE_KEY))
+        || sessionStorage.getItem(STORE_KEY) || localStorage.getItem(STORE_KEY) || '';
+    } catch { return ''; }
+  }
+  function setApiKey(val) {
+    const v = val.trim();
+    try {
+      sessionStorage.setItem(STORE_KEY, v);
+      if (cfg.persistKey) localStorage.setItem(STORE_KEY, v);
+      else localStorage.removeItem(STORE_KEY);
+    } catch {}
+  }
+  function getGhToken() {
+    try {
+      return (cfg.persistKey ? localStorage.getItem(STORE_GH_TOKEN) : sessionStorage.getItem(STORE_GH_TOKEN))
+        || sessionStorage.getItem(STORE_GH_TOKEN) || localStorage.getItem(STORE_GH_TOKEN) || '';
+    } catch { return ''; }
+  }
+  function setGhToken(val) {
+    const v = val.trim();
+    try {
+      sessionStorage.setItem(STORE_GH_TOKEN, v);
+      if (cfg.persistKey) localStorage.setItem(STORE_GH_TOKEN, v);
+      else localStorage.removeItem(STORE_GH_TOKEN);
+    } catch {}
+  }
+
+  // Theme
+  function applyTheme(t) {
+    const mode = t || (window.matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', mode);
+    try { localStorage.setItem(STORE_THEME, mode); } catch {}
+  }
+  applyTheme((() => { try { return localStorage.getItem(STORE_THEME); } catch { return null; } })());
+  $('themeBtn').addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+
+  // Drawers
+  function closeOverlays() {
+    $('sidebar').classList.remove('open');
+    $('drawer').classList.remove('open');
+    $('backdrop').classList.remove('show');
+  }
+  $('openSideBtn').addEventListener('click', () => {
+    $('sidebar').classList.add('open');
+    $('backdrop').classList.add('show');
+  });
+  $('closeSideBtn').addEventListener('click', closeOverlays);
+  $('openCfgBtn').addEventListener('click', () => {
+    $('drawer').classList.add('open');
+    $('backdrop').classList.add('show');
+  });
+  $('closeCfgBtn').addEventListener('click', closeOverlays);
+  $('backdrop').addEventListener('click', closeOverl
