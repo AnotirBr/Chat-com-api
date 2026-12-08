@@ -66,6 +66,7 @@ aside.dr{position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);background:
 .hint{font-size:12px;color:var(--mut);margin:0}
 .gl{display:flex;flex-direction:column;gap:4px;max-height:230px;overflow-y:auto}.gi{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;font-size:13.5px}.gi span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gi .btn{padding:4px 8px;font-size:12px}.gi.dir{cursor:pointer}
 .ctx{max-width:860px;margin:0 auto 8px;display:flex;gap:6px;flex-wrap:wrap}.ctx:empty{display:none}.chip{display:inline-flex;gap:6px;align-items:center;background:var(--s2);border:1px solid var(--line);border-radius:999px;padding:3px 6px 3px 10px;font-size:12.5px;max-width:100%}.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chip button{border:0;background:none;color:var(--mut);padding:0 4px}
+.tl{font-size:12.5px;color:var(--mut);margin-bottom:4px}.mch{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow-y:auto}.mch .btn{padding:4px 10px;font-size:12px}
 .mob{display:none}
 @media(max-width:860px){.mob{display:inline-block}aside.side{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%)}aside.side.on{transform:none}}
 </style>
@@ -116,6 +117,9 @@ aside.dr{position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);background:
     </div>
     <div class="sec"><h3>Modelo</h3>
       <div class="f"><label for="model">Modelo</label><input id="model" list="ml" spellcheck="false"><datalist id="ml"><option value="claude-sonnet-5-5"><option value="claude-haiku-5-5"><option value="claude-opus-5-5"><option value="claude-sonnet-4-5"></datalist></div>
+      <div class="row"><button class="btn" id="bm" type="button">Buscar modelos</button><button class="btn" id="det" type="button">Detectar conexão</button></div>
+      <div class="hint" id="mst">Buscar modelos lista o que o serviço oferece. Detectar conexão testa os formatos e escolhe o que funciona.</div>
+      <div class="mch" id="mch"></div>
       <div class="row">
         <div class="f"><label for="mt">Máx. tokens</label><input id="mt" type="number" min="64" step="64"></div>
         <div class="f"><label for="tp">Temperatura</label><input id="tp" type="number" min="0" max="1" step="0.1"></div>
@@ -128,6 +132,11 @@ aside.dr{position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);background:
   <div class="dh"><h2>GitHub</h2><button class="btn" id="gc" aria-label="Fechar">✕</button></div>
   <div class="db">
     <div class="sec"><h3>Conexão</h3>
+      <div class="row">
+        <a class="btn p" id="gnew" href="https://github.com/settings/personal-access-tokens/new?name=aggeluscorp&description=Chat%20aggeluscorp&expires_in=30&contents=write" target="_blank" rel="noopener noreferrer" style="text-decoration:none;text-align:center">1. Criar token</a>
+        <button class="btn p" id="gpaste" type="button">2. Colar token</button>
+      </div>
+      <p class="hint">Toque em 1: o GitHub abre com nome, validade de 30 dias e permissão de conteúdo já marcados. Escolha os repositórios (Only select repositories), toque em Generate token e copie. Volte aqui e toque em 2.</p>
       <div class="f"><label for="gt">Token do GitHub</label><input id="gt" type="password" autocomplete="off" placeholder="github_pat_..."></div>
       <label class="chk"><input id="gp" type="checkbox"> Lembrar o token neste aparelho</label>
       <button class="btn p" id="gcn">Conectar e listar repositórios</button>
@@ -137,7 +146,9 @@ aside.dr{position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);background:
       <div class="f"><label for="gr">Repositório</label><select id="gr"><option value="">Conecte primeiro</option></select></div>
       <div class="row"><div class="f"><label for="gb">Branch</label><input id="gb" value="main" spellcheck="false"></div><button class="btn" id="gopen" style="align-self:end">Abrir</button></div>
       <div class="hint" id="gcrumb"></div><div class="gl" id="gl"></div>
-      <button class="btn p" id="gall" type="button">Anexar repositório inteiro ao chat</button>
+      <button class="btn p" id="gconn" type="button">Conectar à conversa (a IA lê e propõe alterações)</button>
+      <button class="btn" id="gall" type="button">Anexar repositório inteiro (modo manual)</button>
+      <p class="hint">Conectado, a própria IA lista e lê os arquivos que precisar, sem você anexar nada. Cada gravação pede a sua confirmação.</p>
     </div>
     <div class="sec"><h3>Adicionar conteúdo</h3>
       <div class="f"><label for="gpth">Caminho do arquivo</label><input id="gpth" placeholder="pasta/arquivo.md" spellcheck="false"></div>
@@ -154,7 +165,7 @@ aside.dr{position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);background:
 const $=id=>document.getElementById(id);
 const K={cfg:'agg_cfg',chats:'agg_chats',theme:'agg_theme',key:'agg_apikey'};
 const NEXA='https://cloudnexapro.site/api/public',ANT='https://api.anthropic.com';
-const D={base:NEXA,fmt:'anthropic',auth:'bearer',stream:'1',ba:'0',model:'claude-sonnet-5-5',mt:2048,tp:0.7,sys:'',pk:false};
+const D={base:NEXA,fmt:'anthropic',auth:'bearer',stream:'1',ba:'0',model:'claude-sonnet-5-5',mt:2048,tp:0.7,sys:'',pk:false,models:[]};
 const lj=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch{return f}};
 const sj=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let cfg={...D,...lj(K.cfg,{})},chats=lj(K.chats,[]),act=chats[0]?.id||null,ctl=null;
@@ -281,6 +292,7 @@ async function send(text){
   else{body.messages=msgs;if(sysT)body.system=sysT}
   ctl=new AbortController();busy(true);let full='';
   try{
+    if(c.repo){full=await agent(c,sysT,out);c.msgs.push({role:'assistant',content:full})}else{
     const r=await fetch(endpoint(),{method:'POST',headers:hdr(),body:JSON.stringify(body),signal:ctl.signal});
     if(!r.ok){const t=await r.text();let m=t.slice(0,300);try{const j=JSON.parse(t);m=j.error?.message||j.error||j.message||m}catch{}throw new Error((typeof m=='string'?m:JSON.stringify(m))+' ('+r.status+')')}
     if(body.stream&&r.body&&(r.headers.get('content-type')||'').includes('event-stream')){
@@ -291,11 +303,11 @@ async function send(text){
           try{full+=pick(JSON.parse(d))||''}catch{}}
         out.innerHTML=md(full||'…');box.scrollTop=box.scrollHeight}
     }else{const t=await r.text();try{full=pick(JSON.parse(t))}catch{}full=full||t.slice(0,800)||'(resposta vazia)'}
-    out.innerHTML=md(full);c.msgs.push({role:'assistant',content:full});
+    out.innerHTML=md(full);c.msgs.push({role:'assistant',content:full});}
   }catch(e){
     if(e.name=='AbortError'){if(full){c.msgs.push({role:'assistant',content:full})}else{out.closest('.w').remove();c.msgs.pop()}}
     else{out.closest('.w').remove();if(!full)c.msgs.pop();else c.msgs.push({role:'assistant',content:full});
-      const er=bubble('err',e instanceof TypeError?'O navegador não conseguiu falar com o serviço (sem internet ou bloqueio de CORS do site).':'Erro: '+e.message);er.parentNode.className='w err'}
+      const er=bubble('err',e instanceof TypeError?'O navegador não conseguiu falar com o serviço (sem internet ou bloqueio de CORS do site).':'Erro: '+e.message+(/model/i.test(e.message)?'\nToque em Config → Buscar modelos para ver os disponíveis.':'')+(c.repo&&/tool/i.test(e.message)?'\nO serviço pode não aceitar ferramentas: desconecte o repositório (✕) e use Anexar.':''));er.parentNode.className='w err'}
   }
   ctl=null;busy(false);save();box.scrollTop=box.scrollHeight;
 }
@@ -319,6 +331,12 @@ const grepo=()=>$('gr').value,gbr=()=>$('gb').value.trim()||'main';
 const gurl=p=>'/repos/'+grepo()+'/contents/'+p.split('/').filter(Boolean).map(encodeURIComponent).join('/');
 $('gt').value=gtok();$('gp').checked=(()=>{try{return !!localStorage.getItem(GT)}catch{return false}})();
 
+$('gpaste').onclick=async()=>{
+  try{const t=(await navigator.clipboard.readText()).trim();
+    if(/^(github_pat_|ghp_|gho_)/.test(t)){$('gt').value=t;$('gcn').click()}
+    else gst('Não achei um token do GitHub copiado. Copie o token (começa com github_pat_) e tente de novo.','e')
+  }catch{gst('O navegador não deixou ler a área de transferência. Cole o token no campo abaixo.','e')}
+};
 $('gcn').onclick=async()=>{
   const t=$('gt').value.trim();if(!t)return gst('Cole o token do GitHub.','e');
   try{sessionStorage.setItem(GT,t);$('gp').checked?localStorage.setItem(GT,t):localStorage.removeItem(GT)}catch{}
@@ -378,6 +396,9 @@ $('gput').onclick=async()=>{
 
 /* anexos do repositório (contexto da conversa) */
 function renderCtx(){const c=cur(),b=$('ctx');b.innerHTML='';
+  if(c?.repo){const d=document.createElement('span');d.className='chip';const t=document.createElement('span');t.textContent='🔗 '+c.repo.name+'@'+c.repo.branch;
+    const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Desconectar repositório');
+    x.onclick=()=>{delete c.repo;save();renderCtx()};d.append(t,x);b.appendChild(d)}
   (c?.ctx||[]).forEach((f,i)=>{const d=document.createElement('span');d.className='chip';const t=document.createElement('span');t.textContent='📎 '+f.path;
     const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Remover anexo');
     x.onclick=()=>{c.ctx.splice(i,1);save();renderCtx()};d.append(t,x);b.appendChild(d)})}
@@ -402,7 +423,94 @@ $('gall').onclick=async()=>{
   }catch(e){gst(e.status==404?'Branch não encontrada ou sem permissão.':e.message,'e')}
 };
 
-loadCfg();renderAll();
+/* modelos e detecção de conexão */
+function renderModels(){
+  const b=$('mch');b.innerHTML='';
+  (cfg.models||[]).forEach(id=>{const x=document.createElement('button');x.type='button';x.className='btn'+(id==cfg.model?' p':'');x.textContent=id;
+    x.onclick=()=>{$('model').value=id;readCfg();renderModels()};b.appendChild(x)});
+  $('ml').innerHTML=(cfg.models||[]).map(id=>'<option value="'+esc(id)+'">').join('')}
+const mst=(m,k)=>{const e=$('mst');e.textContent=m;e.style.color=k=='e'?'var(--err)':k=='o'?'var(--ok)':''};
+$('bm').onclick=async()=>{
+  readCfg();if(!getKey())return mst('Cole a chave primeiro.','e');mst('Buscando modelos...');
+  try{
+    const b=(cfg.base.trim().replace(/\/+$/,'')||ANT).replace(/\/v1(\/(messages|chat\/completions))?$/,'');
+    const r=await fetch(b+'/v1/models?limit=100',{headers:hdr()});const t=await r.text();let j;try{j=JSON.parse(t)}catch{}
+    if(!r.ok)throw new Error((j&&(j.error?.message||j.message))||t.slice(0,200)||('Erro '+r.status));
+    const ids=(j?.data||j?.models||[]).map(m=>typeof m=='string'?m:(m.id||m.name)).filter(Boolean);
+    if(!ids.length)throw new Error('O serviço não informou os modelos. Digite o nome à mão.');
+    cfg.models=ids;sj(K.cfg,cfg);renderModels();mst(ids.length+' modelos disponíveis. Toque em um para escolher.','o');
+  }catch(e){mst(e instanceof TypeError?'Sem conexão ou bloqueio de CORS do serviço.':e.message,'e')}
+};
+$('det').onclick=async()=>{
+  readCfg();if(!getKey())return mst('Cole a chave primeiro.','e');mst('Testando formatos...');
+  const keep={fmt:cfg.fmt,auth:cfg.auth};let ok=false,last='';
+  for(const [f,a] of [['anthropic','bearer'],['anthropic','x'],['openai','bearer'],['openai','x']]){
+    cfg.fmt=f;cfg.auth=a;
+    try{const r=await fetch(endpoint(),{method:'POST',headers:hdr(),body:JSON.stringify({model:cfg.model,max_tokens:16,messages:[{role:'user',content:'oi'}]})});
+      if(r.ok){ok=true;break}last=(await r.text()).slice(0,160)+' ('+r.status+')'}catch{last='sem conexão ou bloqueio de CORS'}}
+  if(ok){$('fmt').value=cfg.fmt;$('auth').value=cfg.auth;sj(K.cfg,cfg);renderAll();mst('Conexão ok: formato '+cfg.fmt+', envio '+(cfg.auth=='x'?'x-api-key':'Bearer')+'.','o')}
+  else{cfg.fmt=keep.fmt;cfg.auth=keep.auth;mst('Nenhum formato funcionou. Último erro: '+last,'e')}
+};
+
+/* repositório conectado à conversa: a IA usa ferramentas */
+const ens=()=>cur()||(()=>{const n={id:uid(),title:'Nova conversa',msgs:[]};chats.unshift(n);act=n.id;return n})();
+$('gconn').onclick=()=>{
+  if(!grepo())return gst('Conecte o token e escolha um repositório antes.','e');
+  if(!confirm('Permitir que a IA desta conversa LEIA os arquivos de '+grepo()+' (branch '+gbr()+') sempre que precisar?\n\nQualquer gravação ainda vai pedir a sua confirmação.'))return gst('Cancelado.');
+  ens().repo={name:grepo(),branch:gbr()};save();renderAll();gst('Repositório conectado a esta conversa. Já pode pedir.','o');closeAll()};
+const encP=p=>p.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+const TOOLS=[
+ {name:'list_files',description:'Lista os arquivos do repositório conectado (opcionalmente só os de uma pasta).',schema:{type:'object',properties:{prefix:{type:'string',description:'Pasta para filtrar, ex.: www/'}}}},
+ {name:'read_file',description:'Lê o conteúdo de um arquivo do repositório.',schema:{type:'object',properties:{path:{type:'string'}},required:['path']}},
+ {name:'write_file',description:'Cria ou substitui um arquivo no repositório. Envie o arquivo COMPLETO. O usuário precisa confirmar.',schema:{type:'object',properties:{path:{type:'string'},content:{type:'string'},message:{type:'string',description:'Mensagem do commit'}},required:['path','content']}}];
+async function runTool(rp,name,a){
+  const r=rp.name,br=encodeURIComponent(rp.branch);
+  if(name=='list_files'){
+    const t=await ghc('/repos/'+r+'/git/trees/'+br+'?recursive=1'),pre=(a.prefix||'').replace(/^\/+/,'');
+    const L=t.tree.filter(x=>x.type=='blob'&&x.path.startsWith(pre)&&!/(^|\/)(node_modules|\.git)\//.test(x.path));
+    return L.length?L.slice(0,500).map(x=>x.path+' ('+x.size+' B)').join('\n')+(L.length>500?'\n... mais '+(L.length-500)+' arquivos':''):'Nenhum arquivo.'}
+  if(name=='read_file'){
+    const j=await ghc('/repos/'+r+'/contents/'+encP(a.path||'')+'?ref='+br);
+    if(Array.isArray(j))return 'Isso é uma pasta. Use list_files.';
+    const c=(j.encoding=='base64'&&j.content)?b64d(j.content):b64d((await ghc('/repos/'+r+'/git/blobs/'+j.sha)).content);
+    return c.length>80000?c.slice(0,80000)+'\n[arquivo cortado: '+c.length+' caracteres no total]':c}
+  if(name=='write_file'){
+    const p=(a.path||'').replace(/^\/+/,''),c=a.content||'',msg=a.message||'Alteração pelo aggeluscorp',u='/repos/'+r+'/contents/'+encP(p);
+    if(!p||!c)return 'Erro: caminho e conteúdo são obrigatórios.';
+    let sha;try{sha=(await ghc(u+'?ref='+br)).sha}catch(e){if(e.status!=404)throw e}
+    if(!confirm('A IA quer '+(sha?'ATUALIZAR (substituir)':'CRIAR')+' "'+p+'" em '+r+' (branch '+rp.branch+').\n\nMensagem: '+msg+'\nTamanho: '+c.length+' caracteres\n\nPrévia:\n'+c.slice(0,300)))return 'O usuário recusou a gravação. Não grave este arquivo; pergunte o que ele prefere.';
+    const j=await ghc(u,{method:'PUT',body:JSON.stringify({message:msg,content:b64e(c),branch:rp.branch,...(sha?{sha}:{})})});
+    return 'Arquivo '+(sha?'atualizado':'criado')+' com sucesso (commit '+(j.commit?.sha||'').slice(0,7)+').'}
+  return 'Ferramenta desconhecida: '+name}
+async function agent(c,sysT,out){
+  const rp=c.repo,steps=[],box=$('msgs'),oa=cfg.fmt=='openai';
+  const show=f=>{out.innerHTML=steps.map(x=>'<div class="tl">'+esc(x)+'</div>').join('')+(f?md(f):'');box.scrollTop=box.scrollHeight};
+  const sys=sysT+'\n\nVocê está conectado ao repositório GitHub "'+rp.name+'" (branch '+rp.branch+') do usuário e tem ferramentas para ele. Investigue por conta própria com list_files e read_file; nunca peça ao usuário para colar ou anexar arquivos. Para alterar algo, use write_file com o arquivo COMPLETO (o usuário confirma). Ao terminar, explique brevemente o que fez.';
+  const work=c.msgs.map(m=>({role:m.role,content:m.content}));
+  const tools=oa?TOOLS.map(t=>({type:'function',function:{name:t.name,description:t.description,parameters:t.schema}})):TOOLS.map(t=>({name:t.name,description:t.description,input_schema:t.schema}));
+  for(let n=0;n<15;n++){
+    const body={model:cfg.model,max_tokens:Math.max(+cfg.mt||2048,8192),temperature:+cfg.tp,tools};
+    if(oa)body.messages=[{role:'system',content:sys},...work];else{body.messages=work;body.system=sys}
+    const r=await fetch(endpoint(),{method:'POST',headers:hdr(),body:JSON.stringify(body),signal:ctl.signal});
+    const t=await r.text();let j;try{j=JSON.parse(t)}catch{}
+    if(!r.ok){const m=(j&&(j.error?.message||j.error||j.message))||t.slice(0,300);throw new Error((typeof m=='string'?m:JSON.stringify(m))+' ('+r.status+')')}
+    let text='',calls=[];
+    if(oa){const m=j.choices?.[0]?.message||{};text=m.content||'';calls=(m.tool_calls||[]).map(x=>({id:x.id,name:x.function.name,input:(()=>{try{return JSON.parse(x.function.arguments||'{}')}catch{return{}}})()}));if(calls.length)work.push(m)}
+    else{const cb=Array.isArray(j.content)?j.content:[];text=cb.filter(x=>x.type=='text').map(x=>x.text).join('');calls=cb.filter(x=>x.type=='tool_use');if(calls.length)work.push({role:'assistant',content:cb})}
+    if(!calls.length){const f=text||'(resposta vazia)';show(f);return f}
+    const res=[];
+    for(const k of calls){
+      const lb=k.name+(k.input?.path?' '+k.input.path:k.input?.prefix?' '+k.input.prefix:'');
+      steps.push('🔧 '+lb+'…');show();let o,err=false;
+      try{o=await runTool(rp,k.name,k.input||{})}catch(e){o='Erro: '+e.message;err=true}
+      steps[steps.length-1]=(err?'⚠️ ':'✅ ')+lb;show();res.push({k,o,err})}
+    if(oa)res.forEach(x=>work.push({role:'tool',tool_call_id:x.k.id,content:x.o}));
+    else work.push({role:'user',content:res.map(x=>({type:'tool_result',tool_use_id:x.k.id,content:x.o,...(x.err?{is_error:true}:{})}))});
+  }
+  throw new Error('A IA usou ferramentas demais sem concluir. Peça de novo de forma mais específica.');
+}
+
+loadCfg();renderAll();renderModels();
 })();
 </script>
 </body>
