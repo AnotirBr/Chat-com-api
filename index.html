@@ -1,2005 +1,1590 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR" class="dark">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Claude Studio — Chat API &amp; GitHub</title>
-<style>
-:root{
-  --bg:#f4f5f9; --surface:#ffffff; --surface-2:#eceef5; --surface-3:#e2e6f0;
-  --ink:#141824; --muted:#5c657a; --line:#d8dde9;
-  --accent:#6d4aff; --accent-hover:#5935f0; --accent-soft:rgba(109,74,255,.12); --accent-ink:#ffffff;
-  --user:#e7e1ff; --user-ink:#1a1333;
-  --err:#c62828; --err-bg:rgba(198,40,40,.1);
-  --ok:#15803d; --ok-bg:rgba(21,128,61,.12);
-  --warn:#b45309; --warn-bg:rgba(180,83,9,.12);
-  --code-bg:#121622; --code-ink:#e6edf7;
-  --shadow:0 12px 32px rgba(15,23,42,.12);
-  color-scheme:light;
-}
-[data-theme="dark"]{
-  --bg:#0d1017; --surface:#141925; --surface-2:#1c2333; --surface-3:#252f44;
-  --ink:#edf1f8; --muted:#95a2ba; --line:#273147;
-  --accent:#8b6dff; --accent-hover:#9f85ff; --accent-soft:rgba(139,109,255,.16); --accent-ink:#ffffff;
-  --user:#36296b; --user-ink:#f2efff;
-  --err:#ff8a80; --err-bg:rgba(255,138,128,.12);
-  --ok:#4ade80; --ok-bg:rgba(74,222,128,.12);
-  --warn:#fbbf24; --warn-bg:rgba(251,191,36,.12);
-  --code-bg:#090c12; --code-ink:#e6edf7;
-  --shadow:0 14px 36px rgba(0,0,0,.45);
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-html,body{height:100%;height:100dvh;margin:0;overflow:hidden}
-body{
-  background:var(--bg);color:var(--ink);
-  font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  display:flex;
-}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-::-webkit-scrollbar{width:7px;height:7px}
-::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
-::-webkit-scrollbar-track{background:transparent}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Chat Grátis — Claude &amp; DeepSeek</title>
 
-.app{display:flex;width:100%;height:100%;position:relative}
-.backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;backdrop-filter:blur(2px)}
-.backdrop.show{display:block}
+  <!-- Puter.js v2: permite usar Claude e DeepSeek grátis sem API Key (modelo User-Pays) -->
+  <script src="https://js.puter.com/v2/"></script>
 
-/* Buttons */
-.btn{
-  border:1px solid var(--line);background:var(--surface-2);color:var(--ink);
-  border-radius:10px;padding:7px 12px;font-weight:600;font-size:13.5px;
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  text-decoration:none;transition:background .15s,border-color .15s,transform .08s,opacity .15s;
-  white-space:nowrap;
-}
-.btn:hover{border-color:var(--accent);background:var(--surface-3)}
-.btn:active{transform:translateY(1px)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
-.btn.danger{color:var(--err)}
-.btn.danger:hover{border-color:var(--err);background:var(--err-bg)}
-.btn.ok{color:var(--ok);border-color:rgba(74,222,128,.35);background:var(--ok-bg)}
-.btn.icon{padding:7px 10px;min-width:36px}
-.btn.sm{padding:5px 9px;font-size:12.5px;border-radius:8px}
-.btn:disabled{opacity:.48;cursor:not-allowed;transform:none}
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
 
-/* Sidebar */
-aside.sidebar{
-  width:272px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--line);
-  display:flex;flex-direction:column;z-index:40;transition:transform .2s ease;
-}
-.side-top{padding:12px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
-.chat-list{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:4px}
-.chat-item{
-  display:flex;align-items:center;gap:6px;padding:9px 10px;border-radius:10px;
-  cursor:pointer;border:1px solid transparent;font-size:13.5px;
-}
-.chat-item:hover{background:var(--surface-2)}
-.chat-item.active{background:var(--accent-soft);border-color:rgba(139,109,255,.35);font-weight:600}
-.chat-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chat-del{border:0;background:transparent;color:var(--muted);padding:2px 6px;border-radius:6px;font-size:15px}
-.chat-del:hover{color:var(--err);background:var(--surface)}
-.side-foot{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap}
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-/* Main */
-main.main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
-header.topbar{
-  padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);
-  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-}
-.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
-.logo{
-  width:32px;height:32px;border-radius:9px;background:var(--accent-soft);color:var(--accent);
-  display:grid;place-items:center;font-weight:800;font-size:15px;flex-shrink:0;border:1px solid rgba(139,109,255,.35);
-}
-.brand-text{min-width:0;display:flex;flex-direction:column}
-.brand-text h1{font-size:15px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.status-pill{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  <!-- Aplicação imediata do tema salvo (escuro por padrão) -->
+  <script>
+    (function () {
+      try {
+        const saved = localStorage.getItem('chat_gratis_theme_v1');
+        if (saved === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
 
-.quick-model{
-  background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
-  padding:6px 10px;font-size:13px;font-weight:600;max-width:215px;cursor:pointer;
-}
-.quick-model:hover{border-color:var(--accent)}
-.top-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  <style>
+    html, body {
+      height: 100%;
+      height: 100dvh;
+      margin: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
 
-/* Messages */
-#msgs{
-  flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:14px;
-  max-width:900px;width:100%;margin:0 auto;
-}
-.empty{
-  margin:auto;text-align:center;color:var(--muted);max-width:460px;padding:24px;
-  background:var(--surface);border:1px solid var(--line);border-radius:18px;
-}
-.empty h2{margin:0 0 8px;font-size:18px;color:var(--ink)}
-.empty p{margin:0 0 16px;font-size:14px}
-.empty-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.6); }
 
-.msg-wrap{display:flex;flex-direction:column;gap:5px;max-width:92%}
-.msg-wrap.user{align-self:flex-end;align-items:flex-end}
-.msg-wrap.bot{align-self:flex-start;align-items:flex-start;width:100%;max-width:94%}
-.msg-wrap.err{align-self:center;max-width:94%}
-.bubble{
-  padding:11px 15px;border-radius:15px;word-wrap:break-word;overflow-wrap:anywhere;width:fit-content;max-width:100%;
-}
-.msg-wrap.user .bubble{background:var(--user);color:var(--user-ink);border-bottom-right-radius:4px;white-space:pre-wrap}
-.msg-wrap.bot .bubble{background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:4px;width:100%}
-.msg-wrap.err .bubble{background:var(--err-bg);border:1px solid var(--err);color:var(--err);font-size:13.5px;white-space:pre-wrap}
-.msg-meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:0 4px;flex-wrap:wrap}
-.meta-btn{border:0;background:transparent;color:var(--muted);padding:2px 6px;border-radius:6px;font-size:12px}
-.meta-btn:hover{background:var(--surface-2);color:var(--ink)}
+    /* Tipografia Markdown segura */
+    .md-body > *:first-child { margin-top: 0; }
+    .md-body > *:last-child { margin-bottom: 0; }
+    .md-body p { margin: 0.55em 0; line-height: 1.65; }
+    .md-body h1 { font-size: 1.3em; font-weight: 700; margin: 1em 0 0.45em; }
+    .md-body h2 { font-size: 1.16em; font-weight: 700; margin: 0.9em 0 0.4em; }
+    .md-body h3 { font-size: 1.05em; font-weight: 700; margin: 0.8em 0 0.35em; }
+    .md-body ul { list-style: disc; padding-left: 1.45em; margin: 0.5em 0; }
+    .md-body ol { list-style: decimal; padding-left: 1.45em; margin: 0.5em 0; }
+    .md-body li { margin: 0.25em 0; line-height: 1.58; }
+    .md-body blockquote {
+      margin: 0.7em 0;
+      padding: 0.35em 0.85em;
+      border-left: 3px solid #6366f1;
+      background: rgba(99, 102, 241, 0.08);
+      border-radius: 0 8px 8px 0;
+      font-style: italic;
+    }
+    .md-body hr { border: 0; border-top: 1px solid rgba(148, 163, 184, 0.28); margin: 1em 0; }
+    .md-body a { color: #6366f1; text-decoration: underline; word-break: break-word; }
+    .dark .md-body a { color: #818cf8; }
+    .md-body table { width: 100%; border-collapse: collapse; margin: 0.75em 0; font-size: 0.9em; display: block; overflow-x: auto; }
+    .md-body th, .md-body td { border: 1px solid rgba(148, 163, 184, 0.3); padding: 6px 10px; text-align: left; }
+    .md-body th { background: rgba(148, 163, 184, 0.14); font-weight: 600; }
+    .md-body code.inline-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.87em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(99, 102, 241, 0.14);
+      color: #4338ca;
+    }
+    .dark .md-body code.inline-code {
+      background: rgba(129, 140, 248, 0.18);
+      color: #c7d2fe;
+    }
 
-/* Tool calls & Thinking blocks */
-.tool-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
-details.tool-card{
-  background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
-  font-size:12.5px;overflow:hidden;
-}
-details.tool-card summary{
-  padding:7px 10px;cursor:pointer;list-style:none;display:flex;align-items:center;gap:7px;
-  font-weight:600;color:var(--ink);user-select:none;
-}
-details.tool-card summary::-webkit-details-marker{display:none}
-.tool-badge{
-  font-size:11px;padding:1px 6px;border-radius:6px;font-weight:700;flex-shrink:0;
-}
-.tool-badge.run{background:var(--warn-bg);color:var(--warn)}
-.tool-badge.ok{background:var(--ok-bg);color:var(--ok)}
-.tool-badge.err{background:var(--err-bg);color:var(--err)}
-.tool-detail{
-  padding:8px 10px;border-top:1px solid var(--line);background:var(--code-bg);color:var(--code-ink);
-  font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-word;
-}
-details.thinking-card{
-  background:var(--accent-soft);border:1px solid rgba(139,109,255,.3);border-radius:10px;
-  margin-bottom:10px;font-size:13px;overflow:hidden;
-}
-details.thinking-card summary{padding:6px 10px;cursor:pointer;font-weight:600;color:var(--accent)}
-.thinking-body{padding:8px 10px;border-top:1px solid rgba(139,109,255,.2);color:var(--muted);white-space:pre-wrap;max-height:220px;overflow:auto}
+    .code-block {
+      margin: 0.8em 0;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0b1020;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .code-block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      background: #131b31;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .code-block pre {
+      margin: 0;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+    }
 
-/* Attachments in user bubble */
-.attach-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
-.attach-chip{
-  display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:8px;
-  background:rgba(0,0,0,.18);font-size:12px;font-weight:600;
-}
+    .composer-safe {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+    }
 
-/* Markdown */
-.md > :first-child{margin-top:0}
-.md > :last-child{margin-bottom:0}
-.md p{margin:0 0 10px}
-.md h1,.md h2,.md h3{margin:14px 0 8px;line-height:1.3}
-.md h1{font-size:1.25em}.md h2{font-size:1.13em}.md h3{font-size:1.03em}
-.md ul,.md ol{margin:6px 0 10px;padding-left:22px}
-.md li{margin:3px 0}
-.md blockquote{
-  margin:8px 0;padding:6px 12px;border-left:3px solid var(--accent);
-  background:var(--surface-2);border-radius:0 8px 8px 0;color:var(--muted);
-}
-.md hr{border:0;border-top:1px solid var(--line);margin:12px 0}
-.md a{color:var(--accent);text-decoration:underline}
-.md table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px;display:block;overflow-x:auto}
-.md th,.md td{border:1px solid var(--line);padding:6px 10px;text-align:left}
-.md th{background:var(--surface-2);font-weight:700}
-.md code.inline{
-  background:var(--surface-2);padding:1px 5px;border-radius:5px;
-  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;
-}
-.code-block{
-  margin:10px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);color:var(--code-ink);
-  border:1px solid var(--line);
-}
-.code-head{
-  display:flex;justify-content:space-between;align-items:center;padding:6px 10px;
-  background:rgba(255,255,255,.06);font-size:12px;color:#a8b5c9;
-}
-.copy-code{
-  border:1px solid rgba(255,255,255,.2);background:transparent;color:#e6edf7;
-  border-radius:6px;padding:3px 8px;font-size:11.5px;
-}
-.copy-code:hover{background:rgba(255,255,255,.12)}
-.code-block pre{
-  margin:0;padding:12px;overflow-x:auto;
-  font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-}
-
-/* Composer + Connector Bar */
-.composer-wrap{
-  background:var(--surface);border-top:1px solid var(--line);
-  padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px));
-}
-.composer-inner{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
-.connector-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.pill{
-  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;
-  font-size:12.5px;font-weight:600;border:1px solid var(--line);background:var(--surface-2);
-}
-.pill.gh{border-color:rgba(139,109,255,.45);background:var(--accent-soft);color:var(--ink)}
-.pill.gh.write{border-color:rgba(74,222,128,.45);background:var(--ok-bg)}
-.pill button{border:0;background:transparent;color:var(--muted);padding:0 2px;font-size:14px;line-height:1}
-.pill button:hover{color:var(--err)}
-
-form.composer{display:flex;gap:8px;align-items:flex-end}
-form.composer textarea{
-  flex:1;resize:none;max-height:170px;min-height:44px;padding:10px 12px;
-  border:1px solid var(--line);border-radius:12px;background:var(--bg);
-}
-.send-btn{height:44px;padding:0 16px;border-radius:12px}
-
-/* Right Drawer (Settings) */
-aside.drawer{
-  position:fixed;top:0;right:0;bottom:0;width:min(420px,94vw);
-  background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow);
-  z-index:50;display:flex;flex-direction:column;
-  transform:translateX(100%);transition:transform .22s ease;
-}
-aside.drawer.open{transform:translateX(0)}
-.drawer-head{
-  padding:14px 16px;border-bottom:1px solid var(--line);
-  display:flex;justify-content:space-between;align-items:center;
-}
-.drawer-head h2{margin:0;font-size:16px}
-.drawer-body{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:14px}
-.section{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
-.section h3{margin:0;font-size:13.5px;color:var(--accent);text-transform:uppercase;letter-spacing:.03em}
-.field{display:flex;flex-direction:column;gap:4px}
-.field label{font-size:12.5px;font-weight:600;color:var(--muted)}
-.field input,.field select,.field textarea{
-  width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px;
-}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row > *{flex:1;min-width:110px}
-.check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);cursor:pointer}
-.check input{width:auto;margin:0}
-.hint{font-size:12px;color:var(--muted);margin:0;line-height:1.4}
-.status-msg{font-size:12.5px;min-height:18px}
-.status-msg.ok{color:var(--ok)}
-.status-msg.err{color:var(--err)}
-
-/* Modal (GitHub Connector & Commit Confirm) */
-.modal{
-  display:none;position:fixed;inset:0;z-index:60;align-items:center;justify-content:center;padding:16px;
-}
-.modal.open{display:flex}
-.modal-card{
-  width:min(500px,100%);max-height:90dvh;overflow-y:auto;
-  background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
-  display:flex;flex-direction:column;
-}
-.modal-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
-.modal-head h2{margin:0;font-size:16px}
-.modal-body{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
-.modal-foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
-.repo-picker{max-height:150px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg);display:none;flex-direction:column}
-.repo-picker.show{display:flex}
-.repo-opt{padding:7px 10px;font-size:13px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;justify-content:space-between;gap:8px}
-.repo-opt:last-child{border-bottom:0}
-.repo-opt:hover{background:var(--surface-2)}
-
-.only-mobile{display:none}
-@media (max-width:880px){
-  .only-mobile{display:inline-flex}
-  aside.sidebar{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%);box-shadow:var(--shadow)}
-  aside.sidebar.open{transform:translateX(0)}
-  .quick-model{max-width:155px;font-size:12px;padding:6px 7px}
-}
-</style>
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .streaming-dot { animation: pulseDot 1s infinite; }
+  </style>
 </head>
-<body>
-<div class="app">
-  <div class="backdrop" id="backdrop"></div>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased">
 
-  <!-- Sidebar Histórico -->
-  <aside class="sidebar" id="sidebar" aria-label="Conversas">
-    <div class="side-top">
-      <button class="btn primary" id="newChatBtn" style="flex:1" type="button">+ Nova conversa</button>
-      <button class="btn icon only-mobile" id="closeSideBtn" type="button" aria-label="Fechar">✕</button>
+  <div class="flex h-[100dvh] w-full overflow-hidden relative">
+    <!-- Backdrop compartilhado para drawers/modais -->
+    <div id="backdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-[2px] z-30 hidden"></div>
+
+    <!-- =========================================================
+         BARRA LATERAL: HISTÓRICO DE CONVERSAS
+    ========================================================= -->
+    <aside id="sidebar" aria-label="Histórico de conversas"
+      class="fixed lg:static inset-y-0 left-0 z-40 w-72 max-w-[85vw] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col shrink-0 -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="p-3 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2">
+        <button id="btnNewChat" type="button"
+          class="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition">
+          <span>+ Nova conversa</span>
+        </button>
+        <button id="btnCloseSidebar" type="button" aria-label="Fechar histórico"
+          class="lg:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300">
+          ✕
+        </button>
+      </div>
+
+      <div class="px-3.5 pt-3 pb-1 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <span>Conversas</span>
+        <span id="chatCount">0</span>
+      </div>
+
+      <nav id="chatList" class="flex-1 overflow-y-auto p-2 space-y-1"></nav>
+
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 flex gap-2">
+        <button id="btnExportMd" type="button"
+          class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold transition">
+          ⬇ Baixar .md
+        </button>
+        <button id="btnClearChat" type="button"
+          class="px-3 py-2 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400 text-xs font-semibold transition">
+          Limpar
+        </button>
+      </div>
+    </aside>
+
+    <!-- =========================================================
+         ÁREA PRINCIPAL DO CHAT
+    ========================================================= -->
+    <main class="flex-1 min-w-0 flex flex-col h-full">
+      <!-- Barra Superior -->
+      <header class="px-3 py-2.5 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2 shrink-0 z-20">
+        <button id="btnOpenSidebar" type="button" aria-label="Abrir conversas"
+          class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
+          ☰
+        </button>
+
+        <div class="flex items-center gap-2.5 min-w-0 mr-auto">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">
+            AI
+          </div>
+          <div class="min-w-0">
+            <h1 id="headerTitle" class="text-sm font-bold truncate leading-tight">Chat Grátis — Claude &amp; DeepSeek</h1>
+            <div id="statusSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Puter.js • Sem API Key</div>
+          </div>
+        </div>
+
+        <!-- Seletor rápido de Modo Gratuito -->
+        <select id="quickMode" aria-label="Modo Gratuito"
+          class="px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-semibold max-w-[165px] focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="puter">Puter.js (Sem Key)</option>
+          <option value="openrouter">OpenRouter (:free)</option>
+          <option value="github">GitHub Models</option>
+        </select>
+
+        <!-- Seletor rápido de Modelo -->
+        <select id="quickModel" aria-label="Modelo"
+          class="px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-semibold max-w-[190px] sm:max-w-[230px] focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </select>
+
+        <!-- Status / Login Puter (visível no modo Puter) -->
+        <button id="btnPuterAuth" type="button"
+          class="hidden px-2.5 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition">
+          Entrar Puter
+        </button>
+
+        <!-- Alternador de Tema -->
+        <button id="btnTheme" type="button" title="Alternar tema Claro/Escuro" aria-label="Alternar tema"
+          class="p-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm transition">
+          ◐
+        </button>
+
+        <!-- Configurações -->
+        <button id="btnOpenSettings" type="button"
+          class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold transition">
+          ⚙ Config
+        </button>
+      </header>
+
+      <!-- Lista de Mensagens -->
+      <section id="messagesScroll" class="flex-1 overflow-y-auto px-3 sm:px-5 py-4">
+        <div id="messagesList" class="max-w-3xl mx-auto flex flex-col gap-4 min-h-full"></div>
+      </section>
+
+      <!-- Rodapé / Compositor -->
+      <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-3 sm:px-5 pt-2.5 composer-safe shrink-0">
+        <div class="max-w-3xl mx-auto flex flex-col gap-2">
+          <!-- Chips de anexos pendentes -->
+          <div id="attachBar" class="hidden flex-wrap items-center gap-1.5"></div>
+
+          <form id="chatForm" class="flex items-end gap-2 bg-slate-100 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/25 rounded-2xl p-1.5">
+            <input id="fileInput" type="file" multiple class="hidden"
+              accept="image/*,.html,.htm,.css,.js,.ts,.jsx,.tsx,.json,.md,.txt,.py,.sql,.xml,.svg,.csv">
+            <button id="btnAttach" type="button" title="Anexar imagem ou arquivo de código/texto" aria-label="Anexar arquivo"
+              class="p-2.5 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition shrink-0">
+              📎
+            </button>
+
+            <textarea id="promptInput" rows="1" placeholder="Escreva sua mensagem... (Shift+Enter quebra linha)"
+              class="flex-1 bg-transparent border-0 resize-none max-h-40 py-2 px-1 text-sm sm:text-[15px] focus:outline-none placeholder-slate-500 dark:placeholder-slate-400"></textarea>
+
+            <button id="btnSend" type="submit"
+              class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition shrink-0">
+              Enviar
+            </button>
+            <button id="btnStop" type="button"
+              class="hidden px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold transition shrink-0">
+              Parar
+            </button>
+          </form>
+        </div>
+      </footer>
+    </main>
+
+    <!-- =========================================================
+         DRAWER DE CONFIGURAÇÕES (DIREITA)
+    ========================================================= -->
+    <aside id="settingsDrawer" aria-label="Configurações"
+      class="fixed inset-y-0 right-0 z-50 w-[430px] max-w-[95vw] bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col translate-x-full transition-transform duration-200">
+      <div class="px-4 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold">Configurações</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">3 modos gratuitos: Puter.js, OpenRouter e GitHub Models</p>
+        </div>
+        <button id="btnCloseSettings" type="button" aria-label="Fechar configurações"
+          class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          ✕
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 space-y-5 text-sm">
+
+        <!-- Guia rápido dos 3 modos -->
+        <div class="p-3.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 space-y-2 text-xs">
+          <div class="font-bold text-indigo-700 dark:text-indigo-300 uppercase tracking-wide">Guia rápido dos 3 modos grátis</div>
+          <p><strong>1. Puter.js (Sem API Key):</strong> usa Claude e DeepSeek direto no navegador pelo modelo <em>User-Pays</em>. Basta entrar na conta gratuita Puter.</p>
+          <p><strong>2. OpenRouter (:free):</strong> crie uma chave gratuita em <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer" class="underline font-semibold">openrouter.ai/keys</a> e ative os modelos grátis em <a href="https://openrouter.ai/settings/privacy" target="_blank" rel="noopener noreferrer" class="underline font-semibold">settings/privacy</a>.</p>
+          <p><strong>3. GitHub Models:</strong> gere um Personal Access Token gratuito no GitHub com permissão <code>models:read</code> para usar DeepSeek R1/V3 e GPT-4o.</p>
+        </div>
+
+        <!-- MODO 1: Puter.js -->
+        <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Modo 1 — Puter.js (Sem Key)</h3>
+            <span id="puterStatusBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 font-semibold">Verificando...</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Não exige chave de API. Se o pop-up do Puter for bloqueado em iframe/preview, abra este arquivo no GitHub Pages ou em uma aba direta.</p>
+          <div class="flex gap-2">
+            <button id="btnPuterSignInDrawer" type="button"
+              class="flex-1 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
+              Entrar na conta Puter
+            </button>
+            <button id="btnPuterCheck" type="button"
+              class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition">
+              Verificar status
+            </button>
+          </div>
+        </div>
+
+        <!-- MODO 2: OpenRouter :free -->
+        <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Modo 2 — OpenRouter (:free)</h3>
+          <div>
+            <label for="orKeyInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">API Key do OpenRouter</label>
+            <input id="orKeyInput" type="password" autocomplete="off" placeholder="sk-or-v1-..."
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <button id="btnFetchOrFree" type="button"
+            class="w-full px-3 py-2 rounded-xl border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-semibold transition">
+            🔄 Atualizar modelos :free ao vivo
+          </button>
+          <div id="orFetchStatus" class="text-xs text-slate-500 dark:text-slate-400 min-h-[16px]"></div>
+        </div>
+
+        <!-- MODO 3: GitHub Models -->
+        <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Modo 3 — GitHub Models</h3>
+          <div>
+            <label for="ghKeyInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">GitHub Token (PAT)</label>
+            <input id="ghKeyInput" type="password" autocomplete="off" placeholder="ghp_... ou github_pat_..."
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Endpoint: <code>https://models.github.ai/inference/chat/completions</code></p>
+        </div>
+
+        <!-- Armazenamento de chaves -->
+        <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 cursor-pointer">
+          <input id="persistKeysCheck" type="checkbox" checked class="mt-0.5 accent-indigo-600">
+          <span class="text-xs">
+            <strong>Manter chaves salvas no navegador (localStorage)</strong>
+            <span class="block text-slate-500 dark:text-slate-400">Desmarque para salvar apenas nesta aba (sessionStorage).</span>
+          </span>
+        </label>
+
+        <!-- Modelos & Parâmetros -->
+        <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Modelo Personalizado &amp; Parâmetros</h3>
+
+          <div>
+            <label for="customModelInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Adicionar modelo no modo atual</label>
+            <div class="flex gap-2">
+              <input id="customModelInput" type="text" placeholder="Ex: deepseek/deepseek-r1:free"
+                class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <button id="btnAddModel" type="button"
+                class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
+                + Add
+              </button>
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold">
+            <input id="streamCheck" type="checkbox" checked class="accent-indigo-600">
+            Ativar Streaming (resposta em tempo real)
+          </label>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="maxTokensInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Max Tokens</label>
+              <input id="maxTokensInput" type="number" min="256" max="32000" step="256" value="4096"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-xs">
+            </div>
+            <div>
+              <label for="tempInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Temperatura (0–1.5)</label>
+              <input id="tempInput" type="number" min="0" max="1.5" step="0.1" value="0.7"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-xs">
+            </div>
+          </div>
+
+          <div>
+            <label for="systemPromptInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">System Prompt (opcional)</label>
+            <textarea id="systemPromptInput" rows="3" placeholder="Ex: Responda sempre em português do Brasil de forma clara e direta."
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Modal de Pré-visualização (HTML / SVG / Imagem) -->
+  <div id="previewModal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6">
+    <div class="w-full max-w-4xl h-[85dvh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <h3 id="previewTitle" class="text-sm font-bold truncate">Pré-visualização</h3>
+        <div class="flex items-center gap-2">
+          <button id="btnPreviewDownload" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">⬇ Baixar</button>
+          <button id="btnClosePreview" type="button" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        </div>
+      </div>
+      <div id="previewBody" class="flex-1 min-h-0 bg-white overflow-hidden flex"></div>
     </div>
-    <div class="chat-list" id="chatList"></div>
-    <div class="side-foot">
-      <button class="btn sm" id="exportMdBtn" style="flex:1" type="button">Baixar .md</button>
-      <button class="btn sm danger" id="clearChatBtn" type="button">Limpar</button>
-    </div>
-  </aside>
+  </div>
 
-  <!-- Área Principal -->
-  <main class="main">
-    <header class="topbar">
-      <button class="btn icon only-mobile" id="openSideBtn" type="button" aria-label="Menu">☰</button>
-      <div class="brand">
-        <div class="logo">C</div>
-        <div class="brand-text">
-          <h1 id="headerTitle">Claude Studio</h1>
-          <div class="status-pill" id="statusPill">cloudnexapro.site • pronto</div>
-        </div>
-      </div>
-
-      <select class="quick-model" id="quickModel" aria-label="Selecionar modelo"></select>
-
-      <div class="top-actions">
-        <button class="btn" id="openGhModalBtn" type="button">GitHub</button>
-        <button class="btn icon" id="themeBtn" type="button" title="Alternar tema" aria-label="Alternar tema">◐</button>
-        <button class="btn" id="openCfgBtn" type="button">⚙ Config</button>
-      </div>
-    </header>
-
-    <div id="msgs" role="log" aria-live="polite"></div>
-
-    <div class="composer-wrap">
-      <div class="composer-inner">
-        <div class="connector-bar" id="connectorBar"></div>
-        <form class="composer" id="composerForm">
-          <input type="file" id="fileAttachInput" multiple style="display:none" accept=".html,.htm,.css,.js,.ts,.jsx,.tsx,.json,.md,.txt,.py,.sql,.xml,.svg,.csv,image/png,image/jpeg,image/webp,image/gif">
-          <button class="btn icon" id="attachBtn" type="button" title="Anexar arquivo ou imagem" aria-label="Anexar arquivo">📎</button>
-          <textarea id="promptInput" rows="1" placeholder="Escreva sua mensagem... (Shift+Enter quebra linha)" aria-label="Mensagem"></textarea>
-          <button class="btn primary send-btn" id="sendBtn" type="submit">Enviar</button>
-          <button class="btn danger send-btn" id="stopBtn" type="button" style="display:none">Parar</button>
-        </form>
-      </div>
-    </div>
-  </main>
-
-  <!-- Drawer de Configurações -->
-  <aside class="drawer" id="drawer" aria-label="Configurações">
-    <div class="drawer-head">
-      <h2>Configurações</h2>
-      <button class="btn icon" id="closeCfgBtn" type="button" aria-label="Fechar">✕</button>
-    </div>
-    <div class="drawer-body">
-      <div class="section">
-        <h3>Conexão &amp; API</h3>
-        <div class="row">
-          <button class="btn sm" id="presetNexa" type="button">CloudNexaPro</button>
-          <button class="btn sm" id="presetAnthropic" type="button">Anthropic</button>
-          <button class="btn sm" id="presetLocal" type="button">Localhost</button>
-        </div>
-        <div class="field">
-          <label for="baseUrl">Base URL (endpoint)</label>
-          <input id="baseUrl" type="url" placeholder="https://cloudnexapro.site/api/public">
-          <p class="hint">Completa automaticamente com <code>/v1/messages</code>.</p>
-        </div>
-        <div class="field">
-          <label for="apiKey">Chave da API (Token)</label>
-          <input id="apiKey" type="password" autocomplete="off" placeholder="Cole sua chave (NEXA ou sk-ant-...)">
-        </div>
-        <label class="check">
-          <input id="persistKey" type="checkbox">
-          Manter chaves salvas neste navegador (localStorage)
-        </label>
-        <div class="row">
-          <div class="field">
-            <label for="authMode">Autenticação</label>
-            <select id="authMode">
-              <option value="bearer">Bearer (Authorization)</option>
-              <option value="x-api-key">x-api-key</option>
-              <option value="both">Ambos</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="streamMode">Modo de resposta</label>
-            <select id="streamMode">
-              <option value="true">Streaming (tempo real)</option>
-              <option value="false">Completo (JSON)</option>
-            </select>
-          </div>
-        </div>
-        <label class="check">
-          <input id="browserAccess" type="checkbox">
-          Enviar header <code>anthropic-dangerous-direct-browser-access</code>
-        </label>
-      </div>
-
-      <div class="section">
-        <h3>Modelos &amp; Parâmetros</h3>
-        <div class="field">
-          <label for="customModelAdd">Adicionar modelo personalizado na lista</label>
-          <div class="row">
-            <input id="customModelAdd" type="text" placeholder="Ex: claude-opus-5">
-            <button class="btn sm primary" id="addModelBtn" type="button" style="flex:0 0 auto">+ Adicionar</button>
-          </div>
-          <p class="hint">O modelo adicionado aparece no seletor rápido no topo da tela.</p>
-        </div>
-        <div class="row">
-          <div class="field">
-            <label for="maxTokens">Max Tokens</label>
-            <input id="maxTokens" type="number" min="256" max="64000" step="256" value="8192">
-          </div>
-          <div class="field">
-            <label for="temperature">Temperatura (0 a 1)</label>
-            <input id="temperature" type="number" min="0" max="1" step="0.1" value="0.5">
-          </div>
-        </div>
-        <div class="row">
-          <div class="field">
-            <label for="maxToolRounds">Máx. rodadas de ferramentas</label>
-            <input id="maxToolRounds" type="number" min="1" max="30" value="15">
-          </div>
-          <div class="field">
-            <label for="linesPerRead">Linhas por leitura</label>
-            <input id="linesPerRead" type="number" min="100" max="800" step="50" value="350">
-          </div>
-        </div>
-        <label class="check">
-          <input id="stripBase64" type="checkbox" checked>
-          Omitir blocos Base64 gigantes ao ler arquivos (evita travar em jogos/HTML grandes)
-        </label>
-        <div class="field">
-          <label for="systemPrompt">System Prompt adicional (opcional)</label>
-          <textarea id="systemPrompt" rows="3" placeholder="Ex: Responda sempre em português do Brasil com foco em correções cirúrgicas."></textarea>
-        </div>
-      </div>
-
-      <div class="section">
-        <h3>Exportar conversa para GitHub</h3>
-        <div class="field">
-          <label for="ghFolder">Pasta para salvar conversas (.md)</label>
-          <input id="ghFolder" type="text" value="conversas" placeholder="conversas">
-        </div>
-        <div class="row">
-          <button class="btn sm" id="saveGhRepoBtn" type="button">Salvar conversa no Repo</button>
-          <button class="btn sm" id="saveGhGistBtn" type="button">Criar Gist</button>
-        </div>
-        <div class="status-msg" id="exportStatus"></div>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Modal Conector GitHub -->
-  <div class="modal" id="ghModal" role="dialog" aria-modal="true" aria-labelledby="ghModalTitle">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h2 id="ghModalTitle">Conector GitHub (estilo Claude)</h2>
-        <button class="btn icon" id="closeGhModalBtn" type="button" aria-label="Fechar">✕</button>
-      </div>
-      <div class="modal-body">
-        <p class="hint">Conecte seu repositório para que o Claude consiga <strong>listar arquivos, mapear estrutura, buscar trechos, ler arquivos gigantes por partes (sem truncar)</strong> e opcionalmente <strong>aplicar commits</strong>.</p>
-        <div class="field">
-          <label for="ghToken">GitHub Token (PAT) — opcional para públicos, obrigatório para privados/commits</label>
-          <input id="ghToken" type="password" autocomplete="off" placeholder="ghp_... ou github_pat_...">
-          <div class="row">
-            <button class="btn sm" id="loadReposBtn" type="button">Listar meus repositórios</button>
-            <button class="btn sm" id="testRepoBtn" type="button">Testar conexão</button>
-          </div>
-        </div>
-        <div class="repo-picker" id="repoPicker"></div>
-        <div class="row">
-          <div class="field" style="flex:2">
-            <label for="ghRepo">Repositório (usuario/repo)</label>
-            <input id="ghRepo" type="text" placeholder="Ex: AnotirBr/Idlegame">
-          </div>
-          <div class="field" style="flex:1">
-            <label for="ghBranch">Branch</label>
-            <input id="ghBranch" type="text" value="main" placeholder="main">
-          </div>
-        </div>
-        <label class="check">
-          <input id="ghToolsEnabled" type="checkbox" checked>
-          Ativar ferramentas automáticas do GitHub na IA (read_file, search_file, outline, list_files)
-        </label>
-        <label class="check">
-          <input id="ghAllowWrite" type="checkbox">
-          Permitir que a IA edite e faça commit direto no GitHub (exige PAT com permissão Contents: Write)
-        </label>
-        <label class="check">
-          <input id="ghConfirmWrite" type="checkbox" checked>
-          Pedir minha confirmação antes de cada commit
-        </label>
-        <div class="status-msg" id="ghModalStatus"></div>
-      </div>
-      <div class="modal-foot">
-        <button class="btn danger" id="disconnectGhBtn" type="button">Desconectar</button>
-        <button class="btn primary" id="connectGhBtn" type="button">Conectar repositório</button>
+  <!-- Modal de Confirmação Customizado (sem confirm()) -->
+  <div id="confirmModal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-5">
+      <h3 id="confirmTitle" class="text-base font-bold mb-1.5">Confirmar</h3>
+      <p id="confirmText" class="text-sm text-slate-600 dark:text-slate-400 mb-5"></p>
+      <div class="flex justify-end gap-2">
+        <button id="btnConfirmCancel" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold">Cancelar</button>
+        <button id="btnConfirmOk" type="button" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold">Confirmar</button>
       </div>
     </div>
   </div>
-</div>
 
-<script>
-(() => {
-  const $ = id => document.getElementById(id);
+  <!-- Container de Toasts (sem alert()) -->
+  <div id="toastContainer" class="fixed top-3 right-3 z-[60] flex flex-col gap-2 max-w-[340px] pointer-events-none"></div>
 
-  const STORE_CFG = 'claude_studio_cfg_v1';
-  const STORE_CHATS = 'claude_studio_chats_v1';
-  const STORE_THEME = 'claude_studio_theme_v1';
-  const STORE_API_KEY = 'claude_studio_api_key_v1';
-  const STORE_GH_TOKEN = 'claude_studio_gh_token_v1';
+  <!-- =========================================================
+       LÓGICA DA APLICAÇÃO
+  ========================================================= -->
+  <script>
+    (() => {
+      'use strict';
 
-  const DEFAULT_MODELS = [
-    'claude-opus-5',
-    'claude-sonnet-5-5',
-    'claude-opus-5-5',
-    'claude-haiku-5-5',
-    'claude-sonnet-4-5',
-    'claude-opus-4-1',
-    'claude-sonnet-4-20250514',
-    'claude-3-7-sonnet-latest',
-    'claude-3-5-sonnet-latest',
-    'claude-3-5-haiku-latest'
-  ];
+      const $ = (id) => document.getElementById(id);
 
-  const DEFAULT_CFG = {
-    baseUrl: 'https://cloudnexapro.site/api/public',
-    authMode: 'bearer',
-    browserAccess: false,
-    stream: true,
-    model: 'claude-opus-5',
-    models: [...DEFAULT_MODELS],
-    maxTokens: 8192,
-    temperature: 0.5,
-    maxToolRounds: 15,
-    linesPerRead: 350,
-    stripBase64: true,
-    systemPrompt: '',
-    persistKey: true,
-    ghRepo: '',
-    ghBranch: 'main',
-    ghConnected: false,
-    ghToolsEnabled: true,
-    ghAllowWrite: false,
-    ghConfirmWrite: true,
-    ghFolder: 'conversas'
-  };
+      const STORAGE = {
+        CFG: 'chat_gratis_cfg_v1',
+        CHATS: 'chat_gratis_chats_v1',
+        THEME: 'chat_gratis_theme_v1',
+        OR_KEY: 'chat_gratis_or_key_v1',
+        GH_KEY: 'chat_gratis_gh_key_v1'
+      };
 
-  let cfg = { ...DEFAULT_CFG, ...loadJSON(STORE_CFG, DEFAULT_CFG) };
-  if (!Array.isArray(cfg.models) || !cfg.models.length) cfg.models = [...DEFAULT_MODELS];
-  if (!cfg.models.includes(cfg.model)) cfg.models.unshift(cfg.model);
-
-  let chats = loadJSON(STORE_CHATS, []);
-  let activeChatId = chats[0]?.id || null;
-  let pendingAttachments = [];
-  let controller = null;
-  const repoFileCache = new Map(); // key: repo@branch:path -> { text, sha, rawSize }
-
-  function loadJSON(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch { return fallback; }
-  }
-  function saveJSON(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
-  }
-  function uid() {
-    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  }
-  function getSecret(storeKey) {
-    try {
-      return (cfg.persistKey ? localStorage.getItem(storeKey) : sessionStorage.getItem(storeKey))
-        || sessionStorage.getItem(storeKey) || localStorage.getItem(storeKey) || '';
-    } catch { return ''; }
-  }
-  function setSecret(storeKey, val) {
-    const v = (val || '').trim();
-    try {
-      sessionStorage.setItem(storeKey, v);
-      if (cfg.persistKey) localStorage.setItem(storeKey, v);
-      else localStorage.removeItem(storeKey);
-    } catch {}
-  }
-  function resolveEndpoint(base) {
-    const clean = (base || '').trim().replace(/\/+$/, '');
-    if (!clean) return 'https://api.anthropic.com/v1/messages';
-    if (clean.endsWith('/v1/messages')) return clean;
-    if (clean.endsWith('/v1')) return clean + '/messages';
-    return clean + '/v1/messages';
-  }
-  function cleanRepoSlug(raw) {
-    return (raw || '').trim()
-      .replace(/^https?:\/\/github\.com\//i, '')
-      .replace(/\.git$/i, '')
-      .replace(/^\/+|\/+$/g, '');
-  }
-
-  // Theme
-  function applyTheme(t) {
-    const mode = t || 'dark';
-    document.documentElement.setAttribute('data-theme', mode);
-    try { localStorage.setItem(STORE_THEME, mode); } catch {}
-  }
-  applyTheme((() => { try { return localStorage.getItem(STORE_THEME) || 'dark'; } catch { return 'dark'; } })());
-  $('themeBtn').addEventListener('click', () => {
-    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-  });
-
-  // Overlays
-  function closeOverlays() {
-    $('sidebar').classList.remove('open');
-    $('drawer').classList.remove('open');
-    $('ghModal').classList.remove('open');
-    $('backdrop').classList.remove('show');
-  }
-  $('openSideBtn').addEventListener('click', () => { closeOverlays(); $('sidebar').classList.add('open'); $('backdrop').classList.add('show'); });
-  $('closeSideBtn').addEventListener('click', closeOverlays);
-  $('openCfgBtn').addEventListener('click', () => { closeOverlays(); $('drawer').classList.add('open'); $('backdrop').classList.add('show'); });
-  $('closeCfgBtn').addEventListener('click', closeOverlays);
-  $('openGhModalBtn').addEventListener('click', () => { closeOverlays(); $('ghModal').classList.add('open'); $('backdrop').classList.add('show'); });
-  $('closeGhModalBtn').addEventListener('click', closeOverlays);
-  $('backdrop').addEventListener('click', closeOverlays);
-
-  // Markdown Renderer (XSS-safe, sem crase tripla literal)
-  const CODE_BLOCK_RE = new RegExp('\\x60{3}([a-zA-Z0-9_+-]*)\\n([\\s\\S]*?)\\x60{3}', 'g');
-  const INLINE_CODE_RE = new RegExp('\\x60([^\\x60\\n]+)\\x60', 'g');
-
-  function escapeHtml(s) {
-    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-  function renderInline(text) {
-    const tokens = [];
-    let out = text.replace(INLINE_CODE_RE, (_, code) => {
-      const idx = tokens.length;
-      tokens.push('<code class="inline">' + code + '</code>');
-      return '\x00IC' + idx + '\x00';
-    });
-    out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
-      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-    out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-    out = out.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
-    out = out.replace(/~~([^~]+)~~/g, '<del>$1</del>');
-    out = out.replace(/\x00IC(\d+)\x00/g, (_, i) => tokens[Number(i)]);
-    return out;
-  }
-  function renderMarkdown(raw) {
-    if (!raw) return '';
-    const blocks = [];
-    const normalized = raw.replace(/\r\n/g, '\n');
-    const withHolders = normalized.replace(CODE_BLOCK_RE, (_, lang, code) => {
-      const idx = blocks.length;
-      const safeLang = escapeHtml(lang || 'código');
-      const safeCode = escapeHtml(code.replace(/\n$/, ''));
-      blocks.push(
-        '<div class="code-block"><div class="code-head"><span>' + safeLang + '</span>' +
-        '<button class="copy-code" type="button">Copiar</button></div>' +
-        '<pre><code>' + safeCode + '</code></pre></div>'
-      );
-      return '\n\x00CB' + idx + '\x00\n';
-    });
-
-    const lines = escapeHtml(withHolders).split('\n');
-    let html = '';
-    let inUl = false, inOl = false, inQuote = false, inTable = false;
-    const closeAll = () => {
-      if (inUl) { html += '</ul>'; inUl = false; }
-      if (inOl) { html += '</ol>'; inOl = false; }
-      if (inQuote) { html += '</blockquote>'; inQuote = false; }
-      if (inTable) { html += '</tbody></table>'; inTable = false; }
-    };
-
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      const trimmed = line.trim();
-      if (!trimmed) { closeAll(); continue; }
-      const cbMatch = trimmed.match(/^\x00CB(\d+)\x00$/);
-      if (cbMatch) { closeAll(); html += blocks[Number(cbMatch[1])]; continue; }
-
-      // Tables
-      if (trimmed.includes('|') && i + 1 < lines.length && /^\|?[\s:-]+\|[\s|:-]+$/.test(lines[i + 1].trim())) {
-        closeAll();
-        const headers = trimmed.replace(/^\|+|\|+$/g, '').split('|').map(c => '<th>' + renderInline(c.trim()) + '</th>').join('');
-        html += '<table><thead><tr>' + headers + '</tr></thead><tbody>';
-        inTable = true;
-        i++;
-        continue;
-      }
-      if (inTable) {
-        if (trimmed.includes('|')) {
-          const cols = trimmed.replace(/^\|+|\|+$/g, '').split('|').map(c => '<td>' + renderInline(c.trim()) + '</td>').join('');
-          html += '<tr>' + cols + '</tr>';
-          continue;
-        } else {
-          html += '</tbody></table>';
-          inTable = false;
-        }
-      }
-
-      if (/^---+$/.test(trimmed)) { closeAll(); html += '<hr>'; continue; }
-      const h = trimmed.match(/^(#{1,3})\s+(.+)$/);
-      if (h) { closeAll(); html += '<h' + h[1].length + '>' + renderInline(h[2]) + '</h' + h[1].length + '>'; continue; }
-
-      const q = trimmed.match(/^&gt;\s?(.*)$/);
-      if (q) {
-        if (inUl) { html += '</ul>'; inUl = false; }
-        if (inOl) { html += '</ol>'; inOl = false; }
-        if (!inQuote) { html += '<blockquote>'; inQuote = true; }
-        html += '<p>' + renderInline(q[1]) + '</p>';
-        continue;
-      } else if (inQuote) { html += '</blockquote>'; inQuote = false; }
-
-      const ul = line.match(/^\s*[-*]\s+(.+)$/);
-      if (ul) {
-        if (inOl) { html += '</ol>'; inOl = false; }
-        if (!inUl) { html += '<ul>'; inUl = true; }
-        html += '<li>' + renderInline(ul[1]) + '</li>';
-        continue;
-      }
-      const ol = line.match(/^\s*\d+\.\s+(.+)$/);
-      if (ol) {
-        if (inUl) { html += '</ul>'; inUl = false; }
-        if (!inOl) { html += '<ol>'; inOl = true; }
-        html += '<li>' + renderInline(ol[1]) + '</li>';
-        continue;
-      }
-      closeAll();
-      html += '<p>' + renderInline(line) + '</p>';
-    }
-    closeAll();
-    return html;
-  }
-
-  // Models UI
-  function renderModelSelect() {
-    const sel = $('quickModel');
-    sel.innerHTML = '';
-    for (const m of cfg.models) {
-      const opt = document.createElement('option');
-      opt.value = m;
-      opt.textContent = m;
-      sel.appendChild(opt);
-    }
-    sel.value = cfg.model;
-  }
-
-  $('quickModel').addEventListener('change', () => {
-    cfg.model = $('quickModel').value;
-    saveJSON(STORE_CFG, cfg);
-    updateHeaderStatus();
-  });
-
-  $('addModelBtn').addEventListener('click', () => {
-    const val = $('customModelAdd').value.trim();
-    if (!val) return;
-    if (!cfg.models.includes(val)) cfg.models.unshift(val);
-    cfg.model = val;
-    $('customModelAdd').value = '';
-    saveJSON(STORE_CFG, cfg);
-    renderModelSelect();
-    updateHeaderStatus();
-  });
-
-  // Status & Connector Bar
-  function updateHeaderStatus() {
-    let host = 'API';
-    try { host = new URL(cfg.baseUrl).hostname; } catch {}
-    const ghNote = (cfg.ghConnected && cfg.ghRepo) ? (' • GitHub: ' + cfg.ghRepo + '@' + cfg.ghBranch) : '';
-    $('statusPill').textContent = host + ' • ' + cfg.model + ghNote;
-    renderConnectorBar();
-  }
-
-  function renderConnectorBar() {
-    const bar = $('connectorBar');
-    bar.innerHTML = '';
-
-    if (cfg.ghConnected && cfg.ghRepo) {
-      const pill = document.createElement('span');
-      pill.className = 'pill gh' + (cfg.ghAllowWrite ? ' write' : '');
-      const modeLabel = !cfg.ghToolsEnabled ? 'Sem tools' : (cfg.ghAllowWrite ? 'Leitura + Commit' : 'Leitura');
-      pill.innerHTML = '<span>🔗 ' + escapeHtml(cfg.ghRepo) + '@' + escapeHtml(cfg.ghBranch) + ' (' + modeLabel + ')</span>';
-      const x = document.createElement('button');
-      x.type = 'button';
-      x.title = 'Desconectar repositório';
-      x.textContent = '×';
-      x.addEventListener('click', () => {
-        cfg.ghConnected = false;
-        saveJSON(STORE_CFG, cfg);
-        updateHeaderStatus();
-      });
-      pill.appendChild(x);
-      bar.appendChild(pill);
-    } else {
-      const addGh = document.createElement('button');
-      addGh.type = 'button';
-      addGh.className = 'btn sm';
-      addGh.textContent = '+ Conectar GitHub';
-      addGh.addEventListener('click', () => $('openGhModalBtn').click());
-      bar.appendChild(addGh);
-    }
-
-    pendingAttachments.forEach((att, idx) => {
-      const p = document.createElement('span');
-      p.className = 'pill';
-      p.innerHTML = '<span>' + (att.kind === 'image' ? '🖼️ ' : '📄 ') + escapeHtml(att.name) + '</span>';
-      const x = document.createElement('button');
-      x.type = 'button';
-      x.textContent = '×';
-      x.addEventListener('click', () => {
-        pendingAttachments.splice(idx, 1);
-        renderConnectorBar();
-      });
-      p.appendChild(x);
-      bar.appendChild(p);
-    });
-  }
-
-  // Local file attachments
-  $('attachBtn').addEventListener('click', () => $('fileAttachInput').click());
-  $('fileAttachInput').addEventListener('change', async e => {
-    const files = Array.from(e.target.files || []);
-    for (const f of files) {
-      if (f.type.startsWith('image/')) {
-        const b64 = await new Promise((resolve, reject) => {
-          const fr = new FileReader();
-          fr.onload = () => resolve(String(fr.result).split(',')[1] || '');
-          fr.onerror = reject;
-          fr.readAsDataURL(f);
-        });
-        pendingAttachments.push({ kind: 'image', name: f.name, mediaType: f.type, data: b64 });
-      } else {
-        const txt = await f.text();
-        pendingAttachments.push({ kind: 'text', name: f.name, text: txt });
-      }
-    }
-    e.target.value = '';
-    renderConnectorBar();
-  });
-
-  // Config sync
-  function loadCfgToUI() {
-    $('baseUrl').value = cfg.baseUrl;
-    $('apiKey').value = getSecret(STORE_API_KEY);
-    $('persistKey').checked = !!cfg.persistKey;
-    $('authMode').value = cfg.authMode;
-    $('streamMode').value = String(cfg.stream);
-    $('browserAccess').checked = !!cfg.browserAccess;
-    $('maxTokens').value = cfg.maxTokens;
-    $('temperature').value = cfg.temperature;
-    $('maxToolRounds').value = cfg.maxToolRounds;
-    $('linesPerRead').value = cfg.linesPerRead;
-    $('stripBase64').checked = !!cfg.stripBase64;
-    $('systemPrompt').value = cfg.systemPrompt || '';
-    $('ghFolder').value = cfg.ghFolder || 'conversas';
-
-    $('ghToken').value = getSecret(STORE_GH_TOKEN);
-    $('ghRepo').value = cfg.ghRepo || '';
-    $('ghBranch').value = cfg.ghBranch || 'main';
-    $('ghToolsEnabled').checked = !!cfg.ghToolsEnabled;
-    $('ghAllowWrite').checked = !!cfg.ghAllowWrite;
-    $('ghConfirmWrite').checked = !!cfg.ghConfirmWrite;
-
-    renderModelSelect();
-    updateHeaderStatus();
-  }
-
-  function saveCfgFromUI() {
-    cfg.baseUrl = $('baseUrl').value.trim();
-    cfg.persistKey = $('persistKey').checked;
-    cfg.authMode = $('authMode').value;
-    cfg.stream = $('streamMode').value === 'true';
-    cfg.browserAccess = $('browserAccess').checked;
-    cfg.maxTokens = Math.max(256, Number($('maxTokens').value) || 8192);
-    cfg.temperature = Math.min(1, Math.max(0, Number($('temperature').value)));
-    cfg.maxToolRounds = Math.min(30, Math.max(1, Number($('maxToolRounds').value) || 15));
-    cfg.linesPerRead = Math.min(800, Math.max(100, Number($('linesPerRead').value) || 350));
-    cfg.stripBase64 = $('stripBase64').checked;
-    cfg.systemPrompt = $('systemPrompt').value;
-    cfg.ghFolder = $('ghFolder').value.trim().replace(/^\/+|\/+$/g, '');
-
-    saveJSON(STORE_CFG, cfg);
-    setSecret(STORE_API_KEY, $('apiKey').value);
-    setSecret(STORE_GH_TOKEN, $('ghToken').value);
-    updateHeaderStatus();
-  }
-
-  ['baseUrl','apiKey','persistKey','authMode','streamMode','browserAccess','maxTokens',
-   'temperature','maxToolRounds','linesPerRead','stripBase64','systemPrompt','ghFolder']
-    .forEach(id => $(id).addEventListener('change', saveCfgFromUI));
-
-  $('presetNexa').addEventListener('click', () => {
-    $('baseUrl').value = 'https://cloudnexapro.site/api/public';
-    $('authMode').value = 'bearer';
-    $('browserAccess').checked = false;
-    saveCfgFromUI();
-  });
-  $('presetAnthropic').addEventListener('click', () => {
-    $('baseUrl').value = 'https://api.anthropic.com';
-    $('authMode').value = 'x-api-key';
-    $('browserAccess').checked = true;
-    saveCfgFromUI();
-  });
-  $('presetLocal').addEventListener('click', () => {
-    $('baseUrl').value = 'http://localhost:3000/api';
-    $('authMode').value = 'bearer';
-    $('browserAccess').checked = false;
-    saveCfgFromUI();
-  });
-
-  // GitHub API Helpers
-  function ghHeaders(extra = {}) {
-    const h = { 'Accept': 'application/vnd.github+json', ...extra };
-    const tok = getSecret(STORE_GH_TOKEN);
-    if (tok) h['Authorization'] = 'Bearer ' + tok;
-    return h;
-  }
-
-  function decodeBase64Utf8(b64) {
-    const clean = (b64 || '').replace(/\s/g, '');
-    const bin = atob(clean);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
-  }
-  function encodeBase64Utf8(str) {
-    const bytes = new TextEncoder().encode(str);
-    let bin = '';
-    const chunk = 0x8000;
-    for (let i = 0; i < bytes.length; i += chunk) {
-      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-    }
-    return btoa(bin);
-  }
-
-  function stripHugeBase64(text) {
-    return text.replace(/data:([a-zA-Z0-9/+.-]+);base64,[A-Za-z0-9+/=]{200,}/g, (match, mime) => {
-      const kb = (match.length / 1024).toFixed(1);
-      return '[BASE64_OMITIDO:' + mime + ':' + kb + 'KB]';
-    });
-  }
-
-  async function ghFetchFileRaw(repo, branch, path, forceRefresh = false) {
-    const cleanPath = String(path || '').replace(/^\/+/, '');
-    const cacheKey = repo + '@' + branch + ':' + cleanPath;
-    if (!forceRefresh && repoFileCache.has(cacheKey)) {
-      return repoFileCache.get(cacheKey);
-    }
-
-    const encodedPath = cleanPath.split('/').map(encodeURIComponent).join('/');
-    const url = 'https://api.github.com/repos/' + repo + '/contents/' + encodedPath + '?ref=' + encodeURIComponent(branch);
-    const res = await fetch(url, { headers: ghHeaders() });
-
-    if (res.status === 404) throw new Error('Arquivo não encontrado: ' + cleanPath);
-
-    let data = null;
-    if (res.ok) {
-      data = await res.json();
-      if (Array.isArray(data)) throw new Error(cleanPath + ' é uma pasta, use list_files.');
-      if (data.content && data.encoding === 'base64') {
-        const text = decodeBase64Utf8(data.content);
-        const entry = { text, sha: data.sha, rawSize: text.length };
-        repoFileCache.set(cacheKey, entry);
-        return entry;
-      }
-      if (data.sha) {
-        // Arquivo > 1MB: buscar via Git Blobs API
-        const blobRes = await fetch('https://api.github.com/repos/' + repo + '/git/blobs/' + data.sha, { headers: ghHeaders() });
-        if (blobRes.ok) {
-          const blob = await blobRes.json();
-          const text = blob.encoding === 'base64' ? decodeBase64Utf8(blob.content) : (blob.content || '');
-          const entry = { text, sha: data.sha, rawSize: text.length };
-          repoFileCache.set(cacheKey, entry);
-          return entry;
-        }
-      }
-      if (data.download_url) {
-        const rawRes = await fetch(data.download_url);
-        if (rawRes.ok) {
-          const text = await rawRes.text();
-          const entry = { text, sha: data.sha || '', rawSize: text.length };
-          repoFileCache.set(cacheKey, entry);
-          return entry;
-        }
-      }
-    }
-
-    // Fallback para raw.githubusercontent.com (repositórios públicos muito grandes)
-    const rawUrl = 'https://raw.githubusercontent.com/' + repo + '/' + encodeURIComponent(branch) + '/' + encodedPath;
-    const rawRes = await fetch(rawUrl);
-    if (rawRes.ok) {
-      const text = await rawRes.text();
-      const entry = { text, sha: data?.sha || '', rawSize: text.length };
-      repoFileCache.set(cacheKey, entry);
-      return entry;
-    }
-
-    let msg = 'Erro GitHub HTTP ' + res.status;
-    try { const errJ = await res.json(); if (errJ.message) msg = errJ.message; } catch {}
-    throw new Error(msg);
-  }
-
-  async function ghListTree(repo, branch, subPath = '') {
-    const cleanSub = String(subPath || '').replace(/^\/+|\/+$/g, '');
-    const treeUrl = 'https://api.github.com/repos/' + repo + '/git/trees/' + encodeURIComponent(branch) + '?recursive=1';
-    const res = await fetch(treeUrl, { headers: ghHeaders() });
-    if (!res.ok) {
-      // fallback Contents API
-      const cUrl = 'https://api.github.com/repos/' + repo + '/contents/' + cleanSub + '?ref=' + encodeURIComponent(branch);
-      const cRes = await fetch(cUrl, { headers: ghHeaders() });
-      if (!cRes.ok) throw new Error('Falha ao listar arquivos (HTTP ' + cRes.status + ')');
-      const items = await cRes.json();
-      return items.map(it => it.type + '\t' + it.path + (it.size ? ' (' + (it.size / 1024).toFixed(1) + ' KB)' : '')).join('\n');
-    }
-    const data = await res.json();
-    let items = (data.tree || []).filter(it => it.type === 'blob' || it.type === 'tree');
-    if (cleanSub) {
-      const prefix = cleanSub + '/';
-      items = items.filter(it => it.path.startsWith(prefix));
-    }
-    const lines = items.slice(0, 400).map(it => {
-      const sizeStr = it.type === 'blob' && typeof it.size === 'number'
-        ? ' (' + (it.size / 1024).toFixed(1) + ' KB)'
-        : '';
-      return (it.type === 'tree' ? '[DIR]  ' : '[FILE] ') + it.path + sizeStr;
-    });
-    if (items.length > 400) lines.push('... (+' + (items.length - 400) + ' itens)');
-    return lines.join('\n') || '(Pasta vazia)';
-  }
-
-  function buildFileOutline(rawText) {
-    const cleaned = cfg.stripBase64 ? stripHugeBase64(rawText) : rawText;
-    const lines = cleaned.split('\n');
-    const hits = [];
-    const patterns = [
-      /<(style|script|header|main|section|canvas|div\s+id=)/i,
-      /^\s*(export\s+)?(async\s+)?function\s+([a-zA-Z0-9_$]+)/,
-      /^\s*(export\s+)?class\s+([a-zA-Z0-9_$]+)/,
-      /^\s*(const|let|var)\s+([a-zA-Z0-9_$]+)\s*=\s*(async\s*)?(\([^)]*\)\s*=>|function|\{)/,
-      /^\s*\/\*\s*={2,}|^\s*\/\/\s*={2,}|^\s*<!--\s*={2,}/
-    ];
-    for (let i = 0; i < lines.length; i++) {
-      const l = lines[i];
-      if (patterns.some(re => re.test(l))) {
-        hits.push((i + 1) + ': ' + l.trim().slice(0, 120));
-      }
-    }
-    const base64Count = (rawText.match(/data:[a-zA-Z0-9/+.-]+;base64,[A-Za-z0-9+/=]{200,}/g) || []).length;
-    const header = [
-      'Resumo estrutural do arquivo:',
-      '- Linhas totais: ' + lines.length,
-      '- Tamanho original: ' + (rawText.length / 1024).toFixed(1) + ' KB',
-      '- Tamanho sem Base64 gigante: ' + (cleaned.length / 1024).toFixed(1) + ' KB (blocos Base64 omitidos: ' + base64Count + ')',
-      '- Marcadores encontrados (' + hits.length + '):',
-      ''
-    ].join('\n');
-    return header + (hits.slice(0, 220).join('\n') || '(Nenhum marcador detectado; use read_file com start_line/end_line)');
-  }
-
-  function buildFileSlice(rawText, startLine, endLine, useStrip) {
-    const cleaned = useStrip ? stripHugeBase64(rawText) : rawText;
-    const lines = cleaned.split('\n');
-    const total = lines.length;
-    const step = cfg.linesPerRead || 350;
-    const start = Math.max(1, Number(startLine) || 1);
-    const requestedEnd = Number(endLine) ? Math.min(total, Number(endLine)) : Math.min(total, start + step - 1);
-    const hardEnd = Math.min(requestedEnd, start + 600);
-
-    const out = [];
-    let chars = 0;
-    const MAX_CHARS = 36000;
-    let actualEnd = start - 1;
-
-    for (let i = start - 1; i < hardEnd; i++) {
-      const numbered = (i + 1) + ': ' + lines[i];
-      if (chars + numbered.length > MAX_CHARS && out.length > 0) break;
-      out.push(numbered);
-      chars += numbered.length + 1;
-      actualEnd = i + 1;
-    }
-
-    const remaining = total - actualEnd;
-    const info = [
-      'Linhas ' + start + ' até ' + actualEnd + ' de ' + total +
-      ' (Original: ' + (rawText.length / 1024).toFixed(1) + ' KB | Limpo: ' + (cleaned.length / 1024).toFixed(1) + ' KB)',
-      remaining > 0 ? ('Restam ' + remaining + ' linhas. Chame read_file com start_line=' + (actualEnd + 1) + ' para continuar.') : 'Fim do arquivo alcançado.',
-      ''
-    ].join('\n');
-
-    return info + out.join('\n');
-  }
-
-  function searchInsideText(rawText, query, caseSensitive = false) {
-    const cleaned = cfg.stripBase64 ? stripHugeBase64(rawText) : rawText;
-    const lines = cleaned.split('\n');
-    const q = caseSensitive ? query : query.toLowerCase();
-    const hits = [];
-    for (let i = 0; i < lines.length; i++) {
-      const hay = caseSensitive ? lines[i] : lines[i].toLowerCase();
-      if (hay.includes(q)) {
-        hits.push((i + 1) + ': ' + lines[i].trim().slice(0, 160));
-        if (hits.length >= 90) break;
-      }
-    }
-    return hits.length
-      ? ('Encontradas ' + hits.length + ' ocorrências de "' + query + '":\n' + hits.join('\n'))
-      : ('Nenhuma ocorrência encontrada para "' + query + '".');
-  }
-
-  async function ghCommitFile(repo, branch, path, newContent, message, existingSha) {
-    const tok = getSecret(STORE_GH_TOKEN);
-    if (!tok) throw new Error('GitHub Token (PAT) é obrigatório para fazer commit.');
-    const cleanPath = String(path || '').replace(/^\/+/, '');
-    const encodedPath = cleanPath.split('/').map(encodeURIComponent).join('/');
-    const url = 'https://api.github.com/repos/' + repo + '/contents/' + encodedPath;
-
-    let sha = existingSha || '';
-    if (!sha) {
-      const check = await fetch(url + '?ref=' + encodeURIComponent(branch), { headers: ghHeaders() });
-      if (check.ok) {
-        const j = await check.json();
-        sha = j.sha || '';
-      }
-    }
-
-    const body = {
-      message: message || ('Atualizar ' + cleanPath),
-      content: encodeBase64Utf8(newContent),
-      branch
-    };
-    if (sha) body.sha = sha;
-
-    const res = await fetch(url, {
-      method: 'PUT',
-      headers: ghHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify(body)
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || ('Erro commit HTTP ' + res.status));
-
-    const cacheKey = repo + '@' + branch + ':' + cleanPath;
-    repoFileCache.set(cacheKey, { text: newContent, sha: data.content?.sha || '', rawSize: newContent.length });
-    return 'Commit realizado com sucesso em ' + cleanPath + ' (SHA: ' + (data.commit?.sha || '').slice(0, 7) + ')';
-  }
-
-  // Tool definitions for Anthropic Messages API
-  function getActiveTools() {
-    if (!cfg.ghConnected || !cfg.ghRepo || !cfg.ghToolsEnabled) return [];
-    const tools = [
-      {
-        name: 'list_files',
-        description: 'Lista os arquivos e pastas do repositório GitHub conectado com seus tamanhos em KB.',
-        input_schema: {
-          type: 'object',
-          properties: {
-            path: { type: 'string', description: 'Subpasta opcional (deixe vazio para listar a raiz inteira)' }
-          }
-        }
-      },
-      {
-        name: 'get_file_outline',
-        description: 'Mostra o mapa estrutural de um arquivo (total de linhas, tags HTML, funções, classes e seções com números de linha). Use primeiro em arquivos grandes (>30 KB).',
-        input_schema: {
-          type: 'object',
-          properties: {
-            path: { type: 'string', description: 'Caminho do arquivo no repositório (ex: www/jogar/index.html)' }
-          },
-          required: ['path']
-        }
-      },
-      {
-        name: 'search_file',
-        description: 'Procura um termo ou nome de função dentro de um arquivo do repositório e devolve as linhas exatas onde aparece.',
-        input_schema: {
-          type: 'object',
-          properties: {
-            path: { type: 'string', description: 'Caminho do arquivo no repositório' },
-            query: { type: 'string', description: 'Texto ou identificador a buscar' },
-            case_sensitive: { type: 'boolean', description: 'Diferenciar maiúsculas/minúsculas (padrão false)' }
-          },
-          required: ['path', 'query']
-        }
-      },
-      {
-        name: 'read_file',
-        description: 'Lê um intervalo de linhas de um arquivo do repositório GitHub. Blocos Base64 enormes são omitidos automaticamente para economizar contexto. Use start_line e end_line para paginar arquivos grandes completamente.',
-        input_schema: {
-          type: 'object',
-          properties: {
-            path: { type: 'string', description: 'Caminho do arquivo no repositório' },
-            start_line: { type: 'integer', description: 'Linha inicial (começa em 1)' },
-            end_line: { type: 'integer', description: 'Linha final (ex: start_line + 350)' }
-          },
-          required: ['path']
-        }
-      }
-    ];
-
-    if (cfg.ghAllowWrite) {
-      tools.push(
-        {
-          name: 'write_file_patch',
-          description: 'Aplica uma substituição cirúrgica (old_string -> new_string) em um arquivo do repositório e faz commit preservando o restante do arquivo (inclusive assets Base64).',
-          input_schema: {
-            type: 'object',
-            properties: {
-              path: { type: 'string', description: 'Caminho do arquivo no repositório' },
-              old_string: { type: 'string', description: 'Trecho exato atual que será substituído (deve ser único no arquivo)' },
-              new_string: { type: 'string', description: 'Novo trecho que substituirá old_string' },
-              commit_message: { type: 'string', description: 'Mensagem do commit' }
-            },
-            required: ['path', 'old_string', 'new_string']
-          }
+      const MODE_META = {
+        puter: {
+          label: 'Puter.js (Sem Key)',
+          subtitle: 'Puter.js • Claude & DeepSeek sem API Key',
+          models: [
+            'claude-sonnet-4-5',
+            'claude-haiku-4-5',
+            'claude-opus-4-5',
+            'claude-sonnet-4',
+            'claude-3-7-sonnet',
+            'deepseek-chat',
+            'deepseek-reasoner'
+          ]
         },
-        {
-          name: 'create_or_update_file',
-          description: 'Cria um novo arquivo ou substitui o conteúdo completo de um arquivo pequeno no repositório e faz commit.',
-          input_schema: {
-            type: 'object',
-            properties: {
-              path: { type: 'string', description: 'Caminho do arquivo no repositório' },
-              content: { type: 'string', description: 'Conteúdo completo do arquivo' },
-              commit_message: { type: 'string', description: 'Mensagem do commit' }
-            },
-            required: ['path', 'content']
-          }
+        openrouter: {
+          label: 'OpenRouter (:free)',
+          subtitle: 'OpenRouter • Modelos :free',
+          endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+          models: [
+            'openrouter/free',
+            'deepseek/deepseek-r1:free',
+            'deepseek/deepseek-chat-v3-0324:free',
+            'deepseek/deepseek-chat:free',
+            'qwen/qwen3-coder:free',
+            'google/gemma-3-27b-it:free'
+          ]
+        },
+        github: {
+          label: 'GitHub Models',
+          subtitle: 'GitHub Models • Gratuito com PAT',
+          endpoint: 'https://models.github.ai/inference/chat/completions',
+          models: [
+            'deepseek/DeepSeek-R1',
+            'deepseek/DeepSeek-V3-0324',
+            'openai/gpt-4.1-mini',
+            'openai/gpt-4o'
+          ]
         }
-      );
-    }
-    return tools;
-  }
+      };
 
-  async function executeTool(name, input) {
-    const repo = cfg.ghRepo;
-    const branch = cfg.ghBranch || 'main';
-    if (!repo) throw new Error('Nenhum repositório GitHub conectado.');
+      const DEFAULT_CFG = {
+        mode: 'puter',
+        model: 'claude-sonnet-4-5',
+        modelsByMode: {
+          puter: [...MODE_META.puter.models],
+          openrouter: [...MODE_META.openrouter.models],
+          github: [...MODE_META.github.models]
+        },
+        stream: true,
+        maxTokens: 4096,
+        temperature: 0.7,
+        systemPrompt: '',
+        persistKeys: true
+      };
 
-    if (name === 'list_files') {
-      return await ghListTree(repo, branch, input?.path || '');
-    }
-    if (name === 'get_file_outline') {
-      const f = await ghFetchFileRaw(repo, branch, input.path);
-      return buildFileOutline(f.text);
-    }
-    if (name === 'search_file') {
-      const f = await ghFetchFileRaw(repo, branch, input.path);
-      return searchInsideText(f.text, String(input.query || ''), !!input.case_sensitive);
-    }
-    if (name === 'read_file') {
-      const f = await ghFetchFileRaw(repo, branch, input.path);
-      return buildFileSlice(f.text, input.start_line, input.end_line, cfg.stripBase64);
-    }
-    if (name === 'write_file_patch') {
-      if (!cfg.ghAllowWrite) throw new Error('Modo escrita está desativado no conector GitHub.');
-      const f = await ghFetchFileRaw(repo, branch, input.path, true);
-      const oldStr = String(input.old_string || '');
-      const newStr = String(input.new_string ?? '');
-      if (!oldStr) throw new Error('old_string não pode ser vazio.');
-      const firstIdx = f.text.indexOf(oldStr);
-      if (firstIdx === -1) throw new Error('old_string não encontrado exatamente em ' + input.path + '. Leia as linhas exatas antes de aplicar o patch.');
-      if (f.text.indexOf(oldStr, firstIdx + 1) !== -1) throw new Error('old_string aparece mais de uma vez. Inclua mais linhas de contexto para torná-lo único.');
-      if (cfg.ghConfirmWrite) {
-        const ok = confirm('A IA deseja aplicar um patch e fazer commit em:\n' + repo + '/' + input.path + '\n\nMensagem: ' + (input.commit_message || 'Atualizar arquivo') + '\n\nConfirmar commit?');
-        if (!ok) return 'Commit cancelado pelo usuário.';
-      }
-      const updated = f.text.slice(0, firstIdx) + newStr + f.text.slice(firstIdx + oldStr.length);
-      return await ghCommitFile(repo, branch, input.path, updated, input.commit_message || ('Patch em ' + input.path), f.sha);
-    }
-    if (name === 'create_or_update_file') {
-      if (!cfg.ghAllowWrite) throw new Error('Modo escrita está desativado no conector GitHub.');
-      if (cfg.ghConfirmWrite) {
-        const ok = confirm('A IA deseja gravar o arquivo inteiro e fazer commit em:\n' + repo + '/' + input.path + '\n\nMensagem: ' + (input.commit_message || 'Atualizar arquivo') + '\n\nConfirmar commit?');
-        if (!ok) return 'Commit cancelado pelo usuário.';
-      }
-      return await ghCommitFile(repo, branch, input.path, String(input.content ?? ''), input.commit_message || ('Atualizar ' + input.path));
-    }
-    throw new Error('Ferramenta desconhecida: ' + name);
-  }
-
-  // GitHub Modal Events
-  function setGhModalStatus(text, cls = '') {
-    const el = $('ghModalStatus');
-    el.textContent = text;
-    el.className = 'status-msg ' + cls;
-  }
-
-  $('loadReposBtn').addEventListener('click', async () => {
-    setSecret(STORE_GH_TOKEN, $('ghToken').value);
-    const tok = getSecret(STORE_GH_TOKEN);
-    if (!tok) return setGhModalStatus('Cole seu GitHub Token (PAT) para listar seus repositórios.', 'err');
-    setGhModalStatus('Carregando repositórios...');
-    try {
-      const res = await fetch('https://api.github.com/user/repos?sort=updated&per_page=40', { headers: ghHeaders() });
-      const repos = await res.json();
-      if (!res.ok) throw new Error(repos.message || ('Erro ' + res.status));
-      const picker = $('repoPicker');
-      picker.innerHTML = '';
-      for (const r of repos) {
-        const div = document.createElement('div');
-        div.className = 'repo-opt';
-        div.innerHTML = '<span>' + escapeHtml(r.full_name) + '</span><span style="color:var(--muted)">' + escapeHtml(r.default_branch) + (r.private ? ' 🔒' : '') + '</span>';
-        div.addEventListener('click', () => {
-          $('ghRepo').value = r.full_name;
-          $('ghBranch').value = r.default_branch || 'main';
-          picker.classList.remove('show');
-          setGhModalStatus('Selecionado: ' + r.full_name + '@' + (r.default_branch || 'main'), 'ok');
-        });
-        picker.appendChild(div);
-      }
-      picker.classList.add('show');
-      setGhModalStatus(repos.length + ' repositórios carregados. Clique em um para selecionar.', 'ok');
-    } catch (err) {
-      setGhModalStatus('Erro: ' + err.message, 'err');
-    }
-  });
-
-  $('testRepoBtn').addEventListener('click', async () => {
-    setSecret(STORE_GH_TOKEN, $('ghToken').value);
-    const repo = cleanRepoSlug($('ghRepo').value);
-    const branch = $('ghBranch').value.trim() || 'main';
-    if (!repo.includes('/')) return setGhModalStatus('Informe o repositório no formato usuario/repo.', 'err');
-    setGhModalStatus('Testando acesso a ' + repo + '@' + branch + '...');
-    try {
-      const res = await fetch('https://api.github.com/repos/' + repo + '/branches/' + encodeURIComponent(branch), { headers: ghHeaders() });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || ('Erro ' + res.status));
-      setGhModalStatus('Conexão OK! Último commit: ' + (data.commit?.sha || '').slice(0, 7), 'ok');
-    } catch (err) {
-      setGhModalStatus('Falha ao conectar: ' + err.message, 'err');
-    }
-  });
-
-  $('connectGhBtn').addEventListener('click', () => {
-    const repo = cleanRepoSlug($('ghRepo').value);
-    if (!repo.includes('/')) return setGhModalStatus('Informe o repositório no formato usuario/repo.', 'err');
-    setSecret(STORE_GH_TOKEN, $('ghToken').value);
-    cfg.ghRepo = repo;
-    cfg.ghBranch = $('ghBranch').value.trim() || 'main';
-    cfg.ghToolsEnabled = $('ghToolsEnabled').checked;
-    cfg.ghAllowWrite = $('ghAllowWrite').checked;
-    cfg.ghConfirmWrite = $('ghConfirmWrite').checked;
-    cfg.ghConnected = true;
-    repoFileCache.clear();
-    saveJSON(STORE_CFG, cfg);
-    updateHeaderStatus();
-    closeOverlays();
-  });
-
-  $('disconnectGhBtn').addEventListener('click', () => {
-    cfg.ghConnected = false;
-    saveJSON(STORE_CFG, cfg);
-    updateHeaderStatus();
-    closeOverlays();
-  });
-
-  // Chats Management
-  function getActiveChat() {
-    let chat = chats.find(c => c.id === activeChatId);
-    if (!chat) {
-      chat = { id: uid(), title: 'Nova conversa', createdAt: Date.now(), messages: [] };
-      chats.unshift(chat);
-      activeChatId = chat.id;
-      saveJSON(STORE_CHATS, chats);
-    }
-    return chat;
-  }
-  function createNewChat() {
-    const chat = { id: uid(), title: 'Nova conversa', createdAt: Date.now(), messages: [] };
-    chats.unshift(chat);
-    activeChatId = chat.id;
-    saveJSON(STORE_CHATS, chats);
-    renderChatList();
-    renderMessages();
-    closeOverlays();
-    $('promptInput').focus();
-  }
-  function deleteChat(id) {
-    chats = chats.filter(c => c.id !== id);
-    if (activeChatId === id) activeChatId = chats[0]?.id || null;
-    saveJSON(STORE_CHATS, chats);
-    getActiveChat();
-    renderChatList();
-    renderMessages();
-  }
-
-  function renderChatList() {
-    const list = $('chatList');
-    list.innerHTML = '';
-    for (const c of chats) {
-      const item = document.createElement('div');
-      item.className = 'chat-item' + (c.id === activeChatId ? ' active' : '');
-      const title = document.createElement('span');
-      title.className = 'chat-title';
-      title.textContent = c.title || 'Nova conversa';
-      const del = document.createElement('button');
-      del.className = 'chat-del';
-      del.type = 'button';
-      del.textContent = '×';
-      del.addEventListener('click', e => { e.stopPropagation(); deleteChat(c.id); });
-      item.append(title, del);
-      item.addEventListener('click', () => {
-        activeChatId = c.id;
-        renderChatList();
-        renderMessages();
-        closeOverlays();
-      });
-      list.appendChild(item);
-    }
-  }
-
-  function renderMessages() {
-    const chat = getActiveChat();
-    $('headerTitle').textContent = chat.title || 'Claude Studio';
-    const box = $('msgs');
-    box.innerHTML = '';
-
-    if (!chat.messages.length) {
-      const empty = document.createElement('div');
-      empty.className = 'empty';
-      empty.innerHTML =
-        '<h2>Pronto para programar e analisar</h2>' +
-        '<p>Configure sua chave em <strong>⚙ Config</strong>, escolha o modelo no topo e conecte seu repositório <strong>GitHub</strong> para leitura inteligente (mesmo em arquivos grandes de 600 KB+).</p>' +
-        '<div class="empty-actions">' +
-        '<button class="btn primary" type="button" id="emptyGhBtn">Conectar GitHub</button>' +
-        '<button class="btn" type="button" id="emptyCfgBtn">⚙ Configurações</button>' +
-        '</div>';
-      box.appendChild(empty);
-      $('emptyGhBtn').addEventListener('click', () => $('openGhModalBtn').click());
-      $('emptyCfgBtn').addEventListener('click', () => $('openCfgBtn').click());
-      return;
-    }
-
-    chat.messages.forEach((m, idx) => {
-      const isLastBot = m.role === 'assistant' && idx === chat.messages.length - 1;
-      appendMessageEl(m, isLastBot);
-    });
-    box.scrollTop = box.scrollHeight;
-  }
-
-  function renderBotContent(bubble, m) {
-    let html = '';
-    if (m.thinking) {
-      html += '<details class="thinking-card"><summary>Raciocínio do modelo</summary><div class="thinking-body">' +
-              escapeHtml(m.thinking) + '</div></details>';
-    }
-    if (Array.isArray(m.toolLogs) && m.toolLogs.length) {
-      html += '<div class="tool-list">';
-      for (const tl of m.toolLogs) {
-        const badgeCls = tl.status === 'ok' ? 'ok' : tl.status === 'err' ? 'err' : 'run';
-        const badgeTxt = tl.status === 'ok' ? 'OK' : tl.status === 'err' ? 'ERRO' : '...';
-        html += '<details class="tool-card"><summary>' +
-                '<span class="tool-badge ' + badgeCls + '">' + badgeTxt + '</span>' +
-                '<span>' + escapeHtml(tl.label) + '</span></summary>' +
-                '<div class="tool-detail">' + escapeHtml(tl.detail || 'Executando...') + '</div></details>';
-      }
-      html += '</div>';
-    }
-    html += '<div class="md">' + renderMarkdown(m.content || (m.toolLogs?.length ? '' : '...')) + '</div>';
-    bubble.innerHTML = html;
-  }
-
-  function appendMessageEl(m, isLastBot = false) {
-    const box = $('msgs');
-    const empty = box.querySelector('.empty');
-    if (empty) empty.remove();
-
-    const wrap = document.createElement('div');
-    wrap.className = 'msg-wrap ' + (m.role === 'user' ? 'user' : m.role === 'error' ? 'err' : 'bot');
-
-    const bubble = document.createElement('div');
-    bubble.className = 'bubble';
-
-    if (m.role === 'assistant') {
-      renderBotContent(bubble, m);
-    } else if (m.role === 'user') {
-      if (Array.isArray(m.attachments) && m.attachments.length) {
-        const chips = document.createElement('div');
-        chips.className = 'attach-chips';
-        m.attachments.forEach(a => {
-          const sp = document.createElement('span');
-          sp.className = 'attach-chip';
-          sp.textContent = (a.kind === 'image' ? '🖼️ ' : '📄 ') + a.name;
-          chips.appendChild(sp);
-        });
-        bubble.appendChild(chips);
-      }
-      const txtNode = document.createElement('div');
-      txtNode.textContent = m.content;
-      bubble.appendChild(txtNode);
-    } else {
-      bubble.textContent = m.content;
-    }
-
-    wrap.appendChild(bubble);
-
-    if (m.role === 'assistant') {
-      const meta = document.createElement('div');
-      meta.className = 'msg-meta';
-
-      const copyBtn = document.createElement('button');
-      copyBtn.className = 'meta-btn';
-      copyBtn.type = 'button';
-      copyBtn.textContent = 'Copiar';
-      copyBtn.addEventListener('click', async () => {
+      function loadJSON(key, fallback) {
         try {
-          await navigator.clipboard.writeText(m.content || '');
-          copyBtn.textContent = 'Copiado!';
-          setTimeout(() => copyBtn.textContent = 'Copiar', 1400);
-        } catch {}
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) { return fallback; }
+      }
+
+      function saveJSON(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+
+      let cfg = { ...DEFAULT_CFG, ...loadJSON(STORAGE.CFG, DEFAULT_CFG) };
+      if (!cfg.modelsByMode) cfg.modelsByMode = { ...DEFAULT_CFG.modelsByMode };
+      for (const m of Object.keys(MODE_META)) {
+        if (!Array.isArray(cfg.modelsByMode[m]) || !cfg.modelsByMode[m].length) {
+          cfg.modelsByMode[m] = [...MODE_META[m].models];
+        }
+      }
+      if (!MODE_META[cfg.mode]) cfg.mode = 'puter';
+
+      let chats = loadJSON(STORAGE.CHATS, []);
+      let activeChatId = chats[0]?.id || null;
+      let pendingAttachments = [];
+      let isStreaming = false;
+      let abortController = null;
+      let stopRequested = false;
+      let confirmCb = null;
+      let previewBlobUrl = null;
+      let previewFilename = 'arquivo.html';
+
+      /* ---------------------------------------------------------
+         UTILITÁRIOS: Toast, Modal, Clipboard, Chaves
+      --------------------------------------------------------- */
+      function uid() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      }
+
+      function showToast(msg, type = 'info') {
+        const el = document.createElement('div');
+        const colors = type === 'error'
+          ? 'bg-red-600 text-white'
+          : type === 'success'
+            ? 'bg-emerald-600 text-white'
+            : 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900';
+        el.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl text-xs font-semibold shadow-lg transition-all duration-200 ${colors}`;
+        el.textContent = msg;
+        $('toastContainer').appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 220);
+        }, 3200);
+      }
+
+      function openConfirm(title, text, onOk) {
+        $('confirmTitle').textContent = title;
+        $('confirmText').textContent = text;
+        confirmCb = onOk;
+        $('confirmModal').classList.remove('hidden');
+        $('confirmModal').classList.add('flex');
+        $('backdrop').classList.remove('hidden');
+      }
+
+      function closeAllOverlays() {
+        $('sidebar').classList.add('-translate-x-full');
+        $('settingsDrawer').classList.add('translate-x-full');
+        $('previewModal').classList.add('hidden');
+        $('previewModal').classList.remove('flex');
+        $('confirmModal').classList.add('hidden');
+        $('confirmModal').classList.remove('flex');
+        $('backdrop').classList.add('hidden');
+        confirmCb = null;
+      }
+
+      function copyText(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          ta.remove();
+          return ok;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function getKey(storageKey) {
+        try {
+          return (cfg.persistKeys ? localStorage.getItem(storageKey) : sessionStorage.getItem(storageKey))
+            || sessionStorage.getItem(storageKey) || localStorage.getItem(storageKey) || '';
+        } catch (e) { return ''; }
+      }
+
+      function setKey(storageKey, val) {
+        const v = (val || '').trim();
+        try {
+          sessionStorage.setItem(storageKey, v);
+          if (cfg.persistKeys) localStorage.setItem(storageKey, v);
+          else localStorage.removeItem(storageKey);
+        } catch (e) {}
+      }
+
+      /* ---------------------------------------------------------
+         MARKDOWN SEGURO CONTRA XSS (sem crase tripla literal)
+      --------------------------------------------------------- */
+      const CODE_BLOCK_RE = new RegExp('\\x60{3}([a-zA-Z0-9_+-]*)\\n([\\s\\S]*?)(?:\\x60{3}|$)', 'g');
+      const INLINE_CODE_RE = new RegExp('\\x60([^\\x60\\n]+)\\x60', 'g');
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function renderInline(text) {
+        const tokens = [];
+        let out = text.replace(INLINE_CODE_RE, (_, code) => {
+          const idx = tokens.length;
+          tokens.push('<code class="inline-code">' + code + '</code>');
+          return '\x00IC' + idx + '\x00';
+        });
+        out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+          '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+        out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        out = out.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+        out = out.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+        out = out.replace(/\x00IC(\d+)\x00/g, (_, i) => tokens[Number(i)] || '');
+        return out;
+      }
+
+      function renderMarkdown(raw) {
+        if (!raw) return '';
+        const blocks = [];
+        const norm = String(raw).replace(/\r\n?/g, '\n');
+
+        const withHolders = norm.replace(CODE_BLOCK_RE, (_, lang, code) => {
+          const idx = blocks.length;
+          const safeLang = escapeHtml((lang || 'txt').trim().toLowerCase());
+          const safeCode = escapeHtml(code.replace(/\n$/, ''));
+          const canPreview = safeLang === 'html' || safeLang === 'htm' || safeLang === 'svg';
+          blocks.push(
+            '<div class="code-block" data-lang="' + safeLang + '">' +
+              '<div class="code-block-head">' +
+                '<span>' + safeLang + '</span>' +
+                '<div class="flex items-center gap-1.5">' +
+                  (canPreview ? '<button type="button" class="btn-preview-code px-2 py-0.5 rounded bg-indigo-600/80 hover:bg-indigo-500 text-white text-[11px] font-sans">👁 Abrir</button>' : '') +
+                  '<button type="button" class="btn-dl-code px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-slate-100 text-[11px] font-sans">⬇ Baixar</button>' +
+                  '<button type="button" class="btn-copy-code px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-slate-100 text-[11px] font-sans">Copiar</button>' +
+                '</div>' +
+              '</div>' +
+              '<pre><code>' + safeCode + '</code></pre>' +
+            '</div>'
+          );
+          return '\n\x00CB' + idx + '\x00\n';
+        });
+
+        const lines = escapeHtml(withHolders).split('\n');
+        let html = '';
+        let inUl = false, inOl = false, inQuote = false, inTable = false;
+
+        const closeAll = () => {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (inOl) { html += '</ol>'; inOl = false; }
+          if (inQuote) { html += '</blockquote>'; inQuote = false; }
+          if (inTable) { html += '</tbody></table>'; inTable = false; }
+        };
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const trimmed = line.trim();
+          if (!trimmed) { closeAll(); continue; }
+
+          const cb = trimmed.match(/^\x00CB(\d+)\x00$/);
+          if (cb) { closeAll(); html += blocks[Number(cb[1])] || ''; continue; }
+
+          if (trimmed.includes('|') && i + 1 < lines.length && /^\|?[\s:-]+\|[\s|:-]+$/.test(lines[i + 1].trim())) {
+            closeAll();
+            const ths = trimmed.replace(/^\|+|\|+$/g, '').split('|').map(c => '<th>' + renderInline(c.trim()) + '</th>').join('');
+            html += '<table><thead><tr>' + ths + '</tr></thead><tbody>';
+            inTable = true;
+            i++;
+            continue;
+          }
+          if (inTable) {
+            if (trimmed.includes('|')) {
+              const tds = trimmed.replace(/^\|+|\|+$/g, '').split('|').map(c => '<td>' + renderInline(c.trim()) + '</td>').join('');
+              html += '<tr>' + tds + '</tr>';
+              continue;
+            } else {
+              html += '</tbody></table>';
+              inTable = false;
+            }
+          }
+
+          if (/^---+$/.test(trimmed)) { closeAll(); html += '<hr>'; continue; }
+          const h = trimmed.match(/^(#{1,3})\s+(.+)$/);
+          if (h) { closeAll(); html += '<h' + h[1].length + '>' + renderInline(h[2]) + '</h' + h[1].length + '>'; continue; }
+
+          const q = trimmed.match(/^&gt;\s?(.*)$/);
+          if (q) {
+            if (inUl) { html += '</ul>'; inUl = false; }
+            if (inOl) { html += '</ol>'; inOl = false; }
+            if (!inQuote) { html += '<blockquote>'; inQuote = true; }
+            html += '<p>' + renderInline(q[1]) + '</p>';
+            continue;
+          } else if (inQuote) { html += '</blockquote>'; inQuote = false; }
+
+          const ul = line.match(/^\s*[-*]\s+(.+)$/);
+          if (ul) {
+            if (inOl) { html += '</ol>'; inOl = false; }
+            if (!inUl) { html += '<ul>'; inUl = true; }
+            html += '<li>' + renderInline(ul[1]) + '</li>';
+            continue;
+          }
+
+          const ol = line.match(/^\s*\d+\.\s+(.+)$/);
+          if (ol) {
+            if (inUl) { html += '</ul>'; inUl = false; }
+            if (!inOl) { html += '<ol>'; inOl = true; }
+            html += '<li>' + renderInline(ol[1]) + '</li>';
+            continue;
+          }
+
+          closeAll();
+          html += '<p>' + renderInline(line) + '</p>';
+        }
+        closeAll();
+        return html;
+      }
+
+      /* ---------------------------------------------------------
+         PUTER.JS STATUS & LOGIN
+      --------------------------------------------------------- */
+      async function refreshPuterStatus() {
+        const badge = $('puterStatusBadge');
+        const topBtn = $('btnPuterAuth');
+        const isPuterMode = cfg.mode === 'puter';
+
+        if (typeof window.puter === 'undefined' || !window.puter?.ai) {
+          badge.textContent = 'Indisponível (iframe/bloqueio)';
+          badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 font-semibold';
+          if (isPuterMode) {
+            topBtn.classList.remove('hidden');
+            topBtn.textContent = 'Puter bloqueado';
+          } else {
+            topBtn.classList.add('hidden');
+          }
+          return false;
+        }
+
+        let signedIn = false;
+        try {
+          signedIn = Boolean(window.puter.auth && window.puter.auth.isSignedIn());
+        } catch (e) { signedIn = false; }
+
+        if (signedIn) {
+          badge.textContent = 'Conectado ✓';
+          badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-semibold';
+          topBtn.textContent = 'Puter ✓';
+        } else {
+          badge.textContent = 'Desconectado';
+          badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold';
+          topBtn.textContent = 'Entrar Puter';
+        }
+
+        topBtn.classList.toggle('hidden', !isPuterMode);
+        return signedIn;
+      }
+
+      async function handlePuterSignIn() {
+        if (typeof window.puter === 'undefined' || !window.puter?.auth) {
+          showToast('O script do Puter.js está bloqueado neste iframe/extensão. Abra o arquivo direto no GitHub Pages ou em uma nova aba.', 'error');
+          return;
+        }
+        try {
+          await window.puter.auth.signIn();
+          await refreshPuterStatus();
+          showToast('Conta Puter conectada!', 'success');
+        } catch (err) {
+          showToast('Login Puter não concluído: ' + (err?.message || 'cancelado'), 'error');
+        }
+      }
+
+      /* ---------------------------------------------------------
+         OPENROUTER :FREE LIVE FETCHER
+      --------------------------------------------------------- */
+      async function fetchOpenRouterFreeModels() {
+        const statusEl = $('orFetchStatus');
+        const btn = $('btnFetchOrFree');
+        btn.disabled = true;
+        statusEl.textContent = 'Consultando modelos gratuitos em openrouter.ai...';
+        try {
+          const res = await fetch('https://openrouter.ai/api/v1/models');
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error?.message || ('HTTP ' + res.status));
+
+          const list = Array.isArray(data.data) ? data.data : [];
+          const freeIds = list
+            .filter(m => m && m.id && (m.id.endsWith(':free') || (String(m.pricing?.prompt) === '0' && String(m.pricing?.completion) === '0')))
+            .map(m => m.id);
+
+          if (!freeIds.length) throw new Error('Nenhum modelo gratuito retornado.');
+
+          // Prioriza DeepSeek no topo
+          freeIds.sort((a, b) => {
+            const aDs = /deepseek/i.test(a) ? 0 : 1;
+            const bDs = /deepseek/i.test(b) ? 0 : 1;
+            return aDs - bDs || a.localeCompare(b);
+          });
+
+          const merged = Array.from(new Set(['openrouter/free', ...freeIds]));
+          cfg.modelsByMode.openrouter = merged;
+          saveJSON(STORAGE.CFG, cfg);
+          if (cfg.mode === 'openrouter') renderModelSelect();
+          statusEl.textContent = `${freeIds.length} modelos gratuitos carregados (DeepSeek no topo)!`;
+          showToast(`${freeIds.length} modelos :free atualizados!`, 'success');
+        } catch (err) {
+          statusEl.textContent = 'Erro: ' + err.message;
+          showToast('Falha ao buscar modelos :free: ' + err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      /* ---------------------------------------------------------
+         MODO & MODELOS UI
+      --------------------------------------------------------- */
+      function renderModelSelect() {
+        const sel = $('quickModel');
+        const list = cfg.modelsByMode[cfg.mode] || MODE_META[cfg.mode].models;
+        if (!list.includes(cfg.model)) list.unshift(cfg.model);
+        sel.innerHTML = '';
+        for (const m of list) {
+          const opt = document.createElement('option');
+          opt.value = m;
+          opt.textContent = m;
+          sel.appendChild(opt);
+        }
+        sel.value = cfg.model;
+      }
+
+      function updateHeaderUI() {
+        $('quickMode').value = cfg.mode;
+        renderModelSelect();
+        $('statusSubtitle').textContent = `${MODE_META[cfg.mode].label} • ${cfg.model}`;
+        refreshPuterStatus();
+      }
+
+      function switchMode(newMode) {
+        if (!MODE_META[newMode]) return;
+        cfg.mode = newMode;
+        const list = cfg.modelsByMode[newMode] || MODE_META[newMode].models;
+        cfg.model = list[0];
+        saveJSON(STORAGE.CFG, cfg);
+        updateHeaderUI();
+      }
+
+      /* ---------------------------------------------------------
+         HISTÓRICO DE CONVERSAS
+      --------------------------------------------------------- */
+      function getActiveChat() {
+        let c = chats.find(x => x.id === activeChatId);
+        if (!c) {
+          c = { id: uid(), title: 'Nova conversa', createdAt: Date.now(), messages: [] };
+          chats.unshift(c);
+          activeChatId = c.id;
+          saveChats();
+        }
+        return c;
+      }
+
+      function saveChats() {
+        // Evita estourar quota do localStorage com imagens enormes
+        const lean = chats.map(c => ({
+          ...c,
+          messages: c.messages.map(m => ({
+            ...m,
+            attachments: Array.isArray(m.attachments)
+              ? m.attachments.map(a => (a.kind === 'image' && (a.data || '').length > 150000)
+                ? { kind: 'image', name: a.name, mediaType: a.mediaType, stripped: true }
+                : a)
+              : undefined
+          }))
+        }));
+        saveJSON(STORAGE.CHATS, lean);
+      }
+
+      function renderSidebar() {
+        $('chatCount').textContent = String(chats.length);
+        const list = $('chatList');
+        list.innerHTML = '';
+        for (const c of chats) {
+          const active = c.id === activeChatId;
+          const row = document.createElement('div');
+          row.className = `group flex items-center gap-2 px-3 py-2 rounded-xl cursor-pointer text-xs sm:text-sm transition ${
+            active
+              ? 'bg-indigo-600/15 text-indigo-700 dark:text-indigo-300 font-semibold'
+              : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
+          }`;
+          row.addEventListener('click', () => {
+            if (isStreaming) return showToast('Pare a geração atual antes de trocar de conversa.', 'info');
+            activeChatId = c.id;
+            renderSidebar();
+            renderMessages();
+            closeAllOverlays();
+          });
+
+          const title = document.createElement('span');
+          title.className = 'flex-1 truncate';
+          title.textContent = c.title || 'Nova conversa';
+
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.title = 'Apagar conversa';
+          del.className = 'px-1.5 py-0.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-500/10';
+          del.textContent = '×';
+          del.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openConfirm('Apagar conversa', `Deseja remover "${c.title || 'Nova conversa'}"?`, () => {
+              chats = chats.filter(x => x.id !== c.id);
+              if (activeChatId === c.id) activeChatId = chats[0]?.id || null;
+              saveChats();
+              getActiveChat();
+              renderSidebar();
+              renderMessages();
+            });
+          });
+
+          row.append(title, del);
+          list.appendChild(row);
+        }
+      }
+
+      /* ---------------------------------------------------------
+         RENDERIZAÇÃO DE MENSAGENS
+      --------------------------------------------------------- */
+      function renderBotBubble(bubble, m) {
+        let html = '';
+        if (m.reasoning) {
+          html += '<details class="mb-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/25 overflow-hidden text-xs">' +
+            '<summary class="px-3 py-1.5 cursor-pointer font-semibold text-indigo-600 dark:text-indigo-300 select-none">🧠 Raciocínio do modelo</summary>' +
+            '<div class="px-3 py-2 border-t border-indigo-500/20 text-slate-600 dark:text-slate-300 whitespace-pre-wrap max-h-56 overflow-y-auto">' +
+            escapeHtml(m.reasoning) + '</div></details>';
+        }
+        const placeholder = m.streaming ? '<span class="text-slate-400 text-xs streaming-dot">Gerando resposta...</span>' : '';
+        html += '<div class="md-body">' + (m.content ? renderMarkdown(m.content) : placeholder) + '</div>';
+        bubble.innerHTML = html;
+      }
+
+      function appendMessageNode(m) {
+        const list = $('messagesList');
+        const empty = list.querySelector('.empty-state');
+        if (empty) empty.remove();
+
+        const wrap = document.createElement('div');
+
+        if (m.role === 'error') {
+          wrap.className = 'mx-auto w-full max-w-2xl p-3.5 rounded-2xl bg-red-500/10 border border-red-500/35 text-red-700 dark:text-red-300 text-xs sm:text-sm whitespace-pre-wrap leading-relaxed';
+          wrap.textContent = m.content;
+          list.appendChild(wrap);
+          $('messagesScroll').scrollTop = $('messagesScroll').scrollHeight;
+          return { wrap };
+        }
+
+        if (m.role === 'user') {
+          wrap.className = 'flex flex-col items-end gap-1';
+          const bubble = document.createElement('div');
+          bubble.className = 'max-w-[88%] px-4 py-2.5 rounded-2xl rounded-br-sm bg-indigo-600 text-white text-sm sm:text-[15px] whitespace-pre-wrap break-words shadow-sm';
+
+          if (Array.isArray(m.attachments) && m.attachments.length) {
+            const attRow = document.createElement('div');
+            attRow.className = 'flex flex-wrap gap-1.5 mb-2';
+            for (const a of m.attachments) {
+              if (a.kind === 'image' && a.dataUrl) {
+                const img = document.createElement('img');
+                img.src = a.dataUrl;
+                img.alt = a.name;
+                img.className = 'max-h-36 rounded-lg border border-white/20';
+                attRow.appendChild(img);
+              } else {
+                const chip = document.createElement('span');
+                chip.className = 'px-2 py-0.5 rounded-lg bg-black/20 text-xs font-medium';
+                chip.textContent = (a.kind === 'image' ? '🖼️ ' : '📄 ') + a.name;
+                attRow.appendChild(chip);
+              }
+            }
+            bubble.appendChild(attRow);
+          }
+
+          const txt = document.createElement('div');
+          txt.textContent = m.content;
+          bubble.appendChild(txt);
+          wrap.appendChild(bubble);
+          list.appendChild(wrap);
+          $('messagesScroll').scrollTop = $('messagesScroll').scrollHeight;
+          return { wrap, bubble };
+        }
+
+        // Assistente
+        wrap.className = 'flex flex-col items-start gap-1 max-w-full';
+        const bubble = document.createElement('div');
+        bubble.className = 'w-full max-w-full px-4 py-3 rounded-2xl rounded-bl-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm sm:text-[15px] shadow-sm overflow-hidden';
+        renderBotBubble(bubble, m);
+
+        const meta = document.createElement('div');
+        meta.className = 'flex items-center gap-2 px-1 text-[11px] text-slate-500 dark:text-slate-400';
+
+        const btnCopy = document.createElement('button');
+        btnCopy.type = 'button';
+        btnCopy.className = 'px-2 py-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-800 transition';
+        btnCopy.textContent = 'Copiar';
+        btnCopy.addEventListener('click', () => {
+          if (copyText(m.content || '')) {
+            btnCopy.textContent = 'Copiado!';
+            setTimeout(() => btnCopy.textContent = 'Copiar', 1500);
+          }
+        });
+        meta.appendChild(btnCopy);
+
+        if (m.model) {
+          const mod = document.createElement('span');
+          mod.textContent = m.model;
+          meta.appendChild(mod);
+        }
+
+        wrap.append(bubble, meta);
+        list.appendChild(wrap);
+        $('messagesScroll').scrollTop = $('messagesScroll').scrollHeight;
+        return { wrap, bubble };
+      }
+
+      function renderMessages() {
+        const chat = getActiveChat();
+        $('headerTitle').textContent = chat.title || 'Chat Grátis — Claude & DeepSeek';
+        const list = $('messagesList');
+        list.innerHTML = '';
+
+        if (!chat.messages.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state m-auto max-w-lg text-center p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3';
+          empty.innerHTML =
+            '<div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-bold text-lg flex items-center justify-center">AI</div>' +
+            '<h2 class="text-lg font-bold">Claude &amp; DeepSeek Grátis</h2>' +
+            '<p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Escolha no topo entre <strong>Puter.js</strong> (sem API Key), <strong>OpenRouter :free</strong> ou <strong>GitHub Models</strong> e envie sua primeira mensagem.</p>' +
+            '<div class="flex flex-wrap justify-center gap-2 pt-1">' +
+              '<button type="button" data-prompt="Crie uma página HTML completa de um cronômetro moderno com tema escuro" class="quick-prompt px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:border-indigo-500 border border-transparent text-xs font-medium">⏱️ Criar app HTML</button>' +
+              '<button type="button" data-prompt="Explique de forma simples como funciona o DeepSeek R1 e quando usar raciocínio" class="quick-prompt px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:border-indigo-500 border border-transparent text-xs font-medium">🧠 Sobre DeepSeek R1</button>' +
+            '</div>';
+          list.appendChild(empty);
+          empty.querySelectorAll('.quick-prompt').forEach(btn => {
+            btn.addEventListener('click', () => {
+              $('promptInput').value = btn.dataset.prompt;
+              autoResize();
+              $('promptInput').focus();
+            });
+          });
+          return;
+        }
+
+        for (const m of chat.messages) appendMessageNode(m);
+        $('messagesScroll').scrollTop = $('messagesScroll').scrollHeight;
+      }
+
+      /* ---------------------------------------------------------
+         ANEXOS (IMAGENS E ARQUIVOS DE TEXTO/CÓDIGO)
+      --------------------------------------------------------- */
+      function renderAttachBar() {
+        const bar = $('attachBar');
+        bar.innerHTML = '';
+        if (!pendingAttachments.length) {
+          bar.classList.add('hidden');
+          bar.classList.remove('flex');
+          return;
+        }
+        bar.classList.remove('hidden');
+        bar.classList.add('flex');
+
+        pendingAttachments.forEach((a, idx) => {
+          const pill = document.createElement('span');
+          pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-800 text-xs font-medium';
+          pill.innerHTML = '<span>' + (a.kind === 'image' ? '🖼️ ' : '📄 ') + escapeHtml(a.name) + '</span>';
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.textContent = '×';
+          rm.className = 'text-slate-500 hover:text-red-500 font-bold';
+          rm.addEventListener('click', () => {
+            pendingAttachments.splice(idx, 1);
+            renderAttachBar();
+          });
+          pill.appendChild(rm);
+          bar.appendChild(pill);
+        });
+      }
+
+      $('btnAttach').addEventListener('click', () => $('fileInput').click());
+      $('fileInput').addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        for (const f of files) {
+          if (f.type.startsWith('image/')) {
+            const dataUrl = await new Promise((res, rej) => {
+              const fr = new FileReader();
+              fr.onload = () => res(String(fr.result));
+              fr.onerror = rej;
+              fr.readAsDataURL(f);
+            });
+            pendingAttachments.push({ kind: 'image', name: f.name, mediaType: f.type, dataUrl, data: dataUrl.split(',')[1] || '' });
+          } else {
+            const text = await f.text();
+            pendingAttachments.push({ kind: 'text', name: f.name, text: text.slice(0, 50000) });
+          }
+        }
+        e.target.value = '';
+        renderAttachBar();
       });
-      meta.appendChild(copyBtn);
 
-      if (isLastBot) {
-        const regenBtn = document.createElement('button');
-        regenBtn.className = 'meta-btn';
-        regenBtn.type = 'button';
-        regenBtn.textContent = 'Regenerar';
-        regenBtn.addEventListener('click', regenerateLast);
-        meta.appendChild(regenBtn);
+      /* ---------------------------------------------------------
+         EXECUÇÃO DOS 3 MODOS GRATUITOS
+      --------------------------------------------------------- */
+      function setStreamingState(active) {
+        isStreaming = active;
+        $('btnSend').classList.toggle('hidden', active);
+        $('btnStop').classList.toggle('hidden', !active);
+        $('promptInput').disabled = active;
       }
 
-      if (m.usage) {
-        const u = document.createElement('span');
-        u.textContent = 'Tokens: ' + (m.usage.input ?? '?') + ' in / ' + (m.usage.output ?? '?') + ' out';
-        meta.appendChild(u);
+      function buildMessagesForApi(chat, allowVision) {
+        const msgs = [];
+        if (cfg.systemPrompt.trim()) {
+          msgs.push({ role: 'system', content: cfg.systemPrompt.trim() });
+        }
+        for (const m of chat.messages) {
+          if (m.role !== 'user' && m.role !== 'assistant') continue;
+          if (m.role === 'assistant' && !m.content) continue;
+
+          if (m.role === 'user' && Array.isArray(m.attachments) && m.attachments.length) {
+            const parts = [];
+            let hasImg = false;
+            for (const a of m.attachments) {
+              if (a.kind === 'image' && a.dataUrl && allowVision) {
+                hasImg = true;
+                parts.push({ type: 'image_url', image_url: { url: a.dataUrl } });
+              } else if (a.kind === 'text') {
+                parts.push({ type: 'text', text: `[Arquivo: ${a.name}]\n${a.text}` });
+              }
+            }
+            parts.push({ type: 'text', text: m.content });
+            msgs.push({ role: 'user', content: hasImg ? parts : parts.map(p => p.text).join('\n\n') });
+          } else {
+            msgs.push({ role: m.role, content: m.content });
+          }
+        }
+        return msgs;
       }
-      wrap.appendChild(meta);
-    }
 
-    box.appendChild(wrap);
-    box.scrollTop = box.scrollHeight;
-    return { wrap, bubble };
-  }
+      async function runPuterChat(chat, botMsg, bubble) {
+        if (typeof window.puter === 'undefined' || !window.puter?.ai?.chat) {
+          throw new Error(
+            'O Puter.js não carregou neste ambiente (comum em iframes de pré-visualização ou bloqueadores de script).\n' +
+            'Abra este arquivo diretamente no GitHub Pages ou em uma nova aba do navegador, ou troque para OpenRouter (:free) / GitHub Models no topo.'
+          );
+        }
 
-  $('msgs').addEventListener('click', async e => {
-    const btn = e.target.closest('.copy-code');
-    if (!btn) return;
-    const code = btn.closest('.code-block')?.querySelector('code')?.textContent || '';
-    try {
-      await navigator.clipboard.writeText(code);
-      btn.textContent = 'Copiado!';
-      setTimeout(() => btn.textContent = 'Copiar', 1400);
-    } catch {}
-  });
+        const apiMessages = buildMessagesForApi(chat, false);
+        const opts = {
+          model: cfg.model,
+          stream: Boolean(cfg.stream),
+          temperature: Number(cfg.temperature),
+          max_tokens: Number(cfg.maxTokens)
+        };
 
-  // Build Anthropic Messages payload from chat history
-  function buildApiMessages(chat) {
-    const out = [];
-    for (const m of chat.messages) {
-      if (m.role === 'user') {
-        const parts = [];
-        if (Array.isArray(m.attachments)) {
-          for (const a of m.attachments) {
-            if (a.kind === 'image') {
-              parts.push({ type: 'image', source: { type: 'base64', media_type: a.mediaType, data: a.data } });
-            } else if (a.kind === 'text') {
-              const cleaned = cfg.stripBase64 ? stripHugeBase64(a.text) : a.text;
-              parts.push({ type: 'text', text: '[Arquivo anexado: ' + a.name + ']\n' + cleaned.slice(0, 60000) });
+        const response = await window.puter.ai.chat(apiMessages, opts);
+        refreshPuterStatus();
+
+        if (cfg.stream && response && typeof response[Symbol.asyncIterator] === 'function') {
+          for await (const part of response) {
+            if (stopRequested) break;
+            if (typeof part === 'string') {
+              botMsg.content += part;
+            } else if (part) {
+              if (part.reasoning) botMsg.reasoning += part.reasoning;
+              if (part.text) botMsg.content += part.text;
+            }
+            renderBotBubble(bubble, botMsg);
+            $('messagesScroll').scrollTop = $('messagesScroll').scrollHeight;
+          }
+        } else {
+          // Fallback seguro para modo sem streaming
+          const msgContent = response?.message?.content;
+          if (typeof msgContent === 'string') {
+            botMsg.content = msgContent;
+          } else if (Array.isArray(msgContent)) {
+            botMsg.content = msgContent
+              .filter(b => b && b.type === 'text' && typeof b.text === 'string')
+              .map(b => b.text)
+              .join('\n');
+          } else if (typeof response === 'string') {
+            botMsg.content = response;
+          } else if (response?.text) {
+            botMsg.content = response.text;
+          }
+          if (response?.message?.reasoning) botMsg.reasoning = response.message.reasoning;
+          renderBotBubble(bubble, botMsg);
+        }
+      }
+
+      async function runOpenAICompatibleChat(chat, botMsg, bubble, mode) {
+        const isOR = mode === 'openrouter';
+        const key = getKey(isOR ? STORAGE.OR_KEY : STORAGE.GH_KEY);
+        if (!key) {
+          $('btnOpenSettings').click();
+          throw new Error(
+            isOR
+              ? 'Informe sua API Key gratuita do OpenRouter em ⚙ Config (crie em openrouter.ai/keys).'
+              : 'Informe seu GitHub Token (PAT) em ⚙ Config para usar o GitHub Models.'
+          );
+        }
+
+        const endpoint = MODE_META[mode].endpoint;
+        const apiMessages = buildMessagesForApi(chat, true);
+
+        const headers = {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + key
+        };
+        if (isOR) {
+          headers['HTTP-Referer'] = window.location.href || 'https://localhost';
+          headers['X-Title'] = 'Chat Gratis Claude & DeepSeek';
+        }
+
+        const payload = {
+          model: cfg.model,
+          messages: apiMessages,
+          max_tokens: Number(cfg.maxTokens) || 4096,
+          temperature: Number(cfg.temperature),
+          stream: Boolean(cfg.stream)
+        };
+
+        abortController = new AbortController();
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload),
+          signal: abortController.signal
+        });
+
+        const ctype = (res.headers.get('content-type') || '').toLowerCase();
+        if (!res.ok) {
+          let detail = `Erro HTTP ${res.status}`;
+          try {
+            const j = await res.json();
+            detail = j.error?.message || j.message || detail;
+          } catch (e) {
+            const t = await res.text().catch(() => '');
+            if (t) detail += ': ' + t.slice(0, 240);
+          }
+          if (isOR && (res.status === 404 || /data policy/i.test(detail))) {
+            detail += '\n\n💡 Dica OpenRouter: para usar modelos :free, ative a opção de modelos gratuitos em https://openrouter.ai/settings/privacy';
+          }
+          throw new Error(detail);
+        }
+
+        if (cfg.stream && ctype.includes('text/event-stream') && res.body) {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done || stopRequested) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() || '';
+
+            for (const rawLine of lines) {
+              const line = rawLine.trim();
+              if (!line.startsWith('data:')) continue;
+              const dataStr = line.slice(5).trim();
+              if (!dataStr || dataStr === '[DONE]') continue;
+
+              try {
+                const ev = JSON.parse(dataStr);
+                const delta = ev.choices?.[0]?.delta || {};
+                const rChunk = delta.reasoning_content || delta.reasoning || '';
+                if (rChunk) botMsg.reasoning += rChunk;
+                if (delta.content) botMsg.content += delta.content;
+                renderBotBubble(bubble, botMsg);
+                $('messagesScroll').scrollTop = $('messagesScroll').scrollHeight;
+              } catch (e) {}
             }
           }
-        }
-        parts.push({ type: 'text', text: m.content });
-        out.push({ role: 'user', content: parts.length === 1 && parts[0].type === 'text' ? m.content : parts });
-      } else if (m.role === 'assistant' && m.content) {
-        out.push({ role: 'assistant', content: m.content });
-      }
-    }
-    return out;
-  }
-
-  function buildSystemPrompt() {
-    const parts = [];
-    if (cfg.ghConnected && cfg.ghRepo && cfg.ghToolsEnabled) {
-      parts.push(
-        'Você está conectado diretamente ao repositório GitHub "' + cfg.ghRepo + '" (branch "' + cfg.ghBranch + '") por meio de ferramentas reais.\n' +
-        'NUNCA diga que não consegue acessar o GitHub — use as ferramentas disponíveis:\n' +
-        '1. list_files: listar arquivos e tamanhos do repositório.\n' +
-        '2. get_file_outline: mapear a estrutura e linhas de arquivos grandes antes de ler.\n' +
-        '3. search_file: encontrar termos, funções, bugs ou trechos específicos dentro de um arquivo.\n' +
-        '4. read_file: ler arquivos por faixas de linhas (start_line / end_line). Blocos Base64 gigantes são omitidos automaticamente para você poder analisar arquivos grandes como 600 KB+ sem truncar o código real. Paginar com várias chamadas de read_file é permitido e recomendado.\n' +
-        (cfg.ghAllowWrite
-          ? '5. write_file_patch / create_or_update_file: você tem permissão para aplicar correções cirúrgicas e fazer commit quando o usuário pedir.'
-          : 'Modo somente leitura ativo: analise e proponha código ou peça ao usuário para ativar o modo escrita no conector GitHub se quiser commit automático.')
-      );
-    }
-    if (cfg.systemPrompt.trim()) parts.push(cfg.systemPrompt.trim());
-    return parts.join('\n\n');
-  }
-
-  function setSending(busy) {
-    $('sendBtn').style.display = busy ? 'none' : 'inline-flex';
-    $('stopBtn').style.display = busy ? 'inline-flex' : 'none';
-    $('promptInput').disabled = busy;
-  }
-
-  $('stopBtn').addEventListener('click', () => {
-    if (controller) controller.abort();
-  });
-
-  // Single API turn (supports SSE streaming + tool_use blocks + JSON fallback)
-  async function callApiTurn(apiMessages, tools, botMsg, bubble) {
-    const key = getSecret(STORE_API_KEY);
-    const payload = {
-      model: cfg.model,
-      max_tokens: cfg.maxTokens,
-      temperature: cfg.temperature,
-      messages: apiMessages,
-      stream: cfg.stream
-    };
-    const sys = buildSystemPrompt();
-    if (sys) payload.system = sys;
-    if (tools.length) payload.tools = tools;
-
-    const headers = {
-      'content-type': 'application/json',
-      'anthropic-version': '2023-06-01'
-    };
-    if (cfg.authMode === 'bearer' || cfg.authMode === 'both') headers['authorization'] = 'Bearer ' + key;
-    if (cfg.authMode === 'x-api-key' || cfg.authMode === 'both') headers['x-api-key'] = key;
-    if (cfg.browserAccess) headers['anthropic-dangerous-direct-browser-access'] = 'true';
-
-    const res = await fetch(resolveEndpoint(cfg.baseUrl), {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(payload),
-      signal: controller.signal
-    });
-
-    const contentType = (res.headers.get('content-type') || '').toLowerCase();
-    if (!res.ok) {
-      let errDetail = 'Erro HTTP ' + res.status;
-      try {
-        const j = await res.json();
-        errDetail = j.error?.message || j.message || errDetail;
-      } catch {
-        const txt = await res.text().catch(() => '');
-        if (txt) errDetail += ': ' + txt.slice(0, 260);
-      }
-      throw new Error(errDetail);
-    }
-
-    const blocks = [];
-    let stopReason = 'end_turn';
-    let inTok = 0, outTok = 0;
-
-    if (cfg.stream && contentType.includes('text/event-stream') && res.body) {
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-      const activeBlocks = new Map();
-
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() || '';
-
-        for (const rawLine of lines) {
-          const line = rawLine.trim();
-          if (!line.startsWith('data:')) continue;
-          const dataStr = line.slice(5).trim();
-          if (!dataStr || dataStr === '[DONE]') continue;
-
-          try {
-            const ev = JSON.parse(dataStr);
-            if (ev.type === 'message_start' && ev.message?.usage) {
-              inTok = ev.message.usage.input_tokens || 0;
-            } else if (ev.type === 'content_block_start') {
-              const cb = ev.content_block || {};
-              if (cb.type === 'text') {
-                activeBlocks.set(ev.index, { type: 'text', text: cb.text || '' });
-              } else if (cb.type === 'tool_use') {
-                activeBlocks.set(ev.index, { type: 'tool_use', id: cb.id, name: cb.name, _json: '' });
-              } else if (cb.type === 'thinking') {
-                activeBlocks.set(ev.index, { type: 'thinking', thinking: cb.thinking || '' });
-              }
-            } else if (ev.type === 'content_block_delta') {
-              const blk = activeBlocks.get(ev.index);
-              if (ev.delta?.type === 'text_delta') {
-                const chunk = ev.delta.text || '';
-                if (blk) blk.text += chunk;
-                botMsg.content += chunk;
-                renderBotContent(bubble, botMsg);
-                $('msgs').scrollTop = $('msgs').scrollHeight;
-              } else if (ev.delta?.type === 'input_json_delta' && blk) {
-                blk._json += ev.delta.partial_json || '';
-              } else if (ev.delta?.type === 'thinking_delta') {
-                const chunk = ev.delta.thinking || '';
-                if (blk) blk.thinking += chunk;
-                botMsg.thinking = (botMsg.thinking || '') + chunk;
-                renderBotContent(bubble, botMsg);
-              }
-            } else if (ev.type === 'content_block_stop') {
-              const blk = activeBlocks.get(ev.index);
-              if (blk) {
-                if (blk.type === 'tool_use') {
-                  let parsed = {};
-                  try { parsed = blk._json ? JSON.parse(blk._json) : {}; } catch {}
-                  blocks.push({ type: 'tool_use', id: blk.id, name: blk.name, input: parsed });
-                } else if (blk.type === 'text') {
-                  blocks.push({ type: 'text', text: blk.text });
-                }
-                activeBlocks.delete(ev.index);
-              }
-            } else if (ev.type === 'message_delta') {
-              if (ev.delta?.stop_reason) stopReason = ev.delta.stop_reason;
-              if (ev.usage?.output_tokens) outTok = ev.usage.output_tokens;
-            } else if (ev.choices?.[0]?.delta?.content) {
-              // Compatibilidade com proxies formato OpenAI
-              botMsg.content += ev.choices[0].delta.content;
-              renderBotContent(bubble, botMsg);
-              $('msgs').scrollTop = $('msgs').scrollHeight;
-            }
-          } catch {}
+        } else {
+          const data = await res.json();
+          const msg = data.choices?.[0]?.message || {};
+          botMsg.reasoning = msg.reasoning_content || msg.reasoning || '';
+          botMsg.content = msg.content || '';
+          renderBotBubble(bubble, botMsg);
         }
       }
-      // Flush blocos caso stream encerre sem content_block_stop
-      for (const blk of activeBlocks.values()) {
-        if (blk.type === 'tool_use') {
-          let parsed = {};
-          try { parsed = blk._json ? JSON.parse(blk._json) : {}; } catch {}
-          blocks.push({ type: 'tool_use', id: blk.id, name: blk.name, input: parsed });
-        } else if (blk.type === 'text') {
-          blocks.push({ type: 'text', text: blk.text });
-        }
-      }
-    } else {
-      const data = await res.json();
-      stopReason = data.stop_reason || 'end_turn';
-      if (data.usage) {
-        inTok = data.usage.input_tokens ?? data.usage.prompt_tokens ?? 0;
-        outTok = data.usage.output_tokens ?? data.usage.completion_tokens ?? 0;
-      }
-      if (Array.isArray(data.content)) {
-        for (const c of data.content) {
-          if (c.type === 'text') {
-            blocks.push({ type: 'text', text: c.text });
-            botMsg.content += (botMsg.content ? '\n' : '') + c.text;
-          } else if (c.type === 'tool_use') {
-            blocks.push({ type: 'tool_use', id: c.id, name: c.name, input: c.input || {} });
-          } else if (c.type === 'thinking') {
-            botMsg.thinking = (botMsg.thinking || '') + (c.thinking || '');
-          }
-        }
-      } else if (data.choices?.[0]?.message?.content) {
-        botMsg.content += data.choices[0].message.content;
-        blocks.push({ type: 'text', text: data.choices[0].message.content });
-      }
-      renderBotContent(bubble, botMsg);
-    }
 
-    return { blocks, stopReason, inTok, outTok };
-  }
+      async function handleSend(ev) {
+        ev.preventDefault();
+        if (isStreaming) return;
 
-  function formatToolLabel(name, input) {
-    if (!input) return name;
-    if (name === 'read_file') {
-      const range = input.start_line ? (' (linhas ' + input.start_line + '-' + (input.end_line || '?') + ')') : '';
-      return 'read_file ' + (input.path || '') + range;
-    }
-    if (name === 'search_file') return 'search_file ' + (input.path || '') + ' "' + (input.query || '') + '"';
-    if (name === 'get_file_outline') return 'get_file_outline ' + (input.path || '');
-    if (name === 'list_files') return 'list_files ' + (input.path || '/');
-    if (name === 'write_file_patch') return 'write_file_patch ' + (input.path || '');
-    if (name === 'create_or_update_file') return 'create_or_update_file ' + (input.path || '');
-    return name;
-  }
+        const text = $('promptInput').value.trim();
+        if (!text && !pendingAttachments.length) return;
 
-  async function requestAssistant() {
-    const key = getSecret(STORE_API_KEY);
-    if (!key) {
-      appendMessageEl({ role: 'error', content: 'Cole sua chave da API em ⚙ Config para continuar.' });
-      $('openCfgBtn').click();
-      return;
-    }
-
-    const chat = getActiveChat();
-    const apiMessages = buildApiMessages(chat);
-    const tools = getActiveTools();
-
-    const botMsg = { role: 'assistant', content: '', thinking: '', toolLogs: [], usage: { input: 0, output: 0 } };
-    chat.messages.push(botMsg);
-    const { bubble } = appendMessageEl(botMsg, true);
-    setSending(true);
-    controller = new AbortController();
-
-    try {
-      let round = 0;
-      const maxRounds = cfg.maxToolRounds || 15;
-
-      while (round < maxRounds) {
-        round++;
-        const turn = await callApiTurn(apiMessages, tools, botMsg, bubble);
-        botMsg.usage.input += turn.inTok || 0;
-        botMsg.usage.output += turn.outTok || 0;
-
-        const toolUses = turn.blocks.filter(b => b.type === 'tool_use');
-        if (!toolUses.length || (turn.stopReason !== 'tool_use' && toolUses.length === 0)) {
-          break;
+        const chat = getActiveChat();
+        const finalText = text || 'Analise os arquivos anexados.';
+        if (!chat.messages.length) {
+          chat.title = finalText.slice(0, 40) + (finalText.length > 40 ? '…' : '');
+          renderSidebar();
         }
 
-        // Adiciona a resposta do assistente com tool_use ao histórico temporário do loop
-        apiMessages.push({ role: 'assistant', content: turn.blocks });
+        chat.messages.push({
+          role: 'user',
+          content: finalText,
+          attachments: pendingAttachments.length ? [...pendingAttachments] : undefined
+        });
+        pendingAttachments = [];
+        renderAttachBar();
+        $('promptInput').value = '';
+        autoResize();
 
-        const toolResults = [];
-        for (const tu of toolUses) {
-          const logItem = { label: formatToolLabel(tu.name, tu.input), status: 'run', detail: 'Executando...' };
-          botMsg.toolLogs.push(logItem);
-          renderBotContent(bubble, botMsg);
-          $('msgs').scrollTop = $('msgs').scrollHeight;
-
-          try {
-            const output = await executeTool(tu.name, tu.input);
-            logItem.status = 'ok';
-            logItem.detail = output.length > 2500 ? (output.slice(0, 2500) + '\n... [prévia reduzida na tela; conteúdo completo enviado à IA]') : output;
-            toolResults.push({ type: 'tool_result', tool_use_id: tu.id, content: output });
-          } catch (toolErr) {
-            logItem.status = 'err';
-            logItem.detail = 'Erro: ' + toolErr.message;
-            toolResults.push({ type: 'tool_result', tool_use_id: tu.id, content: 'Erro ao executar ferramenta: ' + toolErr.message, is_error: true });
-          }
-          renderBotContent(bubble, botMsg);
-          $('msgs').scrollTop = $('msgs').scrollHeight;
-        }
-
-        apiMessages.push({ role: 'user', content: toolResults });
-        if (botMsg.content && !botMsg.content.endsWith('\n\n')) botMsg.content += '\n\n';
-      }
-
-      if (!botMsg.content.trim()) botMsg.content = '(Resposta vazia recebida da API)';
-      saveJSON(STORE_CHATS, chats);
-      renderMessages();
-    } catch (err) {
-      if (err.name === 'AbortError') {
-        if (!botMsg.content && !botMsg.toolLogs.length) chat.messages.pop();
-        else botMsg.content += '\n\n*(Geração interrompida)*';
-        saveJSON(STORE_CHATS, chats);
+        const botMsg = { role: 'assistant', content: '', reasoning: '', model: cfg.model, streaming: true };
+        chat.messages.push(botMsg);
+        saveChats();
         renderMessages();
-      } else {
-        chat.messages.pop();
-        let msg = 'Não foi possível enviar: ' + err.message;
-        if (err instanceof TypeError && /fetch|network/i.test(err.message)) {
-          msg += '\n\nPossível bloqueio de CORS ou Base URL incorreta.\n' +
-                 '• Confira a Base URL em ⚙ Config.\n' +
-                 '• Se a API bloquear chamadas do navegador, use um Cloudflare Worker ou server.js em localhost.';
+
+        const lastBubble = $('messagesList').lastElementChild?.querySelector('div');
+        stopRequested = false;
+        setStreamingState(true);
+
+        try {
+          if (cfg.mode === 'puter') {
+            await runPuterChat(chat, botMsg, lastBubble);
+          } else {
+            await runOpenAICompatibleChat(chat, botMsg, lastBubble, cfg.mode);
+          }
+          botMsg.streaming = false;
+          if (!botMsg.content.trim()) botMsg.content = '(Resposta vazia recebida)';
+        } catch (err) {
+          botMsg.streaming = false;
+          if (err?.name === 'AbortError' || stopRequested) {
+            if (!botMsg.content) chat.messages.pop();
+            else botMsg.content += '\n\n*(Interrompido)*';
+          } else {
+            chat.messages.pop();
+            chat.messages.push({ role: 'error', content: 'Erro: ' + (err?.message || String(err)) });
+          }
+        } finally {
+          abortController = null;
+          stopRequested = false;
+          setStreamingState(false);
+          saveChats();
+          renderMessages();
+          $('promptInput').focus();
         }
-        appendMessageEl({ role: 'error', content: msg });
       }
-    } finally {
-      controller = null;
-      setSending(false);
-      $('promptInput').focus();
-    }
-  }
 
-  async function regenerateLast() {
-    if (controller) return;
-    const chat = getActiveChat();
-    if (chat.messages[chat.messages.length - 1]?.role === 'assistant') {
-      chat.messages.pop();
-      saveJSON(STORE_CHATS, chats);
-      renderMessages();
-      await requestAssistant();
-    }
-  }
+      /* ---------------------------------------------------------
+         AÇÕES DE BLOCOS DE CÓDIGO (Copiar, Baixar, Preview HTML/SVG)
+      --------------------------------------------------------- */
+      const EXT_MAP = {
+        html: 'html', htm: 'html', css: 'css', js: 'js', javascript: 'js', ts: 'ts',
+        json: 'json', svg: 'svg', py: 'py', python: 'py', sql: 'sql', md: 'md',
+        csv: 'csv', xml: 'xml', sh: 'sh', bat: 'bat', txt: 'txt'
+      };
 
-  // Composer Submit
-  const promptEl = $('promptInput');
-  promptEl.addEventListener('input', () => {
-    promptEl.style.height = 'auto';
-    promptEl.style.height = Math.min(promptEl.scrollHeight, 170) + 'px';
-  });
-  promptEl.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(hover:hover)').matches) {
-      e.preventDefault();
-      $('composerForm').requestSubmit();
-    }
-  });
-  $('composerForm').addEventListener('submit', async e => {
-    e.preventDefault();
-    if (controller) return;
-    const text = promptEl.value.trim();
-    if (!text && !pendingAttachments.length) return;
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
 
-    const chat = getActiveChat();
-    const finalText = text || 'Analise o(s) arquivo(s) anexado(s).';
-    if (!chat.messages.length) {
-      chat.title = finalText.slice(0, 42) + (finalText.length > 42 ? '…' : '');
-      renderChatList();
-    }
-    chat.messages.push({
-      role: 'user',
-      content: finalText,
-      attachments: pendingAttachments.length ? [...pendingAttachments] : undefined
-    });
-    pendingAttachments = [];
-    renderConnectorBar();
-    saveJSON(STORE_CHATS, chats);
+      $('messagesList').addEventListener('click', (e) => {
+        const copyBtn = e.target.closest('.btn-copy-code');
+        if (copyBtn) {
+          const code = copyBtn.closest('.code-block')?.querySelector('code')?.textContent || '';
+          if (copyText(code)) {
+            copyBtn.textContent = 'Copiado!';
+            setTimeout(() => copyBtn.textContent = 'Copiar', 1400);
+          }
+          return;
+        }
 
-    promptEl.value = '';
-    promptEl.style.height = 'auto';
-    renderMessages();
-    await requestAssistant();
-  });
+        const dlBtn = e.target.closest('.btn-dl-code');
+        if (dlBtn) {
+          const blk = dlBtn.closest('.code-block');
+          const lang = (blk?.dataset.lang || 'txt').toLowerCase();
+          const ext = EXT_MAP[lang] || 'txt';
+          const code = blk?.querySelector('code')?.textContent || '';
+          triggerDownload(new Blob([code], { type: 'text/plain;charset=utf-8' }), 'codigo.' + ext);
+          return;
+        }
 
-  // Export & Clear
-  function buildChatMarkdown() {
-    const chat = getActiveChat();
-    const lines = [
-      '# ' + (chat.title || 'Conversa'),
-      '- **Data:** ' + new Date(chat.createdAt).toLocaleString('pt-BR'),
-      '- **Modelo:** ' + cfg.model,
-      ''
-    ];
-    for (const m of chat.messages) {
-      lines.push('## ' + (m.role === 'user' ? 'Usuário' : 'Assistente'), '', m.content || '', '');
-    }
-    return lines.join('\n');
-  }
-  function slugify(s) {
-    return (s || 'conversa').toLowerCase()
-      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'conversa';
-  }
-  function setExportStatus(text, cls = '') {
-    const el = $('exportStatus');
-    el.textContent = text;
-    el.className = 'status-msg ' + cls;
-  }
+        const prevBtn = e.target.closest('.btn-preview-code');
+        if (prevBtn) {
+          const blk = prevBtn.closest('.code-block');
+          const lang = (blk?.dataset.lang || 'html').toLowerCase();
+          const code = blk?.querySelector('code')?.textContent || '';
+          if (previewBlobUrl) URL.revokeObjectURL(previewBlobUrl);
+          const isSvg = lang === 'svg';
+          previewFilename = isSvg ? 'imagem.svg' : 'preview.html';
+          previewBlobUrl = URL.createObjectURL(new Blob([code], { type: isSvg ? 'image/svg+xml' : 'text/html;charset=utf-8' }));
 
-  $('exportMdBtn').addEventListener('click', () => {
-    const chat = getActiveChat();
-    if (!chat.messages.length) return;
-    const blob = new Blob([buildChatMarkdown()], { type: 'text/markdown;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = slugify(chat.title) + '.md';
-    a.click();
-    URL.revokeObjectURL(a.href);
-  });
+          $('previewTitle').textContent = 'Pré-visualização — ' + previewFilename;
+          const body = $('previewBody');
+          body.innerHTML = '';
+          const iframe = document.createElement('iframe');
+          iframe.className = 'w-full h-full border-0 bg-white';
+          iframe.setAttribute('sandbox', 'allow-scripts allow-forms allow-modals');
+          iframe.src = previewBlobUrl;
+          body.appendChild(iframe);
 
-  $('clearChatBtn').addEventListener('click', () => {
-    const chat = getActiveChat();
-    if (!chat.messages.length) return;
-    if (!confirm('Limpar todas as mensagens desta conversa?')) return;
-    chat.messages = [];
-    chat.title = 'Nova conversa';
-    saveJSON(STORE_CHATS, chats);
-    renderChatList();
-    renderMessages();
-  });
-
-  $('newChatBtn').addEventListener('click', createNewChat);
-
-  $('saveGhRepoBtn').addEventListener('click', async () => {
-    saveCfgFromUI();
-    const chat = getActiveChat();
-    if (!chat.messages.length) return setExportStatus('A conversa atual está vazia.', 'err');
-    const repo = cleanRepoSlug(cfg.ghRepo);
-    if (!repo.includes('/')) return setExportStatus('Conecte um repositório no botão GitHub primeiro.', 'err');
-    const dateTag = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-    const path = (cfg.ghFolder ? cfg.ghFolder + '/' : '') + dateTag + '-' + slugify(chat.title) + '.md';
-    setExportStatus('Enviando para ' + repo + '...');
-    try {
-      const msg = await ghCommitFile(repo, cfg.ghBranch || 'main', path, buildChatMarkdown(), 'Salvar conversa: ' + chat.title);
-      setExportStatus(msg, 'ok');
-    } catch (err) {
-      setExportStatus('Erro: ' + err.message, 'err');
-    }
-  });
-
-  $('saveGhGistBtn').addEventListener('click', async () => {
-    saveCfgFromUI();
-    const chat = getActiveChat();
-    if (!chat.messages.length) return setExportStatus('A conversa atual está vazia.', 'err');
-    const tok = getSecret(STORE_GH_TOKEN);
-    if (!tok) return setExportStatus('Informe seu GitHub Token (PAT) no botão GitHub.', 'err');
-    setExportStatus('Criando Gist...');
-    try {
-      const res = await fetch('https://api.github.com/gists', {
-        method: 'POST',
-        headers: ghHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({
-          description: 'Conversa Claude: ' + chat.title,
-          public: false,
-          files: { [slugify(chat.title) + '.md']: { content: buildChatMarkdown() } }
-        })
+          closeAllOverlays();
+          $('previewModal').classList.remove('hidden');
+          $('previewModal').classList.add('flex');
+          $('backdrop').classList.remove('hidden');
+        }
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || ('Erro ' + res.status));
-      setExportStatus('Gist criado: ' + data.html_url, 'ok');
-    } catch (err) {
-      setExportStatus('Erro: ' + err.message, 'err');
-    }
-  });
 
-  // Init
-  loadCfgToUI();
-  getActiveChat();
-  renderChatList();
-  renderMessages();
-})();
-</script>
+      /* ---------------------------------------------------------
+         EVENTOS E INICIALIZAÇÃO
+      --------------------------------------------------------- */
+      function autoResize() {
+        const el = $('promptInput');
+        el.style.height = 'auto';
+        el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+      }
+
+      function loadSettingsToUI() {
+        $('orKeyInput').value = getKey(STORAGE.OR_KEY);
+        $('ghKeyInput').value = getKey(STORAGE.GH_KEY);
+        $('persistKeysCheck').checked = Boolean(cfg.persistKeys);
+        $('streamCheck').checked = Boolean(cfg.stream);
+        $('maxTokensInput').value = cfg.maxTokens;
+        $('tempInput').value = cfg.temperature;
+        $('systemPromptInput').value = cfg.systemPrompt || '';
+        updateHeaderUI();
+      }
+
+      function saveSettingsFromUI() {
+        cfg.persistKeys = $('persistKeysCheck').checked;
+        cfg.stream = $('streamCheck').checked;
+        cfg.maxTokens = Math.max(256, Number($('maxTokensInput').value) || 4096);
+        cfg.temperature = Math.min(1.5, Math.max(0, Number($('tempInput').value)));
+        cfg.systemPrompt = $('systemPromptInput').value;
+        saveJSON(STORAGE.CFG, cfg);
+        setKey(STORAGE.OR_KEY, $('orKeyInput').value);
+        setKey(STORAGE.GH_KEY, $('ghKeyInput').value);
+      }
+
+      $('quickMode').addEventListener('change', () => switchMode($('quickMode').value));
+      $('quickModel').addEventListener('change', () => {
+        cfg.model = $('quickModel').value;
+        saveJSON(STORAGE.CFG, cfg);
+        updateHeaderUI();
+      });
+
+      $('btnPuterAuth').addEventListener('click', handlePuterSignIn);
+      $('btnPuterSignInDrawer').addEventListener('click', handlePuterSignIn);
+      $('btnPuterCheck').addEventListener('click', async () => {
+        const ok = await refreshPuterStatus();
+        showToast(ok ? 'Puter conectado!' : 'Puter ainda não conectado.', ok ? 'success' : 'info');
+      });
+
+      $('btnFetchOrFree').addEventListener('click', fetchOpenRouterFreeModels);
+
+      $('btnAddModel').addEventListener('click', () => {
+        const val = $('customModelInput').value.trim();
+        if (!val) return;
+        const list = cfg.modelsByMode[cfg.mode] || [];
+        if (!list.includes(val)) list.unshift(val);
+        cfg.modelsByMode[cfg.mode] = list;
+        cfg.model = val;
+        $('customModelInput').value = '';
+        saveJSON(STORAGE.CFG, cfg);
+        updateHeaderUI();
+        showToast(`Modelo "${val}" adicionado!`, 'success');
+      });
+
+      ['orKeyInput', 'ghKeyInput', 'persistKeysCheck', 'streamCheck', 'maxTokensInput', 'tempInput', 'systemPromptInput']
+        .forEach(id => $(id).addEventListener('change', saveSettingsFromUI));
+
+      $('btnTheme').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem(STORAGE.THEME, isDark ? 'dark' : 'light'); } catch (e) {}
+      });
+
+      $('btnOpenSidebar').addEventListener('click', () => {
+        closeAllOverlays();
+        $('sidebar').classList.remove('-translate-x-full');
+        $('backdrop').classList.remove('hidden');
+      });
+      $('btnCloseSidebar').addEventListener('click', closeAllOverlays);
+
+      $('btnOpenSettings').addEventListener('click', () => {
+        closeAllOverlays();
+        $('settingsDrawer').classList.remove('translate-x-full');
+        $('backdrop').classList.remove('hidden');
+        refreshPuterStatus();
+      });
+      $('btnCloseSettings').addEventListener('click', closeAllOverlays);
+      $('btnClosePreview').addEventListener('click', closeAllOverlays);
+      $('btnPreviewDownload').addEventListener('click', () => {
+        if (!previewBlobUrl) return;
+        const a = document.createElement('a');
+        a.href = previewBlobUrl;
+        a.download = previewFilename;
+        a.click();
+      });
+      $('backdrop').addEventListener('click', closeAllOverlays);
+
+      $('btnConfirmCancel').addEventListener('click', closeAllOverlays);
+      $('btnConfirmOk').addEventListener('click', () => {
+        const fn = confirmCb;
+        closeAllOverlays();
+        if (typeof fn === 'function') fn();
+      });
+
+      $('btnNewChat').addEventListener('click', () => {
+        if (isStreaming) return showToast('Pare a geração atual antes de criar nova conversa.', 'info');
+        const c = { id: uid(), title: 'Nova conversa', createdAt: Date.now(), messages: [] };
+        chats.unshift(c);
+        activeChatId = c.id;
+        saveChats();
+        renderSidebar();
+        renderMessages();
+        closeAllOverlays();
+        $('promptInput').focus();
+      });
+
+      $('btnClearChat').addEventListener('click', () => {
+        const chat = getActiveChat();
+        if (!chat.messages.length) return showToast('A conversa já está vazia.', 'info');
+        openConfirm('Limpar conversa', 'Deseja apagar todas as mensagens desta conversa?', () => {
+          chat.messages = [];
+          chat.title = 'Nova conversa';
+          saveChats();
+          renderSidebar();
+          renderMessages();
+        });
+      });
+
+      $('btnExportMd').addEventListener('click', () => {
+        const chat = getActiveChat();
+        if (!chat.messages.length) return showToast('Não há mensagens para exportar.', 'info');
+        const md = [
+          '# ' + (chat.title || 'Conversa'),
+          `- **Modo:** ${MODE_META[cfg.mode].label}`,
+          `- **Modelo:** ${cfg.model}`,
+          ''
+        ];
+        for (const m of chat.messages) {
+          if (m.role === 'error') continue;
+          md.push(`## ${m.role === 'user' ? 'Usuário' : 'Assistente'}`, '', m.content || '', '');
+        }
+        triggerDownload(new Blob([md.join('\n')], { type: 'text/markdown;charset=utf-8' }), 'conversa.md');
+      });
+
+      $('chatForm').addEventListener('submit', handleSend);
+      $('btnStop').addEventListener('click', () => {
+        stopRequested = true;
+        if (abortController) abortController.abort();
+      });
+
+      $('promptInput').addEventListener('input', autoResize);
+      $('promptInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(hover: hover)').matches) {
+          e.preventDefault();
+          $('chatForm').requestSubmit();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAllOverlays();
+      });
+
+      // Inicialização
+      loadSettingsToUI();
+      getActiveChat();
+      renderSidebar();
+      renderMessages();
+    })();
+  </script>
 </body>
 </html>
