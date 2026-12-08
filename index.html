@@ -64,6 +64,7 @@ aside.dr{position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);background:
 .row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
 .chk{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}.chk input{width:auto;margin:0;accent-color:var(--ac)}
 .hint{font-size:12px;color:var(--mut);margin:0}
+.gl{display:flex;flex-direction:column;gap:4px;max-height:230px;overflow-y:auto}.gi{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;font-size:13.5px}.gi span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gi .btn{padding:4px 8px;font-size:12px}.gi.dir{cursor:pointer}
 .mob{display:none}
 @media(max-width:860px){.mob{display:inline-block}aside.side{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%)}aside.side.on{transform:none}}
 </style>
@@ -83,7 +84,7 @@ aside.dr{position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);background:
       <svg width="34" height="34" viewBox="0 0 38 38" aria-hidden="true" style="flex:none"><circle cx="19" cy="19" r="19" fill="#33205a"/><path d="M19 29V19" stroke="#7be0a4" stroke-width="2.4" stroke-linecap="round"/><path d="M19 20c0-5 3-8 8-8 0 5-3 8-8 8z" fill="#7be0a4"/><path d="M19 23c0-4-2.5-6.5-7-6.5 0 4 2.5 6.5 7 6.5z" fill="#a56bff"/></svg>
       <div><h1>aggeluscorp</h1><div class="pill" id="pill"></div></div>
     </div>
-    <a class="btn" id="gh" href="#" target="_blank" rel="noopener noreferrer" style="display:none;text-decoration:none;color:inherit">GitHub</a>
+    <button class="btn" id="gh">GitHub</button>
     <button class="btn" id="th" aria-label="Alternar tema">◐</button>
     <button class="btn" id="oc">⚙ Config</button>
   </header>
@@ -120,9 +121,28 @@ aside.dr{position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);background:
       </div>
       <div class="f"><label for="sys">Instrução do sistema (opcional)</label><textarea id="sys" rows="3" placeholder="Ex.: responda de forma direta em português."></textarea></div>
     </div>
-    <div class="sec"><h3>GitHub</h3>
-      <div class="f"><label for="repo">Repositório (usuario/repo)</label><input id="repo" placeholder="AnotirBr/Chat-com-api"></div>
-      <p class="hint">Mostra um atalho no topo para o repositório.</p>
+  </div>
+</aside>
+<aside class="dr" id="gd" aria-label="GitHub">
+  <div class="dh"><h2>GitHub</h2><button class="btn" id="gc" aria-label="Fechar">✕</button></div>
+  <div class="db">
+    <div class="sec"><h3>Conexão</h3>
+      <div class="f"><label for="gt">Token do GitHub</label><input id="gt" type="password" autocomplete="off" placeholder="github_pat_..."></div>
+      <label class="chk"><input id="gp" type="checkbox"> Lembrar o token neste aparelho</label>
+      <button class="btn p" id="gcn">Conectar e listar repositórios</button>
+      <p class="hint" id="gs">Crie um token com acesso só ao repositório desejado (permissão Contents: leitura e escrita). Toda leitura e gravação pede a sua confirmação.</p>
+    </div>
+    <div class="sec"><h3>Repositório</h3>
+      <div class="f"><label for="gr">Repositório</label><select id="gr"><option value="">Conecte primeiro</option></select></div>
+      <div class="row"><div class="f"><label for="gb">Branch</label><input id="gb" value="main" spellcheck="false"></div><button class="btn" id="gopen" style="align-self:end">Abrir</button></div>
+      <div class="hint" id="gcrumb"></div><div class="gl" id="gl"></div>
+    </div>
+    <div class="sec"><h3>Adicionar conteúdo</h3>
+      <div class="f"><label for="gpth">Caminho do arquivo</label><input id="gpth" placeholder="pasta/arquivo.md" spellcheck="false"></div>
+      <div class="f"><label for="gtx">Conteúdo</label><textarea id="gtx" rows="6"></textarea></div>
+      <div class="row"><button class="btn" id="glast">Última resposta</button><button class="btn" id="gchat">Conversa toda</button></div>
+      <div class="f"><label for="gmsg">Mensagem do commit</label><input id="gmsg" value="Atualização pelo aggeluscorp"></div>
+      <button class="btn p" id="gput">Enviar para o GitHub</button>
     </div>
   </div>
 </aside>
@@ -132,7 +152,7 @@ aside.dr{position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);background:
 const $=id=>document.getElementById(id);
 const K={cfg:'agg_cfg',chats:'agg_chats',theme:'agg_theme',key:'agg_apikey'};
 const NEXA='https://cloudnexapro.site/api/public',ANT='https://api.anthropic.com';
-const D={base:NEXA,fmt:'anthropic',auth:'bearer',stream:'1',ba:'0',model:'claude-sonnet-5-5',mt:2048,tp:0.7,sys:'',pk:false,repo:''};
+const D={base:NEXA,fmt:'anthropic',auth:'bearer',stream:'1',ba:'0',model:'claude-sonnet-5-5',mt:2048,tp:0.7,sys:'',pk:false};
 const lj=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch{return f}};
 const sj=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let cfg={...D,...lj(K.cfg,{})},chats=lj(K.chats,[]),act=chats[0]?.id||null,ctl=null;
@@ -148,10 +168,11 @@ theme((()=>{try{return localStorage.getItem(K.theme)}catch{}})()||'dark');
 $('th').onclick=()=>theme(document.documentElement.dataset.theme=='dark'?'light':'dark');
 
 /* gavetas */
-const closeAll=()=>{$('side').classList.remove('on');$('dr').classList.remove('on');$('bd').classList.remove('on')};
+const closeAll=()=>{$('gd').classList.remove('on');$('side').classList.remove('on');$('dr').classList.remove('on');$('bd').classList.remove('on')};
 $('os').onclick=()=>{$('side').classList.add('on');$('bd').classList.add('on')};
 $('oc').onclick=()=>{$('dr').classList.add('on');$('bd').classList.add('on')};
-$('cs').onclick=$('cc').onclick=$('bd').onclick=closeAll;
+$('cs').onclick=$('cc').onclick=$('gc').onclick=$('bd').onclick=closeAll;
+$('gh').onclick=()=>{$('gd').classList.add('on');$('bd').classList.add('on')};
 
 /* markdown */
 function inl(t){
@@ -205,8 +226,7 @@ function renderMsgs(){
   if(!c||!c.msgs.length){box.innerHTML='<div class="empty"><h2>Oi! 🌱</h2><p>Abra <b>Config</b>, cole sua chave e escolha o modelo. Depois é só conversar.</p><button class="btn p" id="eo">Abrir configurações</button></div>';$('eo').onclick=$('oc').onclick;return}
   c.msgs.forEach(m=>bubble(m.role=='user'?'user':'bot',m.content));box.scrollTop=box.scrollHeight;
 }
-function renderAll(){renderList();renderMsgs();$('pill').textContent=(cfg.base.replace(/^https?:\/\//,'').split('/')[0]||'')+' • '+cfg.model;
-  const g=$('gh'),r=cfg.repo.trim();g.style.display=/^[\w.-]+\/[\w.-]+$/.test(r)?'':'none';g.href='https://github.com/'+r}
+function renderAll(){renderList();renderMsgs();$('pill').textContent=(cfg.base.replace(/^https?:\/\//,'').split('/')[0]||'')+' • '+cfg.model;}
 $('nw').onclick=()=>{const c={id:uid(),title:'Nova conversa',msgs:[]};chats.unshift(c);act=c.id;save();renderAll();closeAll();$('in').focus()};
 $('clr').onclick=()=>{const c=cur();if(c&&confirm('Limpar esta conversa?')){c.msgs=[];c.title='Nova conversa';save();renderAll()}};
 $('ex').onclick=()=>{const c=cur();if(!c||!c.msgs.length)return;
@@ -219,7 +239,7 @@ document.addEventListener('click',e=>{
 });
 
 /* configurações */
-const F=['base','fmt','auth','stream','ba','model','mt','tp','sys','repo'];
+const F=['base','fmt','auth','stream','ba','model','mt','tp','sys'];
 function loadCfg(){F.forEach(f=>$(f).value=cfg[f]);$('pk').checked=cfg.pk;$('key').value=getKey()}
 function readCfg(){F.forEach(f=>cfg[f]=$(f).value);cfg.pk=$('pk').checked;setKey($('key').value);sj(K.cfg,cfg);renderAll()}
 document.querySelectorAll('.dr input,.dr select,.dr textarea').forEach(e=>e.addEventListener('change',readCfg));
@@ -278,6 +298,77 @@ const inp=$('in');
 inp.oninput=()=>{inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,160)+'px'};
 inp.onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&matchMedia('(hover:hover)').matches){e.preventDefault();$('fm').requestSubmit()}};
 $('fm').onsubmit=e=>{e.preventDefault();const t=inp.value.trim();if(!t||ctl)return;inp.value='';inp.style.height='auto';send(t)};
+
+/* GitHub (tudo pede confirmação) */
+const GT='agg_ghtok',GAPI='https://api.github.com',GR='agg_ghrepo';let gpath='',gdef={};
+const gtok=()=>{try{return sessionStorage.getItem(GT)||localStorage.getItem(GT)||''}catch{return ''}};
+const gst=(m,k)=>{const e=$('gs');e.textContent=m;e.style.color=k=='e'?'var(--err)':k=='o'?'var(--ok)':''};
+async function ghc(path,opt={}){
+  const r=await fetch(GAPI+path,{...opt,headers:{Authorization:'Bearer '+gtok(),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'content-type':'application/json'}:{})}});
+  const t=await r.text();let j=null;try{j=JSON.parse(t)}catch{}
+  if(!r.ok){const e=new Error((j&&j.message)||('Erro '+r.status));e.status=r.status;throw e}
+  return j}
+const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(s.replace(/\s/g,''))));
+const grepo=()=>$('gr').value,gbr=()=>$('gb').value.trim()||'main';
+const gurl=p=>'/repos/'+grepo()+'/contents/'+p.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+$('gt').value=gtok();$('gp').checked=(()=>{try{return !!localStorage.getItem(GT)}catch{return false}})();
+
+$('gcn').onclick=async()=>{
+  const t=$('gt').value.trim();if(!t)return gst('Cole o token do GitHub.','e');
+  try{sessionStorage.setItem(GT,t);$('gp').checked?localStorage.setItem(GT,t):localStorage.removeItem(GT)}catch{}
+  gst('Conectando...');
+  try{
+    const u=await ghc('/user');
+    if(!confirm('Permitir que o aggeluscorp acesse os repositórios da conta "'+u.login+'"?'))return gst('Conexão cancelada.');
+    const rs=await ghc('/user/repos?per_page=100&sort=updated');
+    gdef={};rs.forEach(x=>gdef[x.full_name]=x.default_branch);
+    $('gr').innerHTML=rs.map(x=>'<option value="'+esc(x.full_name)+'">'+esc(x.full_name)+(x.private?' (privado)':'')+'</option>').join('');
+    const sv=localStorage.getItem(GR);if(sv&&gdef[sv])$('gr').value=sv;
+    $('gb').value=gdef[grepo()]||'main';gst('Conectado como '+u.login+' · '+rs.length+' repositórios.','o');
+  }catch(e){gst(e.status==401?'Token inválido ou expirado.':e.message,'e')}
+};
+$('gr').onchange=()=>{try{localStorage.setItem(GR,grepo())}catch{}$('gb').value=gdef[grepo()]||'main';$('gl').innerHTML='';$('gcrumb').textContent=''};
+
+async function gread(path){
+  if(!confirm('Permitir que o aggeluscorp leia "'+path+'" do repositório '+grepo()+'?'))return null;
+  const j=await ghc(gurl(path)+'?ref='+encodeURIComponent(gbr()));
+  if(j.encoding!='base64')throw new Error('Arquivo grande demais para ler aqui.');
+  return b64d(j.content)}
+async function glist(p){
+  if(!grepo())return gst('Escolha um repositório.','e');
+  try{
+    const j=await ghc(gurl(p)+'?ref='+encodeURIComponent(gbr()));gpath=p;
+    const it=(Array.isArray(j)?j:[j]).sort((a,b)=>(a.type=='dir'?0:1)-(b.type=='dir'?0:1)||a.name.localeCompare(b.name));
+    $('gcrumb').textContent=grepo()+'@'+gbr()+'/'+p;const box=$('gl');box.innerHTML='';
+    const mk=(txt,cls)=>{const d=document.createElement('div');d.className='gi '+(cls||'');d.innerHTML='<span></span>';d.firstChild.textContent=txt;box.appendChild(d);return d};
+    if(p){mk('⬆ voltar','dir').onclick=()=>glist(p.split('/').slice(0,-1).join('/'))}
+    it.forEach(x=>{
+      if(x.type=='dir'){mk('📁 '+x.name,'dir').onclick=()=>glist(x.path)}
+      else if(x.type=='file'){
+        const d=mk('📄 '+x.name);
+        const a=document.createElement('button');a.className='btn';a.textContent='Anexar';a.type='button';
+        a.onclick=async()=>{try{const c=await gread(x.path);if(c==null)return;inp.value+=(inp.value?'\n':'')+'[arquivo: '+x.path+']\n```\n'+c.slice(0,60000)+'\n```\n';inp.oninput();closeAll();inp.focus()}catch(e){gst(e.message,'e')}};
+        const b=document.createElement('button');b.className='btn';b.textContent='Editar';b.type='button';
+        b.onclick=async()=>{try{const c=await gread(x.path);if(c==null)return;$('gpth').value=x.path;$('gtx').value=c;gst('Arquivo carregado para edição.','o')}catch(e){gst(e.message,'e')}};
+        d.append(a,b)}
+    });
+    if(!it.length)box.textContent='Pasta vazia.';
+  }catch(e){gst(e.status==404?'Não encontrado (confira repositório, branch e pasta).':e.message,'e')}
+}
+$('gopen').onclick=()=>glist('');
+const chatMd=()=>{const c=cur();return c&&c.msgs.length?'# '+c.title+'\n\n'+c.msgs.map(m=>'## '+(m.role=='user'?'Você':'Claude')+'\n\n'+m.content).join('\n\n')+'\n':''};
+$('glast').onclick=()=>{const c=cur(),m=c&&[...c.msgs].reverse().find(x=>x.role=='assistant');if(m)$('gtx').value=m.content;else gst('Ainda não há resposta.','e')};
+$('gchat').onclick=()=>{const t=chatMd();if(!t)return gst('A conversa está vazia.','e');$('gtx').value=t;if(!$('gpth').value)$('gpth').value='conversas/conversa-'+new Date().toISOString().slice(0,10)+'.md'};
+$('gput').onclick=async()=>{
+  const p=$('gpth').value.trim().replace(/^\/+/,''),c=$('gtx').value,msg=$('gmsg').value.trim()||'Atualização pelo aggeluscorp';
+  if(!grepo())return gst('Escolha um repositório.','e');if(!p||!c)return gst('Informe o caminho e o conteúdo.','e');
+  try{
+    let sha;try{sha=(await ghc(gurl(p)+'?ref='+encodeURIComponent(gbr()))).sha}catch(e){if(e.status!=404)throw e}
+    if(!confirm((sha?'ATUALIZAR (substitui o conteúdo atual de)':'CRIAR')+' "'+p+'" no repositório '+grepo()+' (branch '+gbr()+')?\n\nMensagem do commit: '+msg))return gst('Envio cancelado.');
+    const j=await ghc(gurl(p),{method:'PUT',body:JSON.stringify({message:msg,content:b64e(c),branch:gbr(),...(sha?{sha}:{})})});
+    gst('Enviado com sucesso (commit '+(j.commit?.sha||'').slice(0,7)+').','o');if(gpath!==undefined&&$('gl').children.length)glist(gpath);
+  }catch(e){gst(e.status==403||e.status==404?'Sem permissão para gravar. O token precisa de Contents: leitura e escrita neste repositório.':e.message,'e')}
+};
 
 loadCfg();renderAll();
 })();
