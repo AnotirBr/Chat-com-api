@@ -20,7 +20,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;overflow:hidden}
+html,body{height:100%;height:100dvh;margin:0;overflow:hidden}
 body{
   background:var(--bg);color:var(--ink);
   font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -30,21 +30,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-/* Layout */
 .app{display:flex;width:100%;height:100%;position:relative}
-.backdrop{
-  display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;
-}
+.backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}
 .backdrop.show{display:block}
 
-/* Sidebar (Histórico) */
 aside.sidebar{
   width:270px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--line);
   display:flex;flex-direction:column;z-index:30;transition:transform .2s ease;
 }
-.side-top{
-  padding:12px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;
-}
+.side-top{padding:12px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
 .btn{
   border:1px solid var(--line);background:var(--surface-2);color:var(--ink);
   border-radius:10px;padding:8px 12px;font-weight:600;font-size:13.5px;
@@ -65,15 +59,10 @@ aside.sidebar{
 .chat-item:hover{background:var(--surface-2)}
 .chat-item.active{background:var(--user);border-color:var(--line);font-weight:600}
 .chat-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chat-del{
-  border:0;background:transparent;color:var(--muted);padding:2px 6px;border-radius:6px;font-size:15px;
-}
+.chat-del{border:0;background:transparent;color:var(--muted);padding:2px 6px;border-radius:6px;font-size:15px}
 .chat-del:hover{color:var(--err);background:var(--surface)}
-.side-foot{
-  padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap;
-}
+.side-foot{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap}
 
-/* Main area */
 main.main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
 header.topbar{
   padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);
@@ -84,7 +73,6 @@ header.topbar{
 .status-pill{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top-actions{display:flex;gap:6px;align-items:center}
 
-/* Messages */
 #msgs{
   flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:14px;
   max-width:860px;width:100%;margin:0 auto;
@@ -103,24 +91,13 @@ header.topbar{
 .bubble{
   padding:11px 14px;border-radius:14px;word-wrap:break-word;overflow-wrap:anywhere;width:fit-content;max-width:100%;
 }
-.msg-wrap.user .bubble{
-  background:var(--user);border-bottom-right-radius:4px;white-space:pre-wrap;
-}
-.msg-wrap.bot .bubble{
-  background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:4px;
-}
-.msg-wrap.err .bubble{
-  background:transparent;border:1px solid var(--err);color:var(--err);font-size:13.5px;white-space:pre-wrap;
-}
-.msg-meta{
-  display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:0 4px;flex-wrap:wrap;
-}
-.meta-btn{
-  border:0;background:transparent;color:var(--muted);padding:2px 6px;border-radius:6px;font-size:12px;
-}
+.msg-wrap.user .bubble{background:var(--user);border-bottom-right-radius:4px;white-space:pre-wrap}
+.msg-wrap.bot .bubble{background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg-wrap.err .bubble{background:transparent;border:1px solid var(--err);color:var(--err);font-size:13.5px;white-space:pre-wrap}
+.msg-meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:0 4px;flex-wrap:wrap}
+.meta-btn{border:0;background:transparent;color:var(--muted);padding:2px 6px;border-radius:6px;font-size:12px}
 .meta-btn:hover{background:var(--surface-2);color:var(--ink)}
 
-/* Markdown inside bot bubble */
 .md > :first-child{margin-top:0}
 .md > :last-child{margin-bottom:0}
 .md p{margin:0 0 10px}
@@ -156,21 +133,17 @@ header.topbar{
   font:13.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 
-/* Composer */
 .composer-wrap{
   background:var(--surface);border-top:1px solid var(--line);
   padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));
 }
-form.composer{
-  max-width:860px;margin:0 auto;display:flex;gap:8px;align-items:flex-end;
-}
+form.composer{max-width:860px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
 form.composer textarea{
   flex:1;resize:none;max-height:160px;min-height:44px;padding:10px 12px;
   border:1px solid var(--line);border-radius:12px;background:var(--bg);
 }
 .send-btn{height:44px;padding:0 18px;border-radius:12px;white-space:nowrap}
 
-/* Settings Drawer (Right) */
 aside.drawer{
   position:fixed;top:0;right:0;bottom:0;width:min(390px,92vw);
   background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow);
@@ -184,9 +157,7 @@ aside.drawer.open{transform:translateX(0)}
 }
 .drawer-head h2{margin:0;font-size:16px}
 .drawer-body{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:14px}
-.section{
-  border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;
-}
+.section{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
 .section h3{margin:0;font-size:14px;color:var(--accent)}
 .field{display:flex;flex-direction:column;gap:4px}
 .field label{font-size:12.5px;font-weight:600;color:var(--muted)}
@@ -202,7 +173,6 @@ aside.drawer.open{transform:translateX(0)}
 .gh-status.ok{color:var(--ok)}
 .gh-status.err{color:var(--err)}
 
-/* Mobile / Tablet responsive */
 .only-mobile{display:none}
 @media (max-width:860px){
   .only-mobile{display:inline-flex}
@@ -215,7 +185,6 @@ aside.drawer.open{transform:translateX(0)}
 <div class="app">
   <div class="backdrop" id="backdrop"></div>
 
-  <!-- Barra lateral de conversas -->
   <aside class="sidebar" id="sidebar" aria-label="Histórico de conversas">
     <div class="side-top">
       <button class="btn primary" id="newChatBtn" style="flex:1" type="button">+ Nova conversa</button>
@@ -228,13 +197,12 @@ aside.drawer.open{transform:translateX(0)}
     </div>
   </aside>
 
-  <!-- Área principal -->
   <main class="main">
     <header class="topbar">
       <button class="btn icon only-mobile" id="openSideBtn" type="button" aria-label="Abrir conversas">☰</button>
       <div class="brand">
         <h1 id="headerTitle">Chat API</h1>
-        <div class="status-pill" id="statusPill">CloudNexaPro • claude-sonnet-5-5</div>
+        <div class="status-pill" id="statusPill">cloudnexapro.site • claude-sonnet-5-5</div>
       </div>
       <div class="top-actions">
         <a class="btn" id="ghLinkBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:none">GitHub</a>
@@ -254,7 +222,6 @@ aside.drawer.open{transform:translateX(0)}
     </div>
   </main>
 
-  <!-- Painel lateral de configurações -->
   <aside class="drawer" id="drawer" aria-label="Configurações">
     <div class="drawer-head">
       <h2>Configurações</h2>
@@ -358,7 +325,7 @@ aside.drawer.open{transform:translateX(0)}
         <div class="field">
           <label for="ghToken">GitHub Token (PAT opcional)</label>
           <input id="ghToken" type="password" autocomplete="off" placeholder="ghp_... ou github_pat_...">
-          <p class="hint">Necessário apenas para enviar a conversa ao repo (permissão Contents) ou criar Gist (permissão Gist).</p>
+          <p class="hint">Necessário apenas para enviar a conversa ao repo (Contents) ou criar Gist.</p>
         </div>
         <div class="row">
           <button class="btn" id="saveGhRepoBtn" type="button">Salvar no Repo</button>
@@ -374,7 +341,6 @@ aside.drawer.open{transform:translateX(0)}
 (() => {
   const $ = id => document.getElementById(id);
 
-  // Storage keys
   const STORE_CFG = 'claude_chat_cfg_v2';
   const STORE_CHATS = 'claude_chat_history_v2';
   const STORE_THEME = 'claude_chat_theme_v2';
@@ -397,13 +363,11 @@ aside.drawer.open{transform:translateX(0)}
     ghFolder: 'conversas'
   };
 
-  let cfg = loadJSON(STORE_CFG, DEFAULT_CFG);
-  cfg = { ...DEFAULT_CFG, ...cfg };
+  let cfg = { ...DEFAULT_CFG, ...loadJSON(STORE_CFG, DEFAULT_CFG) };
   let chats = loadJSON(STORE_CHATS, []);
   let activeChatId = chats[0]?.id || null;
   let controller = null;
 
-  // Helpers
   function loadJSON(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
@@ -455,7 +419,6 @@ aside.drawer.open{transform:translateX(0)}
     } catch {}
   }
 
-  // Theme
   function applyTheme(t) {
     const mode = t || (window.matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
     document.documentElement.setAttribute('data-theme', mode);
@@ -467,7 +430,6 @@ aside.drawer.open{transform:translateX(0)}
     applyTheme(cur === 'dark' ? 'light' : 'dark');
   });
 
-  // Drawers
   function closeOverlays() {
     $('sidebar').classList.remove('open');
     $('drawer').classList.remove('open');
@@ -483,4 +445,629 @@ aside.drawer.open{transform:translateX(0)}
     $('backdrop').classList.add('show');
   });
   $('closeCfgBtn').addEventListener('click', closeOverlays);
-  $('backdrop').addEventListener('click', closeOverl
+  $('backdrop').addEventListener('click', closeOverlays);
+
+  const CODE_BLOCK_RE = new RegExp('\\x60{3}([a-zA-Z0-9_+-]*)\\n([\\s\\S]*?)\\x60{3}', 'g');
+  const INLINE_CODE_RE = new RegExp('\\x60([^\\x60\\n]+)\\x60', 'g');
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function renderInline(text) {
+    const codeTokens = [];
+    let out = text.replace(INLINE_CODE_RE, (_, code) => {
+      const idx = codeTokens.length;
+      codeTokens.push('<code class="inline">' + code + '</code>');
+      return '\x00IC' + idx + '\x00';
+    });
+    out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    out = out.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+    out = out.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+    out = out.replace(/\x00IC(\d+)\x00/g, (_, i) => codeTokens[Number(i)]);
+    return out;
+  }
+  function renderMarkdown(raw) {
+    if (!raw) return '';
+    const blocks = [];
+    const normalized = raw.replace(/\r\n/g, '\n');
+    const withPlaceholders = normalized.replace(CODE_BLOCK_RE, (_, lang, code) => {
+      const idx = blocks.length;
+      const safeLang = escapeHtml(lang || 'código');
+      const safeCode = escapeHtml(code.replace(/\n$/, ''));
+      blocks.push(
+        '<div class="code-block"><div class="code-head"><span>' + safeLang + '</span>' +
+        '<button class="copy-code" type="button">Copiar</button></div>' +
+        '<pre><code>' + safeCode + '</code></pre></div>'
+      );
+      return '\n\x00CB' + idx + '\x00\n';
+    });
+
+    const lines = escapeHtml(withPlaceholders).split('\n');
+    let html = '';
+    let inUl = false, inOl = false, inQuote = false;
+    const closeLists = () => {
+      if (inUl) { html += '</ul>'; inUl = false; }
+      if (inOl) { html += '</ol>'; inOl = false; }
+      if (inQuote) { html += '</blockquote>'; inQuote = false; }
+    };
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) { closeLists(); continue; }
+      const cbMatch = trimmed.match(/^\x00CB(\d+)\x00$/);
+      if (cbMatch) { closeLists(); html += blocks[Number(cbMatch[1])]; continue; }
+
+      if (/^---+$/.test(trimmed)) { closeLists(); html += '<hr>'; continue; }
+      const h = trimmed.match(/^(#{1,3})\s+(.+)$/);
+      if (h) { closeLists(); const lvl = h[1].length; html += '<h' + lvl + '>' + renderInline(h[2]) + '</h' + lvl + '>'; continue; }
+
+      const q = trimmed.match(/^&gt;\s?(.*)$/);
+      if (q) {
+        if (inUl) { html += '</ul>'; inUl = false; }
+        if (inOl) { html += '</ol>'; inOl = false; }
+        if (!inQuote) { html += '<blockquote>'; inQuote = true; }
+        html += '<p>' + renderInline(q[1]) + '</p>';
+        continue;
+      } else if (inQuote) { html += '</blockquote>'; inQuote = false; }
+
+      const ul = line.match(/^\s*[-*]\s+(.+)$/);
+      if (ul) {
+        if (inOl) { html += '</ol>'; inOl = false; }
+        if (!inUl) { html += '<ul>'; inUl = true; }
+        html += '<li>' + renderInline(ul[1]) + '</li>';
+        continue;
+      }
+      const ol = line.match(/^\s*\d+\.\s+(.+)$/);
+      if (ol) {
+        if (inUl) { html += '</ul>'; inUl = false; }
+        if (!inOl) { html += '<ol>'; inOl = true; }
+        html += '<li>' + renderInline(ol[1]) + '</li>';
+        continue;
+      }
+      closeLists();
+      html += '<p>' + renderInline(line) + '</p>';
+    }
+    closeLists();
+    return html;
+  }
+
+  function getActiveChat() {
+    let chat = chats.find(c => c.id === activeChatId);
+    if (!chat) {
+      chat = { id: uid(), title: 'Nova conversa', createdAt: Date.now(), messages: [] };
+      chats.unshift(chat);
+      activeChatId = chat.id;
+      saveJSON(STORE_CHATS, chats);
+    }
+    return chat;
+  }
+  function createNewChat() {
+    const chat = { id: uid(), title: 'Nova conversa', createdAt: Date.now(), messages: [] };
+    chats.unshift(chat);
+    activeChatId = chat.id;
+    saveJSON(STORE_CHATS, chats);
+    renderChatList();
+    renderMessages();
+    closeOverlays();
+    $('promptInput').focus();
+  }
+  function deleteChat(id) {
+    chats = chats.filter(c => c.id !== id);
+    if (activeChatId === id) activeChatId = chats[0]?.id || null;
+    saveJSON(STORE_CHATS, chats);
+    getActiveChat();
+    renderChatList();
+    renderMessages();
+  }
+
+  function renderChatList() {
+    const list = $('chatList');
+    list.innerHTML = '';
+    for (const c of chats) {
+      const item = document.createElement('div');
+      item.className = 'chat-item' + (c.id === activeChatId ? ' active' : '');
+      const title = document.createElement('span');
+      title.className = 'chat-title';
+      title.textContent = c.title || 'Nova conversa';
+      const del = document.createElement('button');
+      del.className = 'chat-del';
+      del.type = 'button';
+      del.title = 'Apagar conversa';
+      del.textContent = '×';
+      del.addEventListener('click', e => { e.stopPropagation(); deleteChat(c.id); });
+      item.append(title, del);
+      item.addEventListener('click', () => {
+        activeChatId = c.id;
+        renderChatList();
+        renderMessages();
+        closeOverlays();
+      });
+      list.appendChild(item);
+    }
+  }
+
+  function renderMessages() {
+    const chat = getActiveChat();
+    $('headerTitle').textContent = chat.title || 'Chat API';
+    const box = $('msgs');
+    box.innerHTML = '';
+
+    if (!chat.messages.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.innerHTML =
+        '<h2>Pronto para conversar</h2>' +
+        '<p>Abra <strong>⚙ Config</strong> no canto superior direito para colar sua chave da API e começar.</p>' +
+        '<button class="btn primary" type="button" id="emptyCfgBtn">Abrir Configurações</button>';
+      box.appendChild(empty);
+      $('emptyCfgBtn').addEventListener('click', () => $('openCfgBtn').click());
+      return;
+    }
+
+    chat.messages.forEach((m, idx) => {
+      const isLastBot = m.role === 'assistant' && idx === chat.messages.length - 1;
+      appendMessageEl(m, isLastBot);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function appendMessageEl(m, isLastBot = false) {
+    const box = $('msgs');
+    const empty = box.querySelector('.empty');
+    if (empty) empty.remove();
+
+    const wrap = document.createElement('div');
+    wrap.className = 'msg-wrap ' + (m.role === 'user' ? 'user' : m.role === 'error' ? 'err' : 'bot');
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble' + (m.role === 'assistant' ? ' md' : '');
+    if (m.role === 'assistant') bubble.innerHTML = renderMarkdown(m.content || '...');
+    else bubble.textContent = m.content;
+    wrap.appendChild(bubble);
+
+    if (m.role === 'assistant') {
+      const meta = document.createElement('div');
+      meta.className = 'msg-meta';
+
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'meta-btn';
+      copyBtn.type = 'button';
+      copyBtn.textContent = 'Copiar';
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(m.content);
+          copyBtn.textContent = 'Copiado!';
+          setTimeout(() => copyBtn.textContent = 'Copiar', 1400);
+        } catch {}
+      });
+      meta.appendChild(copyBtn);
+
+      if (isLastBot) {
+        const regenBtn = document.createElement('button');
+        regenBtn.className = 'meta-btn';
+        regenBtn.type = 'button';
+        regenBtn.textContent = 'Regenerar';
+        regenBtn.addEventListener('click', regenerateLast);
+        meta.appendChild(regenBtn);
+      }
+
+      if (m.usage) {
+        const u = document.createElement('span');
+        u.textContent = 'Tokens: ' + (m.usage.input ?? '?') + ' in / ' + (m.usage.output ?? '?') + ' out';
+        meta.appendChild(u);
+      }
+      wrap.appendChild(meta);
+    }
+
+    box.appendChild(wrap);
+    box.scrollTop = box.scrollHeight;
+    return { wrap, bubble };
+  }
+
+  $('msgs').addEventListener('click', async e => {
+    const btn = e.target.closest('.copy-code');
+    if (!btn) return;
+    const code = btn.closest('.code-block')?.querySelector('code')?.textContent || '';
+    try {
+      await navigator.clipboard.writeText(code);
+      btn.textContent = 'Copiado!';
+      setTimeout(() => btn.textContent = 'Copiar', 1400);
+    } catch {}
+  });
+
+  function updateHeaderStatus() {
+    let host = 'API';
+    try { host = new URL(cfg.baseUrl).hostname; } catch {}
+    $('statusPill').textContent = host + ' • ' + activeModel();
+
+    const repoRaw = (cfg.ghRepo || '').trim();
+    const ghLink = $('ghLinkBtn');
+    if (repoRaw) {
+      const href = /^https?:\/\//i.test(repoRaw) ? repoRaw : 'https://github.com/' + repoRaw.replace(/^\/+/, '');
+      ghLink.href = href;
+      ghLink.style.display = 'inline-flex';
+    } else {
+      ghLink.style.display = 'none';
+    }
+  }
+
+  function loadCfgToUI() {
+    $('baseUrl').value = cfg.baseUrl;
+    $('apiKey').value = getApiKey();
+    $('persistKey').checked = !!cfg.persistKey;
+    $('authMode').value = cfg.authMode;
+    $('streamMode').value = String(cfg.stream);
+    $('browserAccess').checked = !!cfg.browserAccess;
+    $('modelSelect').value = cfg.model;
+    $('customModel').value = cfg.customModel || '';
+    $('customModelWrap').style.display = cfg.model === '__custom__' ? 'flex' : 'none';
+    $('maxTokens').value = cfg.maxTokens;
+    $('temperature').value = cfg.temperature;
+    $('systemPrompt').value = cfg.systemPrompt || '';
+    $('ghRepo').value = cfg.ghRepo || '';
+    $('ghBranch').value = cfg.ghBranch || 'main';
+    $('ghFolder').value = cfg.ghFolder || 'conversas';
+    $('ghToken').value = getGhToken();
+    updateHeaderStatus();
+  }
+
+  function saveCfgFromUI() {
+    cfg.baseUrl = $('baseUrl').value.trim();
+    cfg.persistKey = $('persistKey').checked;
+    cfg.authMode = $('authMode').value;
+    cfg.stream = $('streamMode').value === 'true';
+    cfg.browserAccess = $('browserAccess').checked;
+    cfg.model = $('modelSelect').value;
+    cfg.customModel = $('customModel').value.trim();
+    cfg.maxTokens = Math.max(64, Number($('maxTokens').value) || 2048);
+    cfg.temperature = Math.min(1, Math.max(0, Number($('temperature').value)));
+    cfg.systemPrompt = $('systemPrompt').value;
+    cfg.ghRepo = $('ghRepo').value.trim();
+    cfg.ghBranch = $('ghBranch').value.trim() || 'main';
+    cfg.ghFolder = $('ghFolder').value.trim().replace(/^\/+|\/+$/g, '');
+    $('customModelWrap').style.display = cfg.model === '__custom__' ? 'flex' : 'none';
+
+    saveJSON(STORE_CFG, cfg);
+    setApiKey($('apiKey').value);
+    setGhToken($('ghToken').value);
+    updateHeaderStatus();
+  }
+
+  ['baseUrl','apiKey','persistKey','authMode','streamMode','browserAccess','modelSelect',
+   'customModel','maxTokens','temperature','systemPrompt','ghRepo','ghBranch','ghFolder','ghToken']
+    .forEach(id => $(id).addEventListener('change', saveCfgFromUI));
+
+  $('presetNexa').addEventListener('click', () => {
+    $('baseUrl').value = 'https://cloudnexapro.site/api/public';
+    $('authMode').value = 'bearer';
+    $('browserAccess').checked = false;
+    saveCfgFromUI();
+  });
+  $('presetAnthropic').addEventListener('click', () => {
+    $('baseUrl').value = 'https://api.anthropic.com';
+    $('authMode').value = 'x-api-key';
+    $('browserAccess').checked = true;
+    saveCfgFromUI();
+  });
+
+  function setSending(busy) {
+    $('sendBtn').style.display = busy ? 'none' : 'inline-flex';
+    $('stopBtn').style.display = busy ? 'inline-flex' : 'none';
+    $('promptInput').disabled = busy;
+  }
+
+  $('stopBtn').addEventListener('click', () => {
+    if (controller) controller.abort();
+  });
+
+  async function requestAssistant() {
+    const key = getApiKey();
+    if (!key) {
+      appendMessageEl({ role: 'error', content: 'Cole sua chave da API em ⚙ Config para continuar.' });
+      $('openCfgBtn').click();
+      return;
+    }
+
+    const chat = getActiveChat();
+    const apiMessages = chat.messages
+      .filter(m => m.role === 'user' || m.role === 'assistant')
+      .map(m => ({ role: m.role, content: m.content }));
+
+    const payload = {
+      model: activeModel(),
+      max_tokens: cfg.maxTokens,
+      temperature: cfg.temperature,
+      messages: apiMessages,
+      stream: cfg.stream
+    };
+    if (cfg.systemPrompt.trim()) payload.system = cfg.systemPrompt.trim();
+
+    const headers = {
+      'content-type': 'application/json',
+      'anthropic-version': '2023-06-01'
+    };
+    if (cfg.authMode === 'bearer' || cfg.authMode === 'both') headers['authorization'] = 'Bearer ' + key;
+    if (cfg.authMode === 'x-api-key' || cfg.authMode === 'both') headers['x-api-key'] = key;
+    if (cfg.browserAccess) headers['anthropic-dangerous-direct-browser-access'] = 'true';
+
+    const botMsg = { role: 'assistant', content: '', usage: null };
+    chat.messages.push(botMsg);
+    const { bubble } = appendMessageEl(botMsg, true);
+    setSending(true);
+    controller = new AbortController();
+
+    try {
+      const res = await fetch(resolveEndpoint(cfg.baseUrl), {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+
+      const contentType = (res.headers.get('content-type') || '').toLowerCase();
+
+      if (!res.ok) {
+        let errDetail = 'Erro HTTP ' + res.status;
+        try {
+          const j = await res.json();
+          errDetail = j.error?.message || j.message || errDetail;
+        } catch {
+          const txt = await res.text().catch(() => '');
+          if (txt) errDetail += ': ' + txt.slice(0, 240);
+        }
+        throw new Error(errDetail);
+      }
+
+      if (cfg.stream && contentType.includes('text/event-stream') && res.body) {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let inTok = null, outTok = null;
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+
+          for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line.startsWith('data:')) continue;
+            const dataStr = line.slice(5).trim();
+            if (!dataStr || dataStr === '[DONE]') continue;
+            try {
+              const ev = JSON.parse(dataStr);
+              if (ev.type === 'message_start' && ev.message?.usage) {
+                inTok = ev.message.usage.input_tokens ?? inTok;
+              } else if (ev.type === 'content_block_delta' && ev.delta?.type === 'text_delta') {
+                botMsg.content += ev.delta.text || '';
+              } else if (ev.type === 'message_delta' && ev.usage) {
+                outTok = ev.usage.output_tokens ?? outTok;
+              } else if (ev.choices?.[0]?.delta?.content) {
+                botMsg.content += ev.choices[0].delta.content;
+              }
+              bubble.innerHTML = renderMarkdown(botMsg.content || '...');
+              $('msgs').scrollTop = $('msgs').scrollHeight;
+            } catch {}
+          }
+        }
+        if (inTok !== null || outTok !== null) botMsg.usage = { input: inTok, output: outTok };
+      } else {
+        const data = await res.json();
+        if (Array.isArray(data.content)) {
+          botMsg.content = data.content.filter(c => c.type === 'text').map(c => c.text).join('\n');
+        } else if (data.choices?.[0]?.message?.content) {
+          botMsg.content = data.choices[0].message.content;
+        } else {
+          botMsg.content = JSON.stringify(data, null, 2);
+        }
+        if (data.usage) {
+          botMsg.usage = {
+            input: data.usage.input_tokens ?? data.usage.prompt_tokens,
+            output: data.usage.output_tokens ?? data.usage.completion_tokens
+          };
+        }
+      }
+
+      if (!botMsg.content) botMsg.content = '(Resposta vazia recebida da API)';
+      saveJSON(STORE_CHATS, chats);
+      renderMessages();
+    } catch (err) {
+      if (err.name === 'AbortError') {
+        if (!botMsg.content) chat.messages.pop();
+        else botMsg.content += '\n\n*(Geração interrompida)*';
+        saveJSON(STORE_CHATS, chats);
+        renderMessages();
+      } else {
+        chat.messages.pop();
+        let msg = 'Não foi possível enviar: ' + err.message;
+        if (err instanceof TypeError && /fetch|network/i.test(err.message)) {
+          msg += '\n\nPossível bloqueio de CORS ou Base URL incorreta.\n' +
+                 '• Verifique se a Base URL está correta em ⚙ Config.\n' +
+                 '• Teste alternar o checkbox "anthropic-dangerous-direct-browser-access".\n' +
+                 '• Se o servidor bloquear requisições diretas do navegador, use um proxy (Cloudflare Worker ou server.js em localhost).';
+        }
+        appendMessageEl({ role: 'error', content: msg });
+      }
+    } finally {
+      controller = null;
+      setSending(false);
+      $('promptInput').focus();
+    }
+  }
+
+  async function regenerateLast() {
+    if (controller) return;
+    const chat = getActiveChat();
+    if (chat.messages[chat.messages.length - 1]?.role === 'assistant') {
+      chat.messages.pop();
+      saveJSON(STORE_CHATS, chats);
+      renderMessages();
+      await requestAssistant();
+    }
+  }
+
+  const promptEl = $('promptInput');
+  promptEl.addEventListener('input', () => {
+    promptEl.style.height = 'auto';
+    promptEl.style.height = Math.min(promptEl.scrollHeight, 160) + 'px';
+  });
+  promptEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(hover:hover)').matches) {
+      e.preventDefault();
+      $('composerForm').requestSubmit();
+    }
+  });
+  $('composerForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (controller) return;
+    const text = promptEl.value.trim();
+    if (!text) return;
+
+    const chat = getActiveChat();
+    if (!chat.messages.length) {
+      chat.title = text.slice(0, 42) + (text.length > 42 ? '…' : '');
+      renderChatList();
+    }
+    chat.messages.push({ role: 'user', content: text });
+    saveJSON(STORE_CHATS, chats);
+
+    promptEl.value = '';
+    promptEl.style.height = 'auto';
+    renderMessages();
+    await requestAssistant();
+  });
+
+  function buildChatMarkdown() {
+    const chat = getActiveChat();
+    const lines = [
+      '# ' + (chat.title || 'Conversa'),
+      '- **Data:** ' + new Date(chat.createdAt).toLocaleString('pt-BR'),
+      '- **Modelo:** ' + activeModel(),
+      ''
+    ];
+    for (const m of chat.messages) {
+      lines.push('## ' + (m.role === 'user' ? 'Usuário' : 'Assistente'), '', m.content, '');
+    }
+    return lines.join('\n');
+  }
+  function slugify(s) {
+    return (s || 'conversa').toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'conversa';
+  }
+  function toBase64Utf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    bytes.forEach(b => bin += String.fromCharCode(b));
+    return btoa(bin);
+  }
+  function setGhStatus(text, type) {
+    const el = $('ghStatus');
+    el.textContent = text;
+    el.className = 'gh-status ' + (type || '');
+  }
+
+  $('exportMdBtn').addEventListener('click', () => {
+    const chat = getActiveChat();
+    if (!chat.messages.length) return;
+    const blob = new Blob([buildChatMarkdown()], { type: 'text/markdown;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = slugify(chat.title) + '.md';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  $('clearChatBtn').addEventListener('click', () => {
+    const chat = getActiveChat();
+    if (!chat.messages.length) return;
+    if (!confirm('Limpar todas as mensagens desta conversa?')) return;
+    chat.messages = [];
+    chat.title = 'Nova conversa';
+    saveJSON(STORE_CHATS, chats);
+    renderChatList();
+    renderMessages();
+  });
+
+  $('newChatBtn').addEventListener('click', createNewChat);
+
+  $('saveGhRepoBtn').addEventListener('click', async () => {
+    saveCfgFromUI();
+    const chat = getActiveChat();
+    if (!chat.messages.length) return setGhStatus('A conversa atual está vazia.', 'err');
+    const token = getGhToken();
+    const repo = cfg.ghRepo.replace(/^https?:\/\/github\.com\//i, '').replace(/\/+$/, '');
+    if (!repo || !repo.includes('/')) return setGhStatus('Informe o repositório no formato usuario/repo.', 'err');
+    if (!token) return setGhStatus('Informe seu GitHub Token (PAT) para salvar.', 'err');
+
+    const dateTag = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    const filename = dateTag + '-' + slugify(chat.title) + '.md';
+    const filePath = cfg.ghFolder ? cfg.ghFolder + '/' + filename : filename;
+
+    setGhStatus('Enviando para o GitHub...', '');
+    try {
+      const res = await fetch('https://api.github.com/repos/' + repo + '/contents/' + filePath, {
+        method: 'PUT',
+        headers: {
+          'Authorization': 'Bearer ' + token,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: 'Salvar conversa: ' + chat.title,
+          content: toBase64Utf8(buildChatMarkdown()),
+          branch: cfg.ghBranch || 'main'
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || ('Erro ' + res.status));
+      setGhStatus('Salvo com sucesso em ' + filePath, 'ok');
+    } catch (err) {
+      setGhStatus('Erro ao salvar no repo: ' + err.message, 'err');
+    }
+  });
+
+  $('saveGhGistBtn').addEventListener('click', async () => {
+    saveCfgFromUI();
+    const chat = getActiveChat();
+    if (!chat.messages.length) return setGhStatus('A conversa atual está vazia.', 'err');
+    const token = getGhToken();
+    if (!token) return setGhStatus('Informe seu GitHub Token (PAT) com permissão Gist.', 'err');
+
+    const filename = slugify(chat.title) + '.md';
+    setGhStatus('Criando Gist secreto...', '');
+    try {
+      const res = await fetch('https://api.github.com/gists', {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + token,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          description: 'Conversa Claude: ' + chat.title,
+          public: false,
+          files: { [filename]: { content: buildChatMarkdown() } }
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || ('Erro ' + res.status));
+      setGhStatus('Gist criado: ' + data.html_url, 'ok');
+    } catch (err) {
+      setGhStatus('Erro ao criar Gist: ' + err.message, 'err');
+    }
+  });
+
+  loadCfgToUI();
+  getActiveChat();
+  renderChatList();
+  renderMessages();
+})();
+</script>
+</body>
+</html>
