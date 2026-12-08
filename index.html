@@ -65,6 +65,7 @@ aside.dr{position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);background:
 .chk{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}.chk input{width:auto;margin:0;accent-color:var(--ac)}
 .hint{font-size:12px;color:var(--mut);margin:0}
 .gl{display:flex;flex-direction:column;gap:4px;max-height:230px;overflow-y:auto}.gi{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;font-size:13.5px}.gi span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gi .btn{padding:4px 8px;font-size:12px}.gi.dir{cursor:pointer}
+.ctx{max-width:860px;margin:0 auto 8px;display:flex;gap:6px;flex-wrap:wrap}.ctx:empty{display:none}.chip{display:inline-flex;gap:6px;align-items:center;background:var(--s2);border:1px solid var(--line);border-radius:999px;padding:3px 6px 3px 10px;font-size:12.5px;max-width:100%}.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chip button{border:0;background:none;color:var(--mut);padding:0 4px}
 .mob{display:none}
 @media(max-width:860px){.mob{display:inline-block}aside.side{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%)}aside.side.on{transform:none}}
 </style>
@@ -89,7 +90,7 @@ aside.dr{position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);background:
     <button class="btn" id="oc">⚙ Config</button>
   </header>
   <div id="msgs" role="log" aria-live="polite"></div>
-  <div class="cw"><form class="c" id="fm">
+  <div class="cw"><div class="ctx" id="ctx"></div><form class="c" id="fm">
     <textarea id="in" rows="1" placeholder="Escreva sua mensagem" aria-label="Mensagem"></textarea>
     <button class="btn p sb" id="sd" type="submit">Enviar</button>
     <button class="btn d sb" id="sp" type="button" style="display:none">Parar</button>
@@ -136,6 +137,7 @@ aside.dr{position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);background:
       <div class="f"><label for="gr">Repositório</label><select id="gr"><option value="">Conecte primeiro</option></select></div>
       <div class="row"><div class="f"><label for="gb">Branch</label><input id="gb" value="main" spellcheck="false"></div><button class="btn" id="gopen" style="align-self:end">Abrir</button></div>
       <div class="hint" id="gcrumb"></div><div class="gl" id="gl"></div>
+      <button class="btn p" id="gall" type="button">Anexar repositório inteiro ao chat</button>
     </div>
     <div class="sec"><h3>Adicionar conteúdo</h3>
       <div class="f"><label for="gpth">Caminho do arquivo</label><input id="gpth" placeholder="pasta/arquivo.md" spellcheck="false"></div>
@@ -186,15 +188,18 @@ function md(src){
   src=src.replace(/```([\w+-]*)\n([\s\S]*?)(```|$)/g,(_,l,code)=>{
     blocks.push('<div class="cb"><div class="ch"><span>'+(esc(l)||'código')+'</span><button class="cp" type="button">Copiar</button></div><pre><code>'+esc(code.replace(/\n$/,''))+'</code></pre></div>');
     return '\n\u0002'+(blocks.length-1)+'\u0002\n'});
-  const L=esc(src).split('\n'),o=[];let list=null,para=[];
+  const L=esc(src).split('\n'),o=[],st=[];let para=[];
   const fp=()=>{if(para.length){o.push('<p>'+inl(para.join('<br>'))+'</p>');para=[]}};
-  const fl=()=>{if(list){o.push('</'+list+'>');list=null}};
+  const cl=n=>{while(st.length&&st[st.length-1].i>n)o.push('</li></'+st.pop().t+'>')};const fl=()=>cl(-1);
   for(const ln of L){
     let m;
     if(m=ln.match(/^\u0002(\d+)\u0002$/)){fp();fl();o.push(blocks[m[1]]);continue}
     if(m=ln.match(/^(#{1,3})\s+(.*)$/)){fp();fl();o.push('<h'+m[1].length+'>'+inl(m[2])+'</h'+m[1].length+'>');continue}
     if(/^\s*([-*_])\1{2,}\s*$/.test(ln)){fp();fl();o.push('<hr>');continue}
-    if(m=ln.match(/^\s*(?:[-*]|(\d+)\.)\s+(.*)$/)){fp();const t=m[1]?'ol':'ul';if(list!=t){fl();o.push('<'+t+'>');list=t}o.push('<li>'+inl(m[2])+'</li>');continue}
+    if(m=ln.match(/^(\s*)(?:[-*]|(\d+)\.)\s+(.*)$/)){fp();const t=m[2]?'ol':'ul',ind=m[1].replace(/\t/g,'    ').length;cl(ind);const tp=st[st.length-1];
+      const op=()=>{o.push(t=='ol'&&m[2]!='1'?'<ol start="'+(+m[2])+'">':'<'+t+'>');st.push({t,i:ind})};
+      if(tp&&tp.i==ind){if(tp.t==t)o.push('</li>');else{o.push('</li></'+tp.t+'>');st.pop();op()}}else op();
+      o.push('<li>'+inl(m[3]));continue}
     if(m=ln.match(/^&gt;\s?(.*)$/)){fp();fl();o.push('<blockquote>'+inl(m[1])+'</blockquote>');continue}
     if(!ln.trim()){fp();fl();continue}
     fl();para.push(ln);
@@ -226,7 +231,7 @@ function renderMsgs(){
   if(!c||!c.msgs.length){box.innerHTML='<div class="empty"><h2>Oi! 🌱</h2><p>Abra <b>Config</b>, cole sua chave e escolha o modelo. Depois é só conversar.</p><button class="btn p" id="eo">Abrir configurações</button></div>';$('eo').onclick=$('oc').onclick;return}
   c.msgs.forEach(m=>bubble(m.role=='user'?'user':'bot',m.content));box.scrollTop=box.scrollHeight;
 }
-function renderAll(){renderList();renderMsgs();$('pill').textContent=(cfg.base.replace(/^https?:\/\//,'').split('/')[0]||'')+' • '+cfg.model;}
+function renderAll(){renderList();renderMsgs();renderCtx();$('pill').textContent=(cfg.base.replace(/^https?:\/\//,'').split('/')[0]||'')+' • '+cfg.model;}
 $('nw').onclick=()=>{const c={id:uid(),title:'Nova conversa',msgs:[]};chats.unshift(c);act=c.id;save();renderAll();closeAll();$('in').focus()};
 $('clr').onclick=()=>{const c=cur();if(c&&confirm('Limpar esta conversa?')){c.msgs=[];c.title='Nova conversa';save();renderAll()}};
 $('ex').onclick=()=>{const c=cur();if(!c||!c.msgs.length)return;
@@ -270,9 +275,10 @@ async function send(text){
   save();renderList();if(c.msgs.length==1)renderMsgs();else bubble('user',text);
   const out=bubble('bot','…');const box=$('msgs');box.scrollTop=box.scrollHeight;
   const msgs=c.msgs.map(m=>({role:m.role,content:m.content}));
+  const sysT=(cfg.sys||'')+((c.ctx||[]).length?'\n\nO usuário anexou estes arquivos do repositório GitHub dele. Use-os como contexto e responda com base neles:\n'+c.ctx.map(f=>'\n=== '+f.path+' ===\n'+f.content).join('\n'):'');
   const body={model:cfg.model,max_tokens:+cfg.mt||2048,temperature:+cfg.tp,stream:cfg.stream=='1'};
-  if(cfg.fmt=='openai')body.messages=cfg.sys?[{role:'system',content:cfg.sys},...msgs]:msgs;
-  else{body.messages=msgs;if(cfg.sys)body.system=cfg.sys}
+  if(cfg.fmt=='openai')body.messages=sysT?[{role:'system',content:sysT},...msgs]:msgs;
+  else{body.messages=msgs;if(sysT)body.system=sysT}
   ctl=new AbortController();busy(true);let full='';
   try{
     const r=await fetch(endpoint(),{method:'POST',headers:hdr(),body:JSON.stringify(body),signal:ctl.signal});
@@ -320,7 +326,7 @@ $('gcn').onclick=async()=>{
   try{
     const u=await ghc('/user');
     if(!confirm('Permitir que o aggeluscorp acesse os repositórios da conta "'+u.login+'"?'))return gst('Conexão cancelada.');
-    const rs=await ghc('/user/repos?per_page=100&sort=updated');
+    let rs=[];for(let pg=1;pg<=5;pg++){const part=await ghc('/user/repos?per_page=100&sort=updated&affiliation=owner,collaborator,organization_member&page='+pg);rs=rs.concat(part);if(part.length<100)break}
     gdef={};rs.forEach(x=>gdef[x.full_name]=x.default_branch);
     $('gr').innerHTML=rs.map(x=>'<option value="'+esc(x.full_name)+'">'+esc(x.full_name)+(x.private?' (privado)':'')+'</option>').join('');
     const sv=localStorage.getItem(GR);if(sv&&gdef[sv])$('gr').value=sv;
@@ -347,7 +353,7 @@ async function glist(p){
       else if(x.type=='file'){
         const d=mk('📄 '+x.name);
         const a=document.createElement('button');a.className='btn';a.textContent='Anexar';a.type='button';
-        a.onclick=async()=>{try{const c=await gread(x.path);if(c==null)return;inp.value+=(inp.value?'\n':'')+'[arquivo: '+x.path+']\n```\n'+c.slice(0,60000)+'\n```\n';inp.oninput();closeAll();inp.focus()}catch(e){gst(e.message,'e')}};
+        a.onclick=async()=>{try{const c=await gread(x.path);if(c==null)return;addCtx([{path:x.path,content:c.slice(0,60000)}]);gst('Anexado ao chat: '+x.path,'o');closeAll()}catch(e){gst(e.message,'e')}};
         const b=document.createElement('button');b.className='btn';b.textContent='Editar';b.type='button';
         b.onclick=async()=>{try{const c=await gread(x.path);if(c==null)return;$('gpth').value=x.path;$('gtx').value=c;gst('Arquivo carregado para edição.','o')}catch(e){gst(e.message,'e')}};
         d.append(a,b)}
@@ -368,6 +374,32 @@ $('gput').onclick=async()=>{
     const j=await ghc(gurl(p),{method:'PUT',body:JSON.stringify({message:msg,content:b64e(c),branch:gbr(),...(sha?{sha}:{})})});
     gst('Enviado com sucesso (commit '+(j.commit?.sha||'').slice(0,7)+').','o');if(gpath!==undefined&&$('gl').children.length)glist(gpath);
   }catch(e){gst(e.status==403||e.status==404?'Sem permissão para gravar. O token precisa de Contents: leitura e escrita neste repositório.':e.message,'e')}
+};
+
+/* anexos do repositório (contexto da conversa) */
+function renderCtx(){const c=cur(),b=$('ctx');b.innerHTML='';
+  (c?.ctx||[]).forEach((f,i)=>{const d=document.createElement('span');d.className='chip';const t=document.createElement('span');t.textContent='📎 '+f.path;
+    const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Remover anexo');
+    x.onclick=()=>{c.ctx.splice(i,1);save();renderCtx()};d.append(t,x);b.appendChild(d)})}
+function addCtx(files){
+  const c=cur()||(()=>{const n={id:uid(),title:'Nova conversa',msgs:[]};chats.unshift(n);act=n.id;return n})();
+  c.ctx=c.ctx||[];files.forEach(f=>{const k=c.ctx.findIndex(x=>x.path==f.path);k>=0?c.ctx[k]=f:c.ctx.push(f)});save();renderAll()}
+$('gall').onclick=async()=>{
+  if(!grepo())return gst('Escolha um repositório.','e');
+  try{
+    gst('Lendo a estrutura...');
+    const t=await ghc('/repos/'+grepo()+'/git/trees/'+encodeURIComponent(gbr())+'?recursive=1');
+    const SKIP=/(^|\/)(node_modules|\.git|dist|build|vendor)\//,OK=/\.(html?|css|js|mjs|jsx|ts|tsx|json|md|txt|py|java|kt|c|cpp|cs|go|rs|php|sh|yml|yaml|xml|sql)$/i,CAP=150000;
+    const fs=t.tree.filter(x=>x.type=='blob'&&OK.test(x.path)&&!SKIP.test(x.path)&&x.size<=120000)
+      .sort((a,b)=>(a.path.split('/').length-b.path.split('/').length)||(a.size-b.size));
+    let tot=0;const pk=[];for(const f of fs){if(pk.length>=40||tot+f.size>CAP)continue;pk.push(f);tot+=f.size}
+    if(!pk.length)return gst('Nenhum arquivo de texto encontrado nessa branch.','e');
+    if(!confirm('Permitir que o aggeluscorp leia '+pk.length+' arquivos (~'+Math.round(tot/1024)+' KB) de '+grepo()+' ('+gbr()+') e os anexe a esta conversa?\n\n'+pk.slice(0,15).map(f=>f.path).join('\n')+(pk.length>15?'\n...':'')))return gst('Cancelado.');
+    gst('Lendo '+pk.length+' arquivos...');
+    const out=[];for(const f of pk){const b=await ghc('/repos/'+grepo()+'/git/blobs/'+f.sha);out.push({path:f.path,content:b64d(b.content)})}
+    out.unshift({path:'(estrutura de '+grepo()+')',content:t.tree.filter(x=>x.type=='blob'&&!SKIP.test(x.path)).map(x=>x.path).slice(0,300).join('\n')});
+    addCtx(out);gst('Repositório anexado: '+pk.length+' arquivos. Já pode perguntar sobre ele.','o');closeAll();
+  }catch(e){gst(e.status==404?'Branch não encontrada ou sem permissão.':e.message,'e')}
 };
 
 loadCfg();renderAll();
