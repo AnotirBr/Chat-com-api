@@ -3,1070 +3,283 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Chat API — Claude</title>
+<meta name="theme-color" content="#1c1030">
+<title>aggeluscorp · Chat API</title>
 <style>
-:root{
-  --bg:#f4f6fa; --surface:#ffffff; --surface-2:#eef1f7; --ink:#151c27; --muted:#5f6b7d;
-  --line:#dce2ec; --accent:#2f5bea; --accent-hover:#234ad0; --accent-ink:#ffffff;
-  --user:#e4ecff; --err:#c62828; --ok:#157f3d; --code-bg:#141923; --code-ink:#e6edf7;
-  --shadow:0 8px 28px rgba(15,23,42,.08);
-  color-scheme:light;
-}
-[data-theme="dark"]{
-  --bg:#0f131a; --surface:#171d27; --surface-2:#1f2735; --ink:#e9eef6; --muted:#94a1b5;
-  --line:#2a3446; --accent:#6b8cff; --accent-hover:#839eff; --accent-ink:#0b1020;
-  --user:#233154; --err:#ff8a80; --ok:#69db7c; --code-bg:#0a0d13; --code-ink:#e6edf7;
-  --shadow:0 10px 30px rgba(0,0,0,.35);
-  color-scheme:dark;
-}
+:root{--bg:#1c1030;--s:#281845;--s2:#33205a;--line:#46306f;--ink:#f1e9ff;--mut:#a995cc;--ac:#a56bff;--ach:#b98aff;--aci:#1c1030;--user:#4a2f86;--err:#ff9aa8;--ok:#7be0a4;--code:#120a22;color-scheme:dark}
+[data-theme=light]{--bg:#f6f2fd;--s:#fff;--s2:#efe8fb;--line:#d9ccf0;--ink:#25163f;--mut:#6d5a92;--ac:#7c3aed;--ach:#6d28d9;--aci:#fff;--user:#e6dafc;--err:#c62828;--ok:#157f3d;--code:#1c1030;color-scheme:light}
 *{box-sizing:border-box}
 html,body{height:100%;height:100dvh;margin:0;overflow:hidden}
-body{
-  background:var(--bg);color:var(--ink);
-  font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  display:flex;
-}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-
-.app{display:flex;width:100%;height:100%;position:relative}
-.backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}
-.backdrop.show{display:block}
-
-aside.sidebar{
-  width:270px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--line);
-  display:flex;flex-direction:column;z-index:30;transition:transform .2s ease;
-}
-.side-top{padding:12px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
-.btn{
-  border:1px solid var(--line);background:var(--surface-2);color:var(--ink);
-  border-radius:10px;padding:8px 12px;font-weight:600;font-size:13.5px;
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  text-decoration:none;transition:background .15s,border-color .15s,opacity .15s;
-}
-.btn:hover{border-color:var(--accent)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn.primary:hover{background:var(--accent-hover)}
-.btn.danger{color:var(--err)}
-.btn.icon{padding:8px 10px;min-width:36px}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.chat-list{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:4px}
-.chat-item{
-  display:flex;align-items:center;gap:6px;padding:9px 10px;border-radius:10px;
-  cursor:pointer;border:1px solid transparent;font-size:14px;
-}
-.chat-item:hover{background:var(--surface-2)}
-.chat-item.active{background:var(--user);border-color:var(--line);font-weight:600}
-.chat-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chat-del{border:0;background:transparent;color:var(--muted);padding:2px 6px;border-radius:6px;font-size:15px}
-.chat-del:hover{color:var(--err);background:var(--surface)}
-.side-foot{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap}
-
-main.main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
-header.topbar{
-  padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);
-  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-}
-.brand{display:flex;flex-direction:column;min-width:0;flex:1}
-.brand h1{font-size:16px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.status-pill{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top-actions{display:flex;gap:6px;align-items:center}
-
-#msgs{
-  flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:14px;
-  max-width:860px;width:100%;margin:0 auto;
-}
-.empty{
-  margin:auto;text-align:center;color:var(--muted);max-width:380px;padding:24px;
-  background:var(--surface);border:1px solid var(--line);border-radius:16px;
-}
-.empty h2{margin:0 0 8px;font-size:17px;color:var(--ink)}
-.empty p{margin:0 0 14px;font-size:14px}
-
-.msg-wrap{display:flex;flex-direction:column;gap:4px;max-width:90%}
-.msg-wrap.user{align-self:flex-end;align-items:flex-end}
-.msg-wrap.bot{align-self:flex-start;align-items:flex-start;width:100%;max-width:92%}
-.msg-wrap.err{align-self:center;max-width:92%}
-.bubble{
-  padding:11px 14px;border-radius:14px;word-wrap:break-word;overflow-wrap:anywhere;width:fit-content;max-width:100%;
-}
-.msg-wrap.user .bubble{background:var(--user);border-bottom-right-radius:4px;white-space:pre-wrap}
-.msg-wrap.bot .bubble{background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:4px}
-.msg-wrap.err .bubble{background:transparent;border:1px solid var(--err);color:var(--err);font-size:13.5px;white-space:pre-wrap}
-.msg-meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:0 4px;flex-wrap:wrap}
-.meta-btn{border:0;background:transparent;color:var(--muted);padding:2px 6px;border-radius:6px;font-size:12px}
-.meta-btn:hover{background:var(--surface-2);color:var(--ink)}
-
-.md > :first-child{margin-top:0}
-.md > :last-child{margin-bottom:0}
-.md p{margin:0 0 10px}
-.md h1,.md h2,.md h3{margin:14px 0 8px;line-height:1.3}
-.md h1{font-size:1.25em}.md h2{font-size:1.12em}.md h3{font-size:1.02em}
-.md ul,.md ol{margin:6px 0 10px;padding-left:22px}
-.md li{margin:3px 0}
-.md blockquote{
-  margin:8px 0;padding:6px 12px;border-left:3px solid var(--accent);
-  background:var(--surface-2);border-radius:0 8px 8px 0;color:var(--muted);
-}
-.md hr{border:0;border-top:1px solid var(--line);margin:12px 0}
-.md a{color:var(--accent);text-decoration:underline}
-.md code.inline{
-  background:var(--surface-2);padding:1px 5px;border-radius:5px;
-  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;
-}
-.code-block{
-  margin:10px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);color:var(--code-ink);
-  border:1px solid var(--line);
-}
-.code-head{
-  display:flex;justify-content:space-between;align-items:center;padding:6px 10px;
-  background:rgba(255,255,255,.06);font-size:12px;color:#a8b5c9;
-}
-.copy-code{
-  border:1px solid rgba(255,255,255,.18);background:transparent;color:#e6edf7;
-  border-radius:6px;padding:3px 8px;font-size:11.5px;
-}
-.copy-code:hover{background:rgba(255,255,255,.12)}
-.code-block pre{
-  margin:0;padding:12px;overflow-x:auto;
-  font:13.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-}
-
-.composer-wrap{
-  background:var(--surface);border-top:1px solid var(--line);
-  padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));
-}
-form.composer{max-width:860px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
-form.composer textarea{
-  flex:1;resize:none;max-height:160px;min-height:44px;padding:10px 12px;
-  border:1px solid var(--line);border-radius:12px;background:var(--bg);
-}
-.send-btn{height:44px;padding:0 18px;border-radius:12px;white-space:nowrap}
-
-aside.drawer{
-  position:fixed;top:0;right:0;bottom:0;width:min(390px,92vw);
-  background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow);
-  z-index:40;display:flex;flex-direction:column;
-  transform:translateX(100%);transition:transform .22s ease;
-}
-aside.drawer.open{transform:translateX(0)}
-.drawer-head{
-  padding:14px 16px;border-bottom:1px solid var(--line);
-  display:flex;justify-content:space-between;align-items:center;
-}
-.drawer-head h2{margin:0;font-size:16px}
-.drawer-body{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:14px}
-.section{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
-.section h3{margin:0;font-size:14px;color:var(--accent)}
-.field{display:flex;flex-direction:column;gap:4px}
-.field label{font-size:12.5px;font-weight:600;color:var(--muted)}
-.field input,.field select,.field textarea{
-  width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px;
-}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row > *{flex:1;min-width:110px}
-.check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);cursor:pointer}
-.check input{width:auto;margin:0}
-.hint{font-size:12px;color:var(--muted);margin:0;line-height:1.4}
-.gh-status{font-size:12.5px;min-height:18px}
-.gh-status.ok{color:var(--ok)}
-.gh-status.err{color:var(--err)}
-
-.only-mobile{display:none}
-@media (max-width:860px){
-  .only-mobile{display:inline-flex}
-  aside.sidebar{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%);box-shadow:var(--shadow)}
-  aside.sidebar.open{transform:translateX(0)}
-}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 ui-rounded,"Nunito",system-ui,sans-serif;display:flex}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+.app{display:flex;width:100%;height:100%}
+.bd{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20}.bd.on{display:block}
+.btn{border:1px solid var(--line);background:var(--s2);border-radius:10px;padding:8px 12px;font-weight:700;font-size:13.5px}
+.btn:hover{border-color:var(--ac)}.btn.p{background:var(--ac);border-color:var(--ac);color:var(--aci)}.btn.p:hover{background:var(--ach)}
+.btn.d{color:var(--err)}.btn:disabled{opacity:.5}
+aside.side{width:270px;flex:none;background:var(--s);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:30;transition:transform .2s}
+.st{padding:12px;border-bottom:1px solid var(--line);display:flex;gap:8px}
+.list{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:4px}
+.ci{display:flex;align-items:center;gap:6px;padding:9px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent;font-size:14px}
+.ci:hover{background:var(--s2)}.ci.on{background:var(--user);border-color:var(--line);font-weight:700}
+.ci span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci button{border:0;background:none;color:var(--mut);padding:2px 6px}.ci button:hover{color:var(--err)}
+.sf{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:6px}
+main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
+.top{padding:10px 14px;background:var(--s);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.brand{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+.brand h1{font-size:16px;margin:0;line-height:1.2}.pill{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand div{min-width:0}
+#msgs{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:14px;max-width:860px;width:100%;margin:0 auto}
+.empty{margin:auto;text-align:center;color:var(--mut);max-width:360px;padding:24px;background:var(--s);border:1px solid var(--line);border-radius:22px}
+.empty h2{margin:0 0 8px;font-size:18px;color:var(--ink)}.empty p{margin:0 0 14px;font-size:14px}
+.w{display:flex;flex-direction:column;gap:4px;max-width:92%}
+.w.user{align-self:flex-end;align-items:flex-end}.w.bot{align-self:flex-start;align-items:flex-start}.w.err{align-self:center}
+.bub{padding:11px 15px;border-radius:18px;overflow-wrap:anywhere;max-width:100%}
+.user .bub{background:var(--user);border-bottom-right-radius:5px;white-space:pre-wrap}
+.bot .bub{background:var(--s);border:1px solid var(--line);border-bottom-left-radius:5px}
+.err .bub{border:1px solid var(--err);color:var(--err);font-size:13.5px;white-space:pre-wrap}
+.meta{font-size:12px;color:var(--mut);padding:0 4px}.meta button{border:0;background:none;color:var(--mut);font-size:12px;padding:2px 6px;border-radius:6px}.meta button:hover{background:var(--s2);color:var(--ink)}
+.md>:first-child{margin-top:0}.md>:last-child{margin-bottom:0}
+.md p{margin:0 0 10px}.md h1,.md h2,.md h3{margin:14px 0 8px;line-height:1.3}.md h1{font-size:1.25em}.md h2{font-size:1.12em}.md h3{font-size:1.02em}
+.md ul,.md ol{margin:6px 0 10px;padding-left:22px}.md blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--ac);background:var(--s2);border-radius:0 8px 8px 0;color:var(--mut)}
+.md hr{border:0;border-top:1px solid var(--line);margin:12px 0}.md a{color:var(--ach)}
+.md code.i{background:var(--s2);padding:1px 5px;border-radius:5px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+.cb{margin:10px 0;border-radius:12px;overflow:hidden;background:var(--code);color:#ece4ff;border:1px solid var(--line)}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:rgba(255,255,255,.07);font-size:12px;color:#b9a8dc}
+.ch button{border:1px solid rgba(255,255,255,.2);background:none;color:#ece4ff;border-radius:6px;padding:3px 8px;font-size:11.5px}
+.cb pre{margin:0;padding:12px;overflow-x:auto;font:13.5px/1.45 ui-monospace,Menlo,Consolas,monospace}
+.cw{background:var(--s);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+form.c{max-width:860px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
+form.c textarea{flex:1;resize:none;max-height:160px;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+.sb{height:44px;padding:0 20px;border-radius:14px}
+aside.dr{position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);background:var(--s);border-left:1px solid var(--line);z-index:40;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s}
+.dr.on{transform:none}
+.dh{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.dh h2{margin:0;font-size:16px}
+.db{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.sec{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}.sec h3{margin:0;font-size:14px;color:var(--ach)}
+.f{display:flex;flex-direction:column;gap:4px}.f label{font-size:12.5px;font-weight:700;color:var(--mut)}
+.f input,.f select,.f textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:14px}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}.chk input{width:auto;margin:0;accent-color:var(--ac)}
+.hint{font-size:12px;color:var(--mut);margin:0}
+.mob{display:none}
+@media(max-width:860px){.mob{display:inline-block}aside.side{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%)}aside.side.on{transform:none}}
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="backdrop" id="backdrop"></div>
-
-  <aside class="sidebar" id="sidebar" aria-label="Histórico de conversas">
-    <div class="side-top">
-      <button class="btn primary" id="newChatBtn" style="flex:1" type="button">+ Nova conversa</button>
-      <button class="btn icon only-mobile" id="closeSideBtn" type="button" aria-label="Fechar histórico">✕</button>
+<div class="bd" id="bd"></div>
+<aside class="side" id="side">
+  <div class="st"><button class="btn p" id="nw" style="flex:1">+ Nova conversa</button><button class="btn mob" id="cs" aria-label="Fechar">✕</button></div>
+  <div class="list" id="list"></div>
+  <div class="sf"><button class="btn" id="ex" style="flex:1">Baixar .md</button><button class="btn d" id="clr">Limpar</button></div>
+</aside>
+<main>
+  <header class="top">
+    <button class="btn mob" id="os" aria-label="Conversas">☰</button>
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 38 38" aria-hidden="true" style="flex:none"><circle cx="19" cy="19" r="19" fill="#33205a"/><path d="M19 29V19" stroke="#7be0a4" stroke-width="2.4" stroke-linecap="round"/><path d="M19 20c0-5 3-8 8-8 0 5-3 8-8 8z" fill="#7be0a4"/><path d="M19 23c0-4-2.5-6.5-7-6.5 0 4 2.5 6.5 7 6.5z" fill="#a56bff"/></svg>
+      <div><h1>aggeluscorp</h1><div class="pill" id="pill"></div></div>
     </div>
-    <div class="chat-list" id="chatList"></div>
-    <div class="side-foot">
-      <button class="btn" id="exportMdBtn" style="flex:1" type="button">Baixar .md</button>
-      <button class="btn danger" id="clearChatBtn" type="button">Limpar</button>
+    <a class="btn" id="gh" href="#" target="_blank" rel="noopener noreferrer" style="display:none;text-decoration:none;color:inherit">GitHub</a>
+    <button class="btn" id="th" aria-label="Alternar tema">◐</button>
+    <button class="btn" id="oc">⚙ Config</button>
+  </header>
+  <div id="msgs" role="log" aria-live="polite"></div>
+  <div class="cw"><form class="c" id="fm">
+    <textarea id="in" rows="1" placeholder="Escreva sua mensagem" aria-label="Mensagem"></textarea>
+    <button class="btn p sb" id="sd" type="submit">Enviar</button>
+    <button class="btn d sb" id="sp" type="button" style="display:none">Parar</button>
+  </form></div>
+</main>
+<aside class="dr" id="dr" aria-label="Configurações">
+  <div class="dh"><h2>Configurações</h2><button class="btn" id="cc" aria-label="Fechar">✕</button></div>
+  <div class="db">
+    <div class="sec"><h3>Conexão</h3>
+      <div class="row"><button class="btn" id="pn">CloudNexaPro</button><button class="btn" id="pa">Anthropic oficial</button></div>
+      <div class="f"><label for="base">Endereço da API</label><input id="base" type="url" spellcheck="false"></div>
+      <div class="f"><label for="key">Chave da API</label><input id="key" type="password" autocomplete="off" placeholder="Cole sua chave"></div>
+      <label class="chk"><input id="pk" type="checkbox"> Lembrar a chave neste aparelho</label>
+      <div class="row">
+        <div class="f"><label for="fmt">Formato</label><select id="fmt"><option value="anthropic">Anthropic</option><option value="openai">Compatível com OpenAI</option></select></div>
+        <div class="f"><label for="auth">Envio da chave</label><select id="auth"><option value="bearer">Bearer</option><option value="x">x-api-key</option><option value="both">Ambos</option></select></div>
+      </div>
+      <div class="row">
+        <div class="f"><label for="stream">Resposta</label><select id="stream"><option value="1">Em tempo real</option><option value="0">Completa</option></select></div>
+        <div class="f"><label for="ba">Acesso direto</label><select id="ba"><option value="0">Normal</option><option value="1">Com header de navegador</option></select></div>
+      </div>
+      <p class="hint">Se a chave for oficial (sk-ant-), use Anthropic oficial, formato Anthropic e x-api-key com o acesso direto ligado.</p>
     </div>
-  </aside>
-
-  <main class="main">
-    <header class="topbar">
-      <button class="btn icon only-mobile" id="openSideBtn" type="button" aria-label="Abrir conversas">☰</button>
-      <div class="brand">
-        <h1 id="headerTitle">Chat API</h1>
-        <div class="status-pill" id="statusPill">cloudnexapro.site • claude-sonnet-5-5</div>
+    <div class="sec"><h3>Modelo</h3>
+      <div class="f"><label for="model">Modelo</label><input id="model" list="ml" spellcheck="false"><datalist id="ml"><option value="claude-sonnet-5-5"><option value="claude-haiku-5-5"><option value="claude-opus-5-5"><option value="claude-sonnet-4-5"></datalist></div>
+      <div class="row">
+        <div class="f"><label for="mt">Máx. tokens</label><input id="mt" type="number" min="64" step="64"></div>
+        <div class="f"><label for="tp">Temperatura</label><input id="tp" type="number" min="0" max="1" step="0.1"></div>
       </div>
-      <div class="top-actions">
-        <a class="btn" id="ghLinkBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:none">GitHub</a>
-        <button class="btn icon" id="themeBtn" type="button" title="Alternar tema" aria-label="Alternar tema">◐</button>
-        <button class="btn" id="openCfgBtn" type="button">⚙ Config</button>
-      </div>
-    </header>
-
-    <div id="msgs" role="log" aria-live="polite"></div>
-
-    <div class="composer-wrap">
-      <form class="composer" id="composerForm">
-        <textarea id="promptInput" rows="1" placeholder="Escreva sua mensagem... (Shift+Enter quebra linha)" aria-label="Mensagem"></textarea>
-        <button class="btn primary send-btn" id="sendBtn" type="submit">Enviar</button>
-        <button class="btn danger send-btn" id="stopBtn" type="button" style="display:none">Parar</button>
-      </form>
+      <div class="f"><label for="sys">Instrução do sistema (opcional)</label><textarea id="sys" rows="3" placeholder="Ex.: responda de forma direta em português."></textarea></div>
     </div>
-  </main>
-
-  <aside class="drawer" id="drawer" aria-label="Configurações">
-    <div class="drawer-head">
-      <h2>Configurações</h2>
-      <button class="btn icon" id="closeCfgBtn" type="button" aria-label="Fechar">✕</button>
+    <div class="sec"><h3>GitHub</h3>
+      <div class="f"><label for="repo">Repositório (usuario/repo)</label><input id="repo" placeholder="AnotirBr/Chat-com-api"></div>
+      <p class="hint">Mostra um atalho no topo para o repositório.</p>
     </div>
-    <div class="drawer-body">
-      <div class="section">
-        <h3>Conexão &amp; API</h3>
-        <div class="row">
-          <button class="btn" id="presetNexa" type="button">CloudNexaPro</button>
-          <button class="btn" id="presetAnthropic" type="button">Anthropic Oficial</button>
-        </div>
-        <div class="field">
-          <label for="baseUrl">Base URL (endpoint)</label>
-          <input id="baseUrl" type="url" placeholder="https://cloudnexapro.site/api/public">
-          <p class="hint">Resolve automaticamente para <code>/v1/messages</code>. Para localhost, use <code>http://localhost:3000/api</code>.</p>
-        </div>
-        <div class="field">
-          <label for="apiKey">Token / Chave da API</label>
-          <input id="apiKey" type="password" autocomplete="off" placeholder="Cole sua chave (NEXA ou sk-ant-...)">
-        </div>
-        <label class="check">
-          <input id="persistKey" type="checkbox">
-          Salvar chave neste navegador (localStorage)
-        </label>
-        <div class="row">
-          <div class="field">
-            <label for="authMode">Autenticação</label>
-            <select id="authMode">
-              <option value="bearer">Bearer (Authorization)</option>
-              <option value="x-api-key">x-api-key (Anthropic)</option>
-              <option value="both">Ambos os headers</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="streamMode">Resposta</label>
-            <select id="streamMode">
-              <option value="true">Streaming (tempo real)</option>
-              <option value="false">Completa (JSON)</option>
-            </select>
-          </div>
-        </div>
-        <label class="check">
-          <input id="browserAccess" type="checkbox">
-          Enviar header <code>anthropic-dangerous-direct-browser-access</code>
-        </label>
-      </div>
-
-      <div class="section">
-        <h3>Modelo &amp; Parâmetros</h3>
-        <div class="field">
-          <label for="modelSelect">Modelo</label>
-          <select id="modelSelect">
-            <option value="claude-sonnet-5-5">claude-sonnet-5-5</option>
-            <option value="claude-haiku-5-5">claude-haiku-5-5</option>
-            <option value="claude-opus-5-5">claude-opus-5-5</option>
-            <option value="claude-sonnet-4-5">claude-sonnet-4-5</option>
-            <option value="claude-3-7-sonnet-latest">claude-3-7-sonnet-latest</option>
-            <option value="claude-3-5-sonnet-latest">claude-3-5-sonnet-latest</option>
-            <option value="claude-3-5-haiku-latest">claude-3-5-haiku-latest</option>
-            <option value="__custom__">Personalizado...</option>
-          </select>
-        </div>
-        <div class="field" id="customModelWrap" style="display:none">
-          <label for="customModel">ID do modelo personalizado</label>
-          <input id="customModel" type="text" placeholder="Ex: claude-sonnet-4-20250514">
-        </div>
-        <div class="row">
-          <div class="field">
-            <label for="maxTokens">Max Tokens</label>
-            <input id="maxTokens" type="number" min="64" max="64000" step="64" value="2048">
-          </div>
-          <div class="field">
-            <label for="temperature">Temperatura (0 a 1)</label>
-            <input id="temperature" type="number" min="0" max="1" step="0.1" value="0.7">
-          </div>
-        </div>
-        <div class="field">
-          <label for="systemPrompt">System Prompt (opcional)</label>
-          <textarea id="systemPrompt" rows="3" placeholder="Ex: Responda de forma direta em português do Brasil."></textarea>
-        </div>
-      </div>
-
-      <div class="section">
-        <h3>Vincular ao GitHub</h3>
-        <div class="field">
-          <label for="ghRepo">Repositório (usuario/repo)</label>
-          <input id="ghRepo" type="text" placeholder="seu-usuario/seu-repositorio">
-          <p class="hint">Exibe um atalho no topo e permite salvar conversas direto no repositório.</p>
-        </div>
-        <div class="row">
-          <div class="field">
-            <label for="ghBranch">Branch</label>
-            <input id="ghBranch" type="text" value="main" placeholder="main">
-          </div>
-          <div class="field">
-            <label for="ghFolder">Pasta</label>
-            <input id="ghFolder" type="text" value="conversas" placeholder="conversas">
-          </div>
-        </div>
-        <div class="field">
-          <label for="ghToken">GitHub Token (PAT opcional)</label>
-          <input id="ghToken" type="password" autocomplete="off" placeholder="ghp_... ou github_pat_...">
-          <p class="hint">Necessário apenas para enviar a conversa ao repo (Contents) ou criar Gist.</p>
-        </div>
-        <div class="row">
-          <button class="btn" id="saveGhRepoBtn" type="button">Salvar no Repo</button>
-          <button class="btn" id="saveGhGistBtn" type="button">Criar Gist</button>
-        </div>
-        <div class="gh-status" id="ghStatus"></div>
-      </div>
-    </div>
-  </aside>
+  </div>
+</aside>
 </div>
-
 <script>
-(() => {
-  const $ = id => document.getElementById(id);
+(()=>{
+const $=id=>document.getElementById(id);
+const K={cfg:'agg_cfg',chats:'agg_chats',theme:'agg_theme',key:'agg_apikey'};
+const NEXA='https://cloudnexapro.site/api/public',ANT='https://api.anthropic.com';
+const D={base:NEXA,fmt:'anthropic',auth:'bearer',stream:'1',ba:'0',model:'claude-sonnet-5-5',mt:2048,tp:0.7,sys:'',pk:false,repo:''};
+const lj=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch{return f}};
+const sj=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let cfg={...D,...lj(K.cfg,{})},chats=lj(K.chats,[]),act=chats[0]?.id||null,ctl=null;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const cur=()=>chats.find(c=>c.id==act);
+const getKey=()=>{try{return sessionStorage.getItem(K.key)||localStorage.getItem(K.key)||''}catch{return ''}};
+const setKey=v=>{v=v.trim();try{sessionStorage.setItem(K.key,v);cfg.pk?localStorage.setItem(K.key,v):localStorage.removeItem(K.key)}catch{}};
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
-  const STORE_CFG = 'claude_chat_cfg_v2';
-  const STORE_CHATS = 'claude_chat_history_v2';
-  const STORE_THEME = 'claude_chat_theme_v2';
-  const STORE_KEY = 'claude_chat_api_key_v2';
-  const STORE_GH_TOKEN = 'claude_chat_gh_token_v2';
+/* tema */
+const theme=m=>{document.documentElement.dataset.theme=m;try{localStorage.setItem(K.theme,m)}catch{}};
+theme((()=>{try{return localStorage.getItem(K.theme)}catch{}})()||'dark');
+$('th').onclick=()=>theme(document.documentElement.dataset.theme=='dark'?'light':'dark');
 
-  const DEFAULT_CFG = {
-    baseUrl: 'https://cloudnexapro.site/api/public',
-    authMode: 'bearer',
-    browserAccess: false,
-    stream: true,
-    model: 'claude-sonnet-5-5',
-    customModel: '',
-    maxTokens: 2048,
-    temperature: 0.7,
-    systemPrompt: '',
-    persistKey: false,
-    ghRepo: '',
-    ghBranch: 'main',
-    ghFolder: 'conversas'
-  };
+/* gavetas */
+const closeAll=()=>{$('side').classList.remove('on');$('dr').classList.remove('on');$('bd').classList.remove('on')};
+$('os').onclick=()=>{$('side').classList.add('on');$('bd').classList.add('on')};
+$('oc').onclick=()=>{$('dr').classList.add('on');$('bd').classList.add('on')};
+$('cs').onclick=$('cc').onclick=$('bd').onclick=closeAll;
 
-  let cfg = { ...DEFAULT_CFG, ...loadJSON(STORE_CFG, DEFAULT_CFG) };
-  let chats = loadJSON(STORE_CHATS, []);
-  let activeChatId = chats[0]?.id || null;
-  let controller = null;
-
-  function loadJSON(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch { return fallback; }
+/* markdown */
+function inl(t){
+  const c=[];t=t.replace(/`([^`\n]+)`/g,(_,x)=>{c.push('<code class="i">'+x+'</code>');return '\u0001'+(c.length-1)+'\u0001'});
+  t=t.replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>')
+   .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  return t.replace(/\u0001(\d+)\u0001/g,(_,i)=>c[i]);
+}
+function md(src){
+  const blocks=[];
+  src=src.replace(/```([\w+-]*)\n([\s\S]*?)(```|$)/g,(_,l,code)=>{
+    blocks.push('<div class="cb"><div class="ch"><span>'+(esc(l)||'código')+'</span><button class="cp" type="button">Copiar</button></div><pre><code>'+esc(code.replace(/\n$/,''))+'</code></pre></div>');
+    return '\n\u0002'+(blocks.length-1)+'\u0002\n'});
+  const L=esc(src).split('\n'),o=[];let list=null,para=[];
+  const fp=()=>{if(para.length){o.push('<p>'+inl(para.join('<br>'))+'</p>');para=[]}};
+  const fl=()=>{if(list){o.push('</'+list+'>');list=null}};
+  for(const ln of L){
+    let m;
+    if(m=ln.match(/^\u0002(\d+)\u0002$/)){fp();fl();o.push(blocks[m[1]]);continue}
+    if(m=ln.match(/^(#{1,3})\s+(.*)$/)){fp();fl();o.push('<h'+m[1].length+'>'+inl(m[2])+'</h'+m[1].length+'>');continue}
+    if(/^\s*([-*_])\1{2,}\s*$/.test(ln)){fp();fl();o.push('<hr>');continue}
+    if(m=ln.match(/^\s*(?:[-*]|(\d+)\.)\s+(.*)$/)){fp();const t=m[1]?'ol':'ul';if(list!=t){fl();o.push('<'+t+'>');list=t}o.push('<li>'+inl(m[2])+'</li>');continue}
+    if(m=ln.match(/^&gt;\s?(.*)$/)){fp();fl();o.push('<blockquote>'+inl(m[1])+'</blockquote>');continue}
+    if(!ln.trim()){fp();fl();continue}
+    fl();para.push(ln);
   }
-  function saveJSON(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+  fp();fl();return o.join('');
+}
+
+/* conversas */
+function save(){sj(K.chats,chats)}
+function renderList(){
+  const l=$('list');l.innerHTML='';
+  chats.forEach(c=>{
+    const d=document.createElement('div');d.className='ci'+(c.id==act?' on':'');
+    d.innerHTML='<span></span><button aria-label="Apagar">✕</button>';
+    d.firstChild.textContent=c.title;
+    d.onclick=e=>{if(e.target.tagName=='BUTTON'){chats=chats.filter(x=>x.id!=c.id);if(act==c.id)act=chats[0]?.id||null;save();renderAll()}else{act=c.id;renderAll();closeAll()}};
+    l.appendChild(d)});
+}
+function bubble(role,text){
+  const w=document.createElement('div');w.className='w '+role;
+  const b=document.createElement('div');b.className='bub'+(role=='bot'?' md':'');
+  if(role=='bot')b.innerHTML=md(text);else b.textContent=text;
+  w.appendChild(b);
+  if(role=='bot'){const m=document.createElement('div');m.className='meta';m.innerHTML='<button class="cpm" type="button">Copiar</button>';w.appendChild(m)}
+  $('msgs').appendChild(w);return b;
+}
+function renderMsgs(){
+  const box=$('msgs');box.innerHTML='';const c=cur();
+  if(!c||!c.msgs.length){box.innerHTML='<div class="empty"><h2>Oi! 🌱</h2><p>Abra <b>Config</b>, cole sua chave e escolha o modelo. Depois é só conversar.</p><button class="btn p" id="eo">Abrir configurações</button></div>';$('eo').onclick=$('oc').onclick;return}
+  c.msgs.forEach(m=>bubble(m.role=='user'?'user':'bot',m.content));box.scrollTop=box.scrollHeight;
+}
+function renderAll(){renderList();renderMsgs();$('pill').textContent=(cfg.base.replace(/^https?:\/\//,'').split('/')[0]||'')+' • '+cfg.model;
+  const g=$('gh'),r=cfg.repo.trim();g.style.display=/^[\w.-]+\/[\w.-]+$/.test(r)?'':'none';g.href='https://github.com/'+r}
+$('nw').onclick=()=>{const c={id:uid(),title:'Nova conversa',msgs:[]};chats.unshift(c);act=c.id;save();renderAll();closeAll();$('in').focus()};
+$('clr').onclick=()=>{const c=cur();if(c&&confirm('Limpar esta conversa?')){c.msgs=[];c.title='Nova conversa';save();renderAll()}};
+$('ex').onclick=()=>{const c=cur();if(!c||!c.msgs.length)return;
+  const t=c.msgs.map(m=>'## '+(m.role=='user'?'Você':'Claude')+'\n\n'+m.content).join('\n\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['# '+c.title+'\n\n'+t],{type:'text/markdown'}));a.download='conversa.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+document.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.classList.contains('cp')){navigator.clipboard?.writeText(t.closest('.cb').querySelector('code').textContent);t.textContent='Copiado';setTimeout(()=>t.textContent='Copiar',1200)}
+  if(t.classList.contains('cpm')){navigator.clipboard?.writeText(t.closest('.w').querySelector('.bub').innerText);t.textContent='Copiado';setTimeout(()=>t.textContent='Copiar',1200)}
+});
+
+/* configurações */
+const F=['base','fmt','auth','stream','ba','model','mt','tp','sys','repo'];
+function loadCfg(){F.forEach(f=>$(f).value=cfg[f]);$('pk').checked=cfg.pk;$('key').value=getKey()}
+function readCfg(){F.forEach(f=>cfg[f]=$(f).value);cfg.pk=$('pk').checked;setKey($('key').value);sj(K.cfg,cfg);renderAll()}
+document.querySelectorAll('.dr input,.dr select,.dr textarea').forEach(e=>e.addEventListener('change',readCfg));
+$('pn').onclick=()=>{$('base').value=NEXA;$('fmt').value='anthropic';$('auth').value='bearer';$('ba').value='0';readCfg()};
+$('pa').onclick=()=>{$('base').value=ANT;$('fmt').value='anthropic';$('auth').value='x';$('ba').value='1';readCfg()};
+
+/* envio */
+function endpoint(){
+  let b=cfg.base.trim().replace(/\/+$/,'')||ANT;const p=cfg.fmt=='openai'?'/v1/chat/completions':'/v1/messages';
+  if(/\/v1\/(messages|chat\/completions)$/.test(b))return b;
+  if(/\/v1$/.test(b))return b+p.slice(3);
+  return b+p;
+}
+function hdr(){
+  const k=getKey(),h={'content-type':'application/json'};
+  if(cfg.auth!='x')h.Authorization='Bearer '+k;
+  if(cfg.auth!='bearer'||cfg.fmt=='anthropic')h['x-api-key']=k;
+  if(cfg.fmt=='anthropic')h['anthropic-version']='2023-06-01';
+  if(cfg.ba=='1')h['anthropic-dangerous-direct-browser-access']='true';
+  return h;
+}
+const pick=j=>j?.delta?.text??j?.choices?.[0]?.delta?.content??j?.choices?.[0]?.message?.content??(Array.isArray(j?.content)?j.content.filter(x=>x.type=='text').map(x=>x.text).join(''):'');
+function busy(b){$('sd').style.display=b?'none':'';$('sp').style.display=b?'':'none'}
+async function send(text){
+  if(!getKey()){bubble('err','Cole a chave da API em Config.');$('oc').click();return}
+  if(!cur()){const c={id:uid(),title:'Nova conversa',msgs:[]};chats.unshift(c);act=c.id}
+  const c=cur();c.msgs.push({role:'user',content:text});if(c.msgs.length==1)c.title=text.slice(0,40);
+  save();renderList();if(c.msgs.length==1)renderMsgs();else bubble('user',text);
+  const out=bubble('bot','…');const box=$('msgs');box.scrollTop=box.scrollHeight;
+  const msgs=c.msgs.map(m=>({role:m.role,content:m.content}));
+  const body={model:cfg.model,max_tokens:+cfg.mt||2048,temperature:+cfg.tp,stream:cfg.stream=='1'};
+  if(cfg.fmt=='openai')body.messages=cfg.sys?[{role:'system',content:cfg.sys},...msgs]:msgs;
+  else{body.messages=msgs;if(cfg.sys)body.system=cfg.sys}
+  ctl=new AbortController();busy(true);let full='';
+  try{
+    const r=await fetch(endpoint(),{method:'POST',headers:hdr(),body:JSON.stringify(body),signal:ctl.signal});
+    if(!r.ok){const t=await r.text();let m=t.slice(0,300);try{const j=JSON.parse(t);m=j.error?.message||j.error||j.message||m}catch{}throw new Error((typeof m=='string'?m:JSON.stringify(m))+' ('+r.status+')')}
+    if(body.stream&&r.body&&(r.headers.get('content-type')||'').includes('event-stream')){
+      const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+      for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+        const ls=buf.split('\n');buf=ls.pop();
+        for(const l of ls){if(!l.startsWith('data:'))continue;const d=l.slice(5).trim();if(!d||d=='[DONE]')continue;
+          try{full+=pick(JSON.parse(d))||''}catch{}}
+        out.innerHTML=md(full||'…');box.scrollTop=box.scrollHeight}
+    }else{const t=await r.text();try{full=pick(JSON.parse(t))}catch{}full=full||t.slice(0,800)||'(resposta vazia)'}
+    out.innerHTML=md(full);c.msgs.push({role:'assistant',content:full});
+  }catch(e){
+    if(e.name=='AbortError'){if(full){c.msgs.push({role:'assistant',content:full})}else{out.closest('.w').remove();c.msgs.pop()}}
+    else{out.closest('.w').remove();if(!full)c.msgs.pop();else c.msgs.push({role:'assistant',content:full});
+      const er=bubble('err',e instanceof TypeError?'O navegador não conseguiu falar com o serviço (sem internet ou bloqueio de CORS do site).':'Erro: '+e.message);er.parentNode.className='w err'}
   }
-  function uid() {
-    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  }
-  function activeModel() {
-    return cfg.model === '__custom__' ? (cfg.customModel.trim() || 'claude-sonnet-5-5') : cfg.model;
-  }
-  function resolveEndpoint(base) {
-    const clean = (base || '').trim().replace(/\/+$/, '');
-    if (!clean) return 'https://api.anthropic.com/v1/messages';
-    if (clean.endsWith('/v1/messages')) return clean;
-    if (clean.endsWith('/v1')) return clean + '/messages';
-    return clean + '/v1/messages';
-  }
-  function getApiKey() {
-    try {
-      return (cfg.persistKey ? localStorage.getItem(STORE_KEY) : sessionStorage.getItem(STORE_KEY))
-        || sessionStorage.getItem(STORE_KEY) || localStorage.getItem(STORE_KEY) || '';
-    } catch { return ''; }
-  }
-  function setApiKey(val) {
-    const v = val.trim();
-    try {
-      sessionStorage.setItem(STORE_KEY, v);
-      if (cfg.persistKey) localStorage.setItem(STORE_KEY, v);
-      else localStorage.removeItem(STORE_KEY);
-    } catch {}
-  }
-  function getGhToken() {
-    try {
-      return (cfg.persistKey ? localStorage.getItem(STORE_GH_TOKEN) : sessionStorage.getItem(STORE_GH_TOKEN))
-        || sessionStorage.getItem(STORE_GH_TOKEN) || localStorage.getItem(STORE_GH_TOKEN) || '';
-    } catch { return ''; }
-  }
-  function setGhToken(val) {
-    const v = val.trim();
-    try {
-      sessionStorage.setItem(STORE_GH_TOKEN, v);
-      if (cfg.persistKey) localStorage.setItem(STORE_GH_TOKEN, v);
-      else localStorage.removeItem(STORE_GH_TOKEN);
-    } catch {}
-  }
+  ctl=null;busy(false);save();box.scrollTop=box.scrollHeight;
+}
+$('sp').onclick=()=>ctl?.abort();
+const inp=$('in');
+inp.oninput=()=>{inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,160)+'px'};
+inp.onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&matchMedia('(hover:hover)').matches){e.preventDefault();$('fm').requestSubmit()}};
+$('fm').onsubmit=e=>{e.preventDefault();const t=inp.value.trim();if(!t||ctl)return;inp.value='';inp.style.height='auto';send(t)};
 
-  function applyTheme(t) {
-    const mode = t || (window.matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
-    document.documentElement.setAttribute('data-theme', mode);
-    try { localStorage.setItem(STORE_THEME, mode); } catch {}
-  }
-  applyTheme((() => { try { return localStorage.getItem(STORE_THEME); } catch { return null; } })());
-  $('themeBtn').addEventListener('click', () => {
-    const cur = document.documentElement.getAttribute('data-theme');
-    applyTheme(cur === 'dark' ? 'light' : 'dark');
-  });
-
-  function closeOverlays() {
-    $('sidebar').classList.remove('open');
-    $('drawer').classList.remove('open');
-    $('backdrop').classList.remove('show');
-  }
-  $('openSideBtn').addEventListener('click', () => {
-    $('sidebar').classList.add('open');
-    $('backdrop').classList.add('show');
-  });
-  $('closeSideBtn').addEventListener('click', closeOverlays);
-  $('openCfgBtn').addEventListener('click', () => {
-    $('drawer').classList.add('open');
-    $('backdrop').classList.add('show');
-  });
-  $('closeCfgBtn').addEventListener('click', closeOverlays);
-  $('backdrop').addEventListener('click', closeOverlays);
-
-  const CODE_BLOCK_RE = new RegExp('\\x60{3}([a-zA-Z0-9_+-]*)\\n([\\s\\S]*?)\\x60{3}', 'g');
-  const INLINE_CODE_RE = new RegExp('\\x60([^\\x60\\n]+)\\x60', 'g');
-
-  function escapeHtml(s) {
-    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-  function renderInline(text) {
-    const codeTokens = [];
-    let out = text.replace(INLINE_CODE_RE, (_, code) => {
-      const idx = codeTokens.length;
-      codeTokens.push('<code class="inline">' + code + '</code>');
-      return '\x00IC' + idx + '\x00';
-    });
-    out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
-      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-    out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-    out = out.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
-    out = out.replace(/~~([^~]+)~~/g, '<del>$1</del>');
-    out = out.replace(/\x00IC(\d+)\x00/g, (_, i) => codeTokens[Number(i)]);
-    return out;
-  }
-  function renderMarkdown(raw) {
-    if (!raw) return '';
-    const blocks = [];
-    const normalized = raw.replace(/\r\n/g, '\n');
-    const withPlaceholders = normalized.replace(CODE_BLOCK_RE, (_, lang, code) => {
-      const idx = blocks.length;
-      const safeLang = escapeHtml(lang || 'código');
-      const safeCode = escapeHtml(code.replace(/\n$/, ''));
-      blocks.push(
-        '<div class="code-block"><div class="code-head"><span>' + safeLang + '</span>' +
-        '<button class="copy-code" type="button">Copiar</button></div>' +
-        '<pre><code>' + safeCode + '</code></pre></div>'
-      );
-      return '\n\x00CB' + idx + '\x00\n';
-    });
-
-    const lines = escapeHtml(withPlaceholders).split('\n');
-    let html = '';
-    let inUl = false, inOl = false, inQuote = false;
-    const closeLists = () => {
-      if (inUl) { html += '</ul>'; inUl = false; }
-      if (inOl) { html += '</ol>'; inOl = false; }
-      if (inQuote) { html += '</blockquote>'; inQuote = false; }
-    };
-
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (!trimmed) { closeLists(); continue; }
-      const cbMatch = trimmed.match(/^\x00CB(\d+)\x00$/);
-      if (cbMatch) { closeLists(); html += blocks[Number(cbMatch[1])]; continue; }
-
-      if (/^---+$/.test(trimmed)) { closeLists(); html += '<hr>'; continue; }
-      const h = trimmed.match(/^(#{1,3})\s+(.+)$/);
-      if (h) { closeLists(); const lvl = h[1].length; html += '<h' + lvl + '>' + renderInline(h[2]) + '</h' + lvl + '>'; continue; }
-
-      const q = trimmed.match(/^&gt;\s?(.*)$/);
-      if (q) {
-        if (inUl) { html += '</ul>'; inUl = false; }
-        if (inOl) { html += '</ol>'; inOl = false; }
-        if (!inQuote) { html += '<blockquote>'; inQuote = true; }
-        html += '<p>' + renderInline(q[1]) + '</p>';
-        continue;
-      } else if (inQuote) { html += '</blockquote>'; inQuote = false; }
-
-      const ul = line.match(/^\s*[-*]\s+(.+)$/);
-      if (ul) {
-        if (inOl) { html += '</ol>'; inOl = false; }
-        if (!inUl) { html += '<ul>'; inUl = true; }
-        html += '<li>' + renderInline(ul[1]) + '</li>';
-        continue;
-      }
-      const ol = line.match(/^\s*\d+\.\s+(.+)$/);
-      if (ol) {
-        if (inUl) { html += '</ul>'; inUl = false; }
-        if (!inOl) { html += '<ol>'; inOl = true; }
-        html += '<li>' + renderInline(ol[1]) + '</li>';
-        continue;
-      }
-      closeLists();
-      html += '<p>' + renderInline(line) + '</p>';
-    }
-    closeLists();
-    return html;
-  }
-
-  function getActiveChat() {
-    let chat = chats.find(c => c.id === activeChatId);
-    if (!chat) {
-      chat = { id: uid(), title: 'Nova conversa', createdAt: Date.now(), messages: [] };
-      chats.unshift(chat);
-      activeChatId = chat.id;
-      saveJSON(STORE_CHATS, chats);
-    }
-    return chat;
-  }
-  function createNewChat() {
-    const chat = { id: uid(), title: 'Nova conversa', createdAt: Date.now(), messages: [] };
-    chats.unshift(chat);
-    activeChatId = chat.id;
-    saveJSON(STORE_CHATS, chats);
-    renderChatList();
-    renderMessages();
-    closeOverlays();
-    $('promptInput').focus();
-  }
-  function deleteChat(id) {
-    chats = chats.filter(c => c.id !== id);
-    if (activeChatId === id) activeChatId = chats[0]?.id || null;
-    saveJSON(STORE_CHATS, chats);
-    getActiveChat();
-    renderChatList();
-    renderMessages();
-  }
-
-  function renderChatList() {
-    const list = $('chatList');
-    list.innerHTML = '';
-    for (const c of chats) {
-      const item = document.createElement('div');
-      item.className = 'chat-item' + (c.id === activeChatId ? ' active' : '');
-      const title = document.createElement('span');
-      title.className = 'chat-title';
-      title.textContent = c.title || 'Nova conversa';
-      const del = document.createElement('button');
-      del.className = 'chat-del';
-      del.type = 'button';
-      del.title = 'Apagar conversa';
-      del.textContent = '×';
-      del.addEventListener('click', e => { e.stopPropagation(); deleteChat(c.id); });
-      item.append(title, del);
-      item.addEventListener('click', () => {
-        activeChatId = c.id;
-        renderChatList();
-        renderMessages();
-        closeOverlays();
-      });
-      list.appendChild(item);
-    }
-  }
-
-  function renderMessages() {
-    const chat = getActiveChat();
-    $('headerTitle').textContent = chat.title || 'Chat API';
-    const box = $('msgs');
-    box.innerHTML = '';
-
-    if (!chat.messages.length) {
-      const empty = document.createElement('div');
-      empty.className = 'empty';
-      empty.innerHTML =
-        '<h2>Pronto para conversar</h2>' +
-        '<p>Abra <strong>⚙ Config</strong> no canto superior direito para colar sua chave da API e começar.</p>' +
-        '<button class="btn primary" type="button" id="emptyCfgBtn">Abrir Configurações</button>';
-      box.appendChild(empty);
-      $('emptyCfgBtn').addEventListener('click', () => $('openCfgBtn').click());
-      return;
-    }
-
-    chat.messages.forEach((m, idx) => {
-      const isLastBot = m.role === 'assistant' && idx === chat.messages.length - 1;
-      appendMessageEl(m, isLastBot);
-    });
-    box.scrollTop = box.scrollHeight;
-  }
-
-  function appendMessageEl(m, isLastBot = false) {
-    const box = $('msgs');
-    const empty = box.querySelector('.empty');
-    if (empty) empty.remove();
-
-    const wrap = document.createElement('div');
-    wrap.className = 'msg-wrap ' + (m.role === 'user' ? 'user' : m.role === 'error' ? 'err' : 'bot');
-
-    const bubble = document.createElement('div');
-    bubble.className = 'bubble' + (m.role === 'assistant' ? ' md' : '');
-    if (m.role === 'assistant') bubble.innerHTML = renderMarkdown(m.content || '...');
-    else bubble.textContent = m.content;
-    wrap.appendChild(bubble);
-
-    if (m.role === 'assistant') {
-      const meta = document.createElement('div');
-      meta.className = 'msg-meta';
-
-      const copyBtn = document.createElement('button');
-      copyBtn.className = 'meta-btn';
-      copyBtn.type = 'button';
-      copyBtn.textContent = 'Copiar';
-      copyBtn.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(m.content);
-          copyBtn.textContent = 'Copiado!';
-          setTimeout(() => copyBtn.textContent = 'Copiar', 1400);
-        } catch {}
-      });
-      meta.appendChild(copyBtn);
-
-      if (isLastBot) {
-        const regenBtn = document.createElement('button');
-        regenBtn.className = 'meta-btn';
-        regenBtn.type = 'button';
-        regenBtn.textContent = 'Regenerar';
-        regenBtn.addEventListener('click', regenerateLast);
-        meta.appendChild(regenBtn);
-      }
-
-      if (m.usage) {
-        const u = document.createElement('span');
-        u.textContent = 'Tokens: ' + (m.usage.input ?? '?') + ' in / ' + (m.usage.output ?? '?') + ' out';
-        meta.appendChild(u);
-      }
-      wrap.appendChild(meta);
-    }
-
-    box.appendChild(wrap);
-    box.scrollTop = box.scrollHeight;
-    return { wrap, bubble };
-  }
-
-  $('msgs').addEventListener('click', async e => {
-    const btn = e.target.closest('.copy-code');
-    if (!btn) return;
-    const code = btn.closest('.code-block')?.querySelector('code')?.textContent || '';
-    try {
-      await navigator.clipboard.writeText(code);
-      btn.textContent = 'Copiado!';
-      setTimeout(() => btn.textContent = 'Copiar', 1400);
-    } catch {}
-  });
-
-  function updateHeaderStatus() {
-    let host = 'API';
-    try { host = new URL(cfg.baseUrl).hostname; } catch {}
-    $('statusPill').textContent = host + ' • ' + activeModel();
-
-    const repoRaw = (cfg.ghRepo || '').trim();
-    const ghLink = $('ghLinkBtn');
-    if (repoRaw) {
-      const href = /^https?:\/\//i.test(repoRaw) ? repoRaw : 'https://github.com/' + repoRaw.replace(/^\/+/, '');
-      ghLink.href = href;
-      ghLink.style.display = 'inline-flex';
-    } else {
-      ghLink.style.display = 'none';
-    }
-  }
-
-  function loadCfgToUI() {
-    $('baseUrl').value = cfg.baseUrl;
-    $('apiKey').value = getApiKey();
-    $('persistKey').checked = !!cfg.persistKey;
-    $('authMode').value = cfg.authMode;
-    $('streamMode').value = String(cfg.stream);
-    $('browserAccess').checked = !!cfg.browserAccess;
-    $('modelSelect').value = cfg.model;
-    $('customModel').value = cfg.customModel || '';
-    $('customModelWrap').style.display = cfg.model === '__custom__' ? 'flex' : 'none';
-    $('maxTokens').value = cfg.maxTokens;
-    $('temperature').value = cfg.temperature;
-    $('systemPrompt').value = cfg.systemPrompt || '';
-    $('ghRepo').value = cfg.ghRepo || '';
-    $('ghBranch').value = cfg.ghBranch || 'main';
-    $('ghFolder').value = cfg.ghFolder || 'conversas';
-    $('ghToken').value = getGhToken();
-    updateHeaderStatus();
-  }
-
-  function saveCfgFromUI() {
-    cfg.baseUrl = $('baseUrl').value.trim();
-    cfg.persistKey = $('persistKey').checked;
-    cfg.authMode = $('authMode').value;
-    cfg.stream = $('streamMode').value === 'true';
-    cfg.browserAccess = $('browserAccess').checked;
-    cfg.model = $('modelSelect').value;
-    cfg.customModel = $('customModel').value.trim();
-    cfg.maxTokens = Math.max(64, Number($('maxTokens').value) || 2048);
-    cfg.temperature = Math.min(1, Math.max(0, Number($('temperature').value)));
-    cfg.systemPrompt = $('systemPrompt').value;
-    cfg.ghRepo = $('ghRepo').value.trim();
-    cfg.ghBranch = $('ghBranch').value.trim() || 'main';
-    cfg.ghFolder = $('ghFolder').value.trim().replace(/^\/+|\/+$/g, '');
-    $('customModelWrap').style.display = cfg.model === '__custom__' ? 'flex' : 'none';
-
-    saveJSON(STORE_CFG, cfg);
-    setApiKey($('apiKey').value);
-    setGhToken($('ghToken').value);
-    updateHeaderStatus();
-  }
-
-  ['baseUrl','apiKey','persistKey','authMode','streamMode','browserAccess','modelSelect',
-   'customModel','maxTokens','temperature','systemPrompt','ghRepo','ghBranch','ghFolder','ghToken']
-    .forEach(id => $(id).addEventListener('change', saveCfgFromUI));
-
-  $('presetNexa').addEventListener('click', () => {
-    $('baseUrl').value = 'https://cloudnexapro.site/api/public';
-    $('authMode').value = 'bearer';
-    $('browserAccess').checked = false;
-    saveCfgFromUI();
-  });
-  $('presetAnthropic').addEventListener('click', () => {
-    $('baseUrl').value = 'https://api.anthropic.com';
-    $('authMode').value = 'x-api-key';
-    $('browserAccess').checked = true;
-    saveCfgFromUI();
-  });
-
-  function setSending(busy) {
-    $('sendBtn').style.display = busy ? 'none' : 'inline-flex';
-    $('stopBtn').style.display = busy ? 'inline-flex' : 'none';
-    $('promptInput').disabled = busy;
-  }
-
-  $('stopBtn').addEventListener('click', () => {
-    if (controller) controller.abort();
-  });
-
-  async function requestAssistant() {
-    const key = getApiKey();
-    if (!key) {
-      appendMessageEl({ role: 'error', content: 'Cole sua chave da API em ⚙ Config para continuar.' });
-      $('openCfgBtn').click();
-      return;
-    }
-
-    const chat = getActiveChat();
-    const apiMessages = chat.messages
-      .filter(m => m.role === 'user' || m.role === 'assistant')
-      .map(m => ({ role: m.role, content: m.content }));
-
-    const payload = {
-      model: activeModel(),
-      max_tokens: cfg.maxTokens,
-      temperature: cfg.temperature,
-      messages: apiMessages,
-      stream: cfg.stream
-    };
-    if (cfg.systemPrompt.trim()) payload.system = cfg.systemPrompt.trim();
-
-    const headers = {
-      'content-type': 'application/json',
-      'anthropic-version': '2023-06-01'
-    };
-    if (cfg.authMode === 'bearer' || cfg.authMode === 'both') headers['authorization'] = 'Bearer ' + key;
-    if (cfg.authMode === 'x-api-key' || cfg.authMode === 'both') headers['x-api-key'] = key;
-    if (cfg.browserAccess) headers['anthropic-dangerous-direct-browser-access'] = 'true';
-
-    const botMsg = { role: 'assistant', content: '', usage: null };
-    chat.messages.push(botMsg);
-    const { bubble } = appendMessageEl(botMsg, true);
-    setSending(true);
-    controller = new AbortController();
-
-    try {
-      const res = await fetch(resolveEndpoint(cfg.baseUrl), {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(payload),
-        signal: controller.signal
-      });
-
-      const contentType = (res.headers.get('content-type') || '').toLowerCase();
-
-      if (!res.ok) {
-        let errDetail = 'Erro HTTP ' + res.status;
-        try {
-          const j = await res.json();
-          errDetail = j.error?.message || j.message || errDetail;
-        } catch {
-          const txt = await res.text().catch(() => '');
-          if (txt) errDetail += ': ' + txt.slice(0, 240);
-        }
-        throw new Error(errDetail);
-      }
-
-      if (cfg.stream && contentType.includes('text/event-stream') && res.body) {
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = '';
-        let inTok = null, outTok = null;
-
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split('\n');
-          buffer = lines.pop() || '';
-
-          for (const rawLine of lines) {
-            const line = rawLine.trim();
-            if (!line.startsWith('data:')) continue;
-            const dataStr = line.slice(5).trim();
-            if (!dataStr || dataStr === '[DONE]') continue;
-            try {
-              const ev = JSON.parse(dataStr);
-              if (ev.type === 'message_start' && ev.message?.usage) {
-                inTok = ev.message.usage.input_tokens ?? inTok;
-              } else if (ev.type === 'content_block_delta' && ev.delta?.type === 'text_delta') {
-                botMsg.content += ev.delta.text || '';
-              } else if (ev.type === 'message_delta' && ev.usage) {
-                outTok = ev.usage.output_tokens ?? outTok;
-              } else if (ev.choices?.[0]?.delta?.content) {
-                botMsg.content += ev.choices[0].delta.content;
-              }
-              bubble.innerHTML = renderMarkdown(botMsg.content || '...');
-              $('msgs').scrollTop = $('msgs').scrollHeight;
-            } catch {}
-          }
-        }
-        if (inTok !== null || outTok !== null) botMsg.usage = { input: inTok, output: outTok };
-      } else {
-        const data = await res.json();
-        if (Array.isArray(data.content)) {
-          botMsg.content = data.content.filter(c => c.type === 'text').map(c => c.text).join('\n');
-        } else if (data.choices?.[0]?.message?.content) {
-          botMsg.content = data.choices[0].message.content;
-        } else {
-          botMsg.content = JSON.stringify(data, null, 2);
-        }
-        if (data.usage) {
-          botMsg.usage = {
-            input: data.usage.input_tokens ?? data.usage.prompt_tokens,
-            output: data.usage.output_tokens ?? data.usage.completion_tokens
-          };
-        }
-      }
-
-      if (!botMsg.content) botMsg.content = '(Resposta vazia recebida da API)';
-      saveJSON(STORE_CHATS, chats);
-      renderMessages();
-    } catch (err) {
-      if (err.name === 'AbortError') {
-        if (!botMsg.content) chat.messages.pop();
-        else botMsg.content += '\n\n*(Geração interrompida)*';
-        saveJSON(STORE_CHATS, chats);
-        renderMessages();
-      } else {
-        chat.messages.pop();
-        let msg = 'Não foi possível enviar: ' + err.message;
-        if (err instanceof TypeError && /fetch|network/i.test(err.message)) {
-          msg += '\n\nPossível bloqueio de CORS ou Base URL incorreta.\n' +
-                 '• Verifique se a Base URL está correta em ⚙ Config.\n' +
-                 '• Teste alternar o checkbox "anthropic-dangerous-direct-browser-access".\n' +
-                 '• Se o servidor bloquear requisições diretas do navegador, use um proxy (Cloudflare Worker ou server.js em localhost).';
-        }
-        appendMessageEl({ role: 'error', content: msg });
-      }
-    } finally {
-      controller = null;
-      setSending(false);
-      $('promptInput').focus();
-    }
-  }
-
-  async function regenerateLast() {
-    if (controller) return;
-    const chat = getActiveChat();
-    if (chat.messages[chat.messages.length - 1]?.role === 'assistant') {
-      chat.messages.pop();
-      saveJSON(STORE_CHATS, chats);
-      renderMessages();
-      await requestAssistant();
-    }
-  }
-
-  const promptEl = $('promptInput');
-  promptEl.addEventListener('input', () => {
-    promptEl.style.height = 'auto';
-    promptEl.style.height = Math.min(promptEl.scrollHeight, 160) + 'px';
-  });
-  promptEl.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(hover:hover)').matches) {
-      e.preventDefault();
-      $('composerForm').requestSubmit();
-    }
-  });
-  $('composerForm').addEventListener('submit', async e => {
-    e.preventDefault();
-    if (controller) return;
-    const text = promptEl.value.trim();
-    if (!text) return;
-
-    const chat = getActiveChat();
-    if (!chat.messages.length) {
-      chat.title = text.slice(0, 42) + (text.length > 42 ? '…' : '');
-      renderChatList();
-    }
-    chat.messages.push({ role: 'user', content: text });
-    saveJSON(STORE_CHATS, chats);
-
-    promptEl.value = '';
-    promptEl.style.height = 'auto';
-    renderMessages();
-    await requestAssistant();
-  });
-
-  function buildChatMarkdown() {
-    const chat = getActiveChat();
-    const lines = [
-      '# ' + (chat.title || 'Conversa'),
-      '- **Data:** ' + new Date(chat.createdAt).toLocaleString('pt-BR'),
-      '- **Modelo:** ' + activeModel(),
-      ''
-    ];
-    for (const m of chat.messages) {
-      lines.push('## ' + (m.role === 'user' ? 'Usuário' : 'Assistente'), '', m.content, '');
-    }
-    return lines.join('\n');
-  }
-  function slugify(s) {
-    return (s || 'conversa').toLowerCase()
-      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'conversa';
-  }
-  function toBase64Utf8(str) {
-    const bytes = new TextEncoder().encode(str);
-    let bin = '';
-    bytes.forEach(b => bin += String.fromCharCode(b));
-    return btoa(bin);
-  }
-  function setGhStatus(text, type) {
-    const el = $('ghStatus');
-    el.textContent = text;
-    el.className = 'gh-status ' + (type || '');
-  }
-
-  $('exportMdBtn').addEventListener('click', () => {
-    const chat = getActiveChat();
-    if (!chat.messages.length) return;
-    const blob = new Blob([buildChatMarkdown()], { type: 'text/markdown;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = slugify(chat.title) + '.md';
-    a.click();
-    URL.revokeObjectURL(a.href);
-  });
-
-  $('clearChatBtn').addEventListener('click', () => {
-    const chat = getActiveChat();
-    if (!chat.messages.length) return;
-    if (!confirm('Limpar todas as mensagens desta conversa?')) return;
-    chat.messages = [];
-    chat.title = 'Nova conversa';
-    saveJSON(STORE_CHATS, chats);
-    renderChatList();
-    renderMessages();
-  });
-
-  $('newChatBtn').addEventListener('click', createNewChat);
-
-  $('saveGhRepoBtn').addEventListener('click', async () => {
-    saveCfgFromUI();
-    const chat = getActiveChat();
-    if (!chat.messages.length) return setGhStatus('A conversa atual está vazia.', 'err');
-    const token = getGhToken();
-    const repo = cfg.ghRepo.replace(/^https?:\/\/github\.com\//i, '').replace(/\/+$/, '');
-    if (!repo || !repo.includes('/')) return setGhStatus('Informe o repositório no formato usuario/repo.', 'err');
-    if (!token) return setGhStatus('Informe seu GitHub Token (PAT) para salvar.', 'err');
-
-    const dateTag = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-    const filename = dateTag + '-' + slugify(chat.title) + '.md';
-    const filePath = cfg.ghFolder ? cfg.ghFolder + '/' + filename : filename;
-
-    setGhStatus('Enviando para o GitHub...', '');
-    try {
-      const res = await fetch('https://api.github.com/repos/' + repo + '/contents/' + filePath, {
-        method: 'PUT',
-        headers: {
-          'Authorization': 'Bearer ' + token,
-          'Accept': 'application/vnd.github+json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          message: 'Salvar conversa: ' + chat.title,
-          content: toBase64Utf8(buildChatMarkdown()),
-          branch: cfg.ghBranch || 'main'
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || ('Erro ' + res.status));
-      setGhStatus('Salvo com sucesso em ' + filePath, 'ok');
-    } catch (err) {
-      setGhStatus('Erro ao salvar no repo: ' + err.message, 'err');
-    }
-  });
-
-  $('saveGhGistBtn').addEventListener('click', async () => {
-    saveCfgFromUI();
-    const chat = getActiveChat();
-    if (!chat.messages.length) return setGhStatus('A conversa atual está vazia.', 'err');
-    const token = getGhToken();
-    if (!token) return setGhStatus('Informe seu GitHub Token (PAT) com permissão Gist.', 'err');
-
-    const filename = slugify(chat.title) + '.md';
-    setGhStatus('Criando Gist secreto...', '');
-    try {
-      const res = await fetch('https://api.github.com/gists', {
-        method: 'POST',
-        headers: {
-          'Authorization': 'Bearer ' + token,
-          'Accept': 'application/vnd.github+json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          description: 'Conversa Claude: ' + chat.title,
-          public: false,
-          files: { [filename]: { content: buildChatMarkdown() } }
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || ('Erro ' + res.status));
-      setGhStatus('Gist criado: ' + data.html_url, 'ok');
-    } catch (err) {
-      setGhStatus('Erro ao criar Gist: ' + err.message, 'err');
-    }
-  });
-
-  loadCfgToUI();
-  getActiveChat();
-  renderChatList();
-  renderMessages();
+loadCfg();renderAll();
 })();
 </script>
 </body>
