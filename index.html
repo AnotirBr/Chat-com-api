@@ -1,516 +1,2004 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1c1030">
-<title>aggeluscorp · Chat API</title>
+<title>Claude Studio — Chat API &amp; GitHub</title>
 <style>
-:root{--bg:#1c1030;--s:#281845;--s2:#33205a;--line:#46306f;--ink:#f1e9ff;--mut:#a995cc;--ac:#a56bff;--ach:#b98aff;--aci:#1c1030;--user:#4a2f86;--err:#ff9aa8;--ok:#7be0a4;--code:#120a22;color-scheme:dark}
-[data-theme=light]{--bg:#f6f2fd;--s:#fff;--s2:#efe8fb;--line:#d9ccf0;--ink:#25163f;--mut:#6d5a92;--ac:#7c3aed;--ach:#6d28d9;--aci:#fff;--user:#e6dafc;--err:#c62828;--ok:#157f3d;--code:#1c1030;color-scheme:light}
+:root{
+  --bg:#f4f5f9; --surface:#ffffff; --surface-2:#eceef5; --surface-3:#e2e6f0;
+  --ink:#141824; --muted:#5c657a; --line:#d8dde9;
+  --accent:#6d4aff; --accent-hover:#5935f0; --accent-soft:rgba(109,74,255,.12); --accent-ink:#ffffff;
+  --user:#e7e1ff; --user-ink:#1a1333;
+  --err:#c62828; --err-bg:rgba(198,40,40,.1);
+  --ok:#15803d; --ok-bg:rgba(21,128,61,.12);
+  --warn:#b45309; --warn-bg:rgba(180,83,9,.12);
+  --code-bg:#121622; --code-ink:#e6edf7;
+  --shadow:0 12px 32px rgba(15,23,42,.12);
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#0d1017; --surface:#141925; --surface-2:#1c2333; --surface-3:#252f44;
+  --ink:#edf1f8; --muted:#95a2ba; --line:#273147;
+  --accent:#8b6dff; --accent-hover:#9f85ff; --accent-soft:rgba(139,109,255,.16); --accent-ink:#ffffff;
+  --user:#36296b; --user-ink:#f2efff;
+  --err:#ff8a80; --err-bg:rgba(255,138,128,.12);
+  --ok:#4ade80; --ok-bg:rgba(74,222,128,.12);
+  --warn:#fbbf24; --warn-bg:rgba(251,191,36,.12);
+  --code-bg:#090c12; --code-ink:#e6edf7;
+  --shadow:0 14px 36px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
 *{box-sizing:border-box}
 html,body{height:100%;height:100dvh;margin:0;overflow:hidden}
-body{background:var(--bg);color:var(--ink);font:15px/1.55 ui-rounded,"Nunito",system-ui,sans-serif;display:flex}
-button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
-:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
-.app{display:flex;width:100%;height:100%}
-.bd{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20}.bd.on{display:block}
-.btn{border:1px solid var(--line);background:var(--s2);border-radius:10px;padding:8px 12px;font-weight:700;font-size:13.5px}
-.btn:hover{border-color:var(--ac)}.btn.p{background:var(--ac);border-color:var(--ac);color:var(--aci)}.btn.p:hover{background:var(--ach)}
-.btn.d{color:var(--err)}.btn:disabled{opacity:.5}
-aside.side{width:270px;flex:none;background:var(--s);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:30;transition:transform .2s}
-.st{padding:12px;border-bottom:1px solid var(--line);display:flex;gap:8px}
-.list{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:4px}
-.ci{display:flex;align-items:center;gap:6px;padding:9px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent;font-size:14px}
-.ci:hover{background:var(--s2)}.ci.on{background:var(--user);border-color:var(--line);font-weight:700}
-.ci span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ci button{border:0;background:none;color:var(--mut);padding:2px 6px}.ci button:hover{color:var(--err)}
-.sf{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:6px}
-main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
-.top{padding:10px 14px;background:var(--s);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
-.brand{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
-.brand h1{font-size:16px;margin:0;line-height:1.2}.pill{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brand div{min-width:0}
-#msgs{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:14px;max-width:860px;width:100%;margin:0 auto}
-.empty{margin:auto;text-align:center;color:var(--mut);max-width:360px;padding:24px;background:var(--s);border:1px solid var(--line);border-radius:22px}
-.empty h2{margin:0 0 8px;font-size:18px;color:var(--ink)}.empty p{margin:0 0 14px;font-size:14px}
-.w{display:flex;flex-direction:column;gap:4px;max-width:92%}
-.w.user{align-self:flex-end;align-items:flex-end}.w.bot{align-self:flex-start;align-items:flex-start}.w.err{align-self:center}
-.bub{padding:11px 15px;border-radius:18px;overflow-wrap:anywhere;max-width:100%}
-.user .bub{background:var(--user);border-bottom-right-radius:5px;white-space:pre-wrap}
-.bot .bub{background:var(--s);border:1px solid var(--line);border-bottom-left-radius:5px}
-.err .bub{border:1px solid var(--err);color:var(--err);font-size:13.5px;white-space:pre-wrap}
-.meta{font-size:12px;color:var(--mut);padding:0 4px}.meta button{border:0;background:none;color:var(--mut);font-size:12px;padding:2px 6px;border-radius:6px}.meta button:hover{background:var(--s2);color:var(--ink)}
-.md>:first-child{margin-top:0}.md>:last-child{margin-bottom:0}
-.md p{margin:0 0 10px}.md h1,.md h2,.md h3{margin:14px 0 8px;line-height:1.3}.md h1{font-size:1.25em}.md h2{font-size:1.12em}.md h3{font-size:1.02em}
-.md ul,.md ol{margin:6px 0 10px;padding-left:22px}.md blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--ac);background:var(--s2);border-radius:0 8px 8px 0;color:var(--mut)}
-.md hr{border:0;border-top:1px solid var(--line);margin:12px 0}.md a{color:var(--ach)}
-.md code.i{background:var(--s2);padding:1px 5px;border-radius:5px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
-.cb{margin:10px 0;border-radius:12px;overflow:hidden;background:var(--code);color:#ece4ff;border:1px solid var(--line)}
-.ch{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:rgba(255,255,255,.07);font-size:12px;color:#b9a8dc}
-.ch button{border:1px solid rgba(255,255,255,.2);background:none;color:#ece4ff;border-radius:6px;padding:3px 8px;font-size:11.5px}
-.cb pre{margin:0;padding:12px;overflow-x:auto;font:13.5px/1.45 ui-monospace,Menlo,Consolas,monospace}
-.cw{background:var(--s);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
-form.c{max-width:860px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
-form.c textarea{flex:1;resize:none;max-height:160px;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
-.sb{height:44px;padding:0 20px;border-radius:14px}
-aside.dr{position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);background:var(--s);border-left:1px solid var(--line);z-index:40;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s}
-.dr.on{transform:none}
-.dh{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.dh h2{margin:0;font-size:16px}
-.db{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:14px}
-.sec{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}.sec h3{margin:0;font-size:14px;color:var(--ach)}
-.f{display:flex;flex-direction:column;gap:4px}.f label{font-size:12.5px;font-weight:700;color:var(--mut)}
-.f input,.f select,.f textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:14px}
-.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
-.chk{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}.chk input{width:auto;margin:0;accent-color:var(--ac)}
-.hint{font-size:12px;color:var(--mut);margin:0}
-.gl{display:flex;flex-direction:column;gap:4px;max-height:230px;overflow-y:auto}.gi{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;font-size:13.5px}.gi span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gi .btn{padding:4px 8px;font-size:12px}.gi.dir{cursor:pointer}
-.ctx{max-width:860px;margin:0 auto 8px;display:flex;gap:6px;flex-wrap:wrap}.ctx:empty{display:none}.chip{display:inline-flex;gap:6px;align-items:center;background:var(--s2);border:1px solid var(--line);border-radius:999px;padding:3px 6px 3px 10px;font-size:12.5px;max-width:100%}.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chip button{border:0;background:none;color:var(--mut);padding:0 4px}
-.tl{font-size:12.5px;color:var(--mut);margin-bottom:4px}.mch{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow-y:auto}.mch .btn{padding:4px 10px;font-size:12px}
-.mob{display:none}
-@media(max-width:860px){.mob{display:inline-block}aside.side{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%)}aside.side.on{transform:none}}
+body{
+  background:var(--bg);color:var(--ink);
+  font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  display:flex;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+::-webkit-scrollbar-track{background:transparent}
+
+.app{display:flex;width:100%;height:100%;position:relative}
+.backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;backdrop-filter:blur(2px)}
+.backdrop.show{display:block}
+
+/* Buttons */
+.btn{
+  border:1px solid var(--line);background:var(--surface-2);color:var(--ink);
+  border-radius:10px;padding:7px 12px;font-weight:600;font-size:13.5px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  text-decoration:none;transition:background .15s,border-color .15s,transform .08s,opacity .15s;
+  white-space:nowrap;
+}
+.btn:hover{border-color:var(--accent);background:var(--surface-3)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn.danger{color:var(--err)}
+.btn.danger:hover{border-color:var(--err);background:var(--err-bg)}
+.btn.ok{color:var(--ok);border-color:rgba(74,222,128,.35);background:var(--ok-bg)}
+.btn.icon{padding:7px 10px;min-width:36px}
+.btn.sm{padding:5px 9px;font-size:12.5px;border-radius:8px}
+.btn:disabled{opacity:.48;cursor:not-allowed;transform:none}
+
+/* Sidebar */
+aside.sidebar{
+  width:272px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;z-index:40;transition:transform .2s ease;
+}
+.side-top{padding:12px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.chat-list{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:4px}
+.chat-item{
+  display:flex;align-items:center;gap:6px;padding:9px 10px;border-radius:10px;
+  cursor:pointer;border:1px solid transparent;font-size:13.5px;
+}
+.chat-item:hover{background:var(--surface-2)}
+.chat-item.active{background:var(--accent-soft);border-color:rgba(139,109,255,.35);font-weight:600}
+.chat-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-del{border:0;background:transparent;color:var(--muted);padding:2px 6px;border-radius:6px;font-size:15px}
+.chat-del:hover{color:var(--err);background:var(--surface)}
+.side-foot{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap}
+
+/* Main */
+main.main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
+header.topbar{
+  padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.logo{
+  width:32px;height:32px;border-radius:9px;background:var(--accent-soft);color:var(--accent);
+  display:grid;place-items:center;font-weight:800;font-size:15px;flex-shrink:0;border:1px solid rgba(139,109,255,.35);
+}
+.brand-text{min-width:0;display:flex;flex-direction:column}
+.brand-text h1{font-size:15px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status-pill{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.quick-model{
+  background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
+  padding:6px 10px;font-size:13px;font-weight:600;max-width:215px;cursor:pointer;
+}
+.quick-model:hover{border-color:var(--accent)}
+.top-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+
+/* Messages */
+#msgs{
+  flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:14px;
+  max-width:900px;width:100%;margin:0 auto;
+}
+.empty{
+  margin:auto;text-align:center;color:var(--muted);max-width:460px;padding:24px;
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;
+}
+.empty h2{margin:0 0 8px;font-size:18px;color:var(--ink)}
+.empty p{margin:0 0 16px;font-size:14px}
+.empty-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+.msg-wrap{display:flex;flex-direction:column;gap:5px;max-width:92%}
+.msg-wrap.user{align-self:flex-end;align-items:flex-end}
+.msg-wrap.bot{align-self:flex-start;align-items:flex-start;width:100%;max-width:94%}
+.msg-wrap.err{align-self:center;max-width:94%}
+.bubble{
+  padding:11px 15px;border-radius:15px;word-wrap:break-word;overflow-wrap:anywhere;width:fit-content;max-width:100%;
+}
+.msg-wrap.user .bubble{background:var(--user);color:var(--user-ink);border-bottom-right-radius:4px;white-space:pre-wrap}
+.msg-wrap.bot .bubble{background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:4px;width:100%}
+.msg-wrap.err .bubble{background:var(--err-bg);border:1px solid var(--err);color:var(--err);font-size:13.5px;white-space:pre-wrap}
+.msg-meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:0 4px;flex-wrap:wrap}
+.meta-btn{border:0;background:transparent;color:var(--muted);padding:2px 6px;border-radius:6px;font-size:12px}
+.meta-btn:hover{background:var(--surface-2);color:var(--ink)}
+
+/* Tool calls & Thinking blocks */
+.tool-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+details.tool-card{
+  background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
+  font-size:12.5px;overflow:hidden;
+}
+details.tool-card summary{
+  padding:7px 10px;cursor:pointer;list-style:none;display:flex;align-items:center;gap:7px;
+  font-weight:600;color:var(--ink);user-select:none;
+}
+details.tool-card summary::-webkit-details-marker{display:none}
+.tool-badge{
+  font-size:11px;padding:1px 6px;border-radius:6px;font-weight:700;flex-shrink:0;
+}
+.tool-badge.run{background:var(--warn-bg);color:var(--warn)}
+.tool-badge.ok{background:var(--ok-bg);color:var(--ok)}
+.tool-badge.err{background:var(--err-bg);color:var(--err)}
+.tool-detail{
+  padding:8px 10px;border-top:1px solid var(--line);background:var(--code-bg);color:var(--code-ink);
+  font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-word;
+}
+details.thinking-card{
+  background:var(--accent-soft);border:1px solid rgba(139,109,255,.3);border-radius:10px;
+  margin-bottom:10px;font-size:13px;overflow:hidden;
+}
+details.thinking-card summary{padding:6px 10px;cursor:pointer;font-weight:600;color:var(--accent)}
+.thinking-body{padding:8px 10px;border-top:1px solid rgba(139,109,255,.2);color:var(--muted);white-space:pre-wrap;max-height:220px;overflow:auto}
+
+/* Attachments in user bubble */
+.attach-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.attach-chip{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:8px;
+  background:rgba(0,0,0,.18);font-size:12px;font-weight:600;
+}
+
+/* Markdown */
+.md > :first-child{margin-top:0}
+.md > :last-child{margin-bottom:0}
+.md p{margin:0 0 10px}
+.md h1,.md h2,.md h3{margin:14px 0 8px;line-height:1.3}
+.md h1{font-size:1.25em}.md h2{font-size:1.13em}.md h3{font-size:1.03em}
+.md ul,.md ol{margin:6px 0 10px;padding-left:22px}
+.md li{margin:3px 0}
+.md blockquote{
+  margin:8px 0;padding:6px 12px;border-left:3px solid var(--accent);
+  background:var(--surface-2);border-radius:0 8px 8px 0;color:var(--muted);
+}
+.md hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.md a{color:var(--accent);text-decoration:underline}
+.md table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px;display:block;overflow-x:auto}
+.md th,.md td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.md th{background:var(--surface-2);font-weight:700}
+.md code.inline{
+  background:var(--surface-2);padding:1px 5px;border-radius:5px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;
+}
+.code-block{
+  margin:10px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);color:var(--code-ink);
+  border:1px solid var(--line);
+}
+.code-head{
+  display:flex;justify-content:space-between;align-items:center;padding:6px 10px;
+  background:rgba(255,255,255,.06);font-size:12px;color:#a8b5c9;
+}
+.copy-code{
+  border:1px solid rgba(255,255,255,.2);background:transparent;color:#e6edf7;
+  border-radius:6px;padding:3px 8px;font-size:11.5px;
+}
+.copy-code:hover{background:rgba(255,255,255,.12)}
+.code-block pre{
+  margin:0;padding:12px;overflow-x:auto;
+  font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+
+/* Composer + Connector Bar */
+.composer-wrap{
+  background:var(--surface);border-top:1px solid var(--line);
+  padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px));
+}
+.composer-inner{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.connector-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;
+  font-size:12.5px;font-weight:600;border:1px solid var(--line);background:var(--surface-2);
+}
+.pill.gh{border-color:rgba(139,109,255,.45);background:var(--accent-soft);color:var(--ink)}
+.pill.gh.write{border-color:rgba(74,222,128,.45);background:var(--ok-bg)}
+.pill button{border:0;background:transparent;color:var(--muted);padding:0 2px;font-size:14px;line-height:1}
+.pill button:hover{color:var(--err)}
+
+form.composer{display:flex;gap:8px;align-items:flex-end}
+form.composer textarea{
+  flex:1;resize:none;max-height:170px;min-height:44px;padding:10px 12px;
+  border:1px solid var(--line);border-radius:12px;background:var(--bg);
+}
+.send-btn{height:44px;padding:0 16px;border-radius:12px}
+
+/* Right Drawer (Settings) */
+aside.drawer{
+  position:fixed;top:0;right:0;bottom:0;width:min(420px,94vw);
+  background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow);
+  z-index:50;display:flex;flex-direction:column;
+  transform:translateX(100%);transition:transform .22s ease;
+}
+aside.drawer.open{transform:translateX(0)}
+.drawer-head{
+  padding:14px 16px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.drawer-head h2{margin:0;font-size:16px}
+.drawer-body{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.section{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.section h3{margin:0;font-size:13.5px;color:var(--accent);text-transform:uppercase;letter-spacing:.03em}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:12.5px;font-weight:600;color:var(--muted)}
+.field input,.field select,.field textarea{
+  width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px;
+}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row > *{flex:1;min-width:110px}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);cursor:pointer}
+.check input{width:auto;margin:0}
+.hint{font-size:12px;color:var(--muted);margin:0;line-height:1.4}
+.status-msg{font-size:12.5px;min-height:18px}
+.status-msg.ok{color:var(--ok)}
+.status-msg.err{color:var(--err)}
+
+/* Modal (GitHub Connector & Commit Confirm) */
+.modal{
+  display:none;position:fixed;inset:0;z-index:60;align-items:center;justify-content:center;padding:16px;
+}
+.modal.open{display:flex}
+.modal-card{
+  width:min(500px,100%);max-height:90dvh;overflow-y:auto;
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;
+}
+.modal-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.modal-head h2{margin:0;font-size:16px}
+.modal-body{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.modal-foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.repo-picker{max-height:150px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg);display:none;flex-direction:column}
+.repo-picker.show{display:flex}
+.repo-opt{padding:7px 10px;font-size:13px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.repo-opt:last-child{border-bottom:0}
+.repo-opt:hover{background:var(--surface-2)}
+
+.only-mobile{display:none}
+@media (max-width:880px){
+  .only-mobile{display:inline-flex}
+  aside.sidebar{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%);box-shadow:var(--shadow)}
+  aside.sidebar.open{transform:translateX(0)}
+  .quick-model{max-width:155px;font-size:12px;padding:6px 7px}
+}
 </style>
 </head>
 <body>
 <div class="app">
-<div class="bd" id="bd"></div>
-<aside class="side" id="side">
-  <div class="st"><button class="btn p" id="nw" style="flex:1">+ Nova conversa</button><button class="btn mob" id="cs" aria-label="Fechar">✕</button></div>
-  <div class="list" id="list"></div>
-  <div class="sf"><button class="btn" id="ex" style="flex:1">Baixar .md</button><button class="btn d" id="clr">Limpar</button></div>
-</aside>
-<main>
-  <header class="top">
-    <button class="btn mob" id="os" aria-label="Conversas">☰</button>
-    <div class="brand">
-      <svg width="34" height="34" viewBox="0 0 38 38" aria-hidden="true" style="flex:none"><circle cx="19" cy="19" r="19" fill="#33205a"/><path d="M19 29V19" stroke="#7be0a4" stroke-width="2.4" stroke-linecap="round"/><path d="M19 20c0-5 3-8 8-8 0 5-3 8-8 8z" fill="#7be0a4"/><path d="M19 23c0-4-2.5-6.5-7-6.5 0 4 2.5 6.5 7 6.5z" fill="#a56bff"/></svg>
-      <div><h1>aggeluscorp</h1><div class="pill" id="pill"></div></div>
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- Sidebar Histórico -->
+  <aside class="sidebar" id="sidebar" aria-label="Conversas">
+    <div class="side-top">
+      <button class="btn primary" id="newChatBtn" style="flex:1" type="button">+ Nova conversa</button>
+      <button class="btn icon only-mobile" id="closeSideBtn" type="button" aria-label="Fechar">✕</button>
     </div>
-    <button class="btn" id="gh">GitHub</button>
-    <button class="btn" id="th" aria-label="Alternar tema">◐</button>
-    <button class="btn" id="oc">⚙ Config</button>
-  </header>
-  <div id="msgs" role="log" aria-live="polite"></div>
-  <div class="cw"><div class="ctx" id="ctx"></div><form class="c" id="fm">
-    <textarea id="in" rows="1" placeholder="Escreva sua mensagem" aria-label="Mensagem"></textarea>
-    <button class="btn p sb" id="sd" type="submit">Enviar</button>
-    <button class="btn d sb" id="sp" type="button" style="display:none">Parar</button>
-  </form></div>
-</main>
-<aside class="dr" id="dr" aria-label="Configurações">
-  <div class="dh"><h2>Configurações</h2><button class="btn" id="cc" aria-label="Fechar">✕</button></div>
-  <div class="db">
-    <div class="sec"><h3>Conexão</h3>
-      <div class="row"><button class="btn" id="pn">CloudNexaPro</button><button class="btn" id="pa">Anthropic oficial</button></div>
-      <div class="f"><label for="base">Endereço da API</label><input id="base" type="url" spellcheck="false"></div>
-      <div class="f"><label for="key">Chave da API</label><input id="key" type="password" autocomplete="off" placeholder="Cole sua chave"></div>
-      <label class="chk"><input id="pk" type="checkbox"> Lembrar a chave neste aparelho</label>
-      <div class="row">
-        <div class="f"><label for="fmt">Formato</label><select id="fmt"><option value="anthropic">Anthropic</option><option value="openai">Compatível com OpenAI</option></select></div>
-        <div class="f"><label for="auth">Envio da chave</label><select id="auth"><option value="bearer">Bearer</option><option value="x">x-api-key</option><option value="both">Ambos</option></select></div>
-      </div>
-      <div class="row">
-        <div class="f"><label for="stream">Resposta</label><select id="stream"><option value="1">Em tempo real</option><option value="0">Completa</option></select></div>
-        <div class="f"><label for="ba">Acesso direto</label><select id="ba"><option value="0">Normal</option><option value="1">Com header de navegador</option></select></div>
-      </div>
-      <p class="hint">Se a chave for oficial (sk-ant-), use Anthropic oficial, formato Anthropic e x-api-key com o acesso direto ligado.</p>
+    <div class="chat-list" id="chatList"></div>
+    <div class="side-foot">
+      <button class="btn sm" id="exportMdBtn" style="flex:1" type="button">Baixar .md</button>
+      <button class="btn sm danger" id="clearChatBtn" type="button">Limpar</button>
     </div>
-    <div class="sec"><h3>Modelo</h3>
-      <div class="f"><label for="model">Modelo</label><input id="model" list="ml" spellcheck="false"><datalist id="ml"><option value="claude-sonnet-5-5"><option value="claude-haiku-5-5"><option value="claude-opus-5-5"><option value="claude-sonnet-4-5"></datalist></div>
-      <div class="row"><button class="btn" id="bm" type="button">Buscar modelos</button><button class="btn" id="det" type="button">Detectar conexão</button></div>
-      <div class="hint" id="mst">Buscar modelos lista o que o serviço oferece. Detectar conexão testa os formatos e escolhe o que funciona.</div>
-      <div class="mch" id="mch"></div>
-      <div class="row">
-        <div class="f"><label for="mt">Máx. tokens</label><input id="mt" type="number" min="64" step="64"></div>
-        <div class="f"><label for="tp">Temperatura</label><input id="tp" type="number" min="0" max="1" step="0.1"></div>
+  </aside>
+
+  <!-- Área Principal -->
+  <main class="main">
+    <header class="topbar">
+      <button class="btn icon only-mobile" id="openSideBtn" type="button" aria-label="Menu">☰</button>
+      <div class="brand">
+        <div class="logo">C</div>
+        <div class="brand-text">
+          <h1 id="headerTitle">Claude Studio</h1>
+          <div class="status-pill" id="statusPill">cloudnexapro.site • pronto</div>
+        </div>
       </div>
-      <div class="f"><label for="sys">Instrução do sistema (opcional)</label><textarea id="sys" rows="3" placeholder="Ex.: responda de forma direta em português."></textarea></div>
+
+      <select class="quick-model" id="quickModel" aria-label="Selecionar modelo"></select>
+
+      <div class="top-actions">
+        <button class="btn" id="openGhModalBtn" type="button">GitHub</button>
+        <button class="btn icon" id="themeBtn" type="button" title="Alternar tema" aria-label="Alternar tema">◐</button>
+        <button class="btn" id="openCfgBtn" type="button">⚙ Config</button>
+      </div>
+    </header>
+
+    <div id="msgs" role="log" aria-live="polite"></div>
+
+    <div class="composer-wrap">
+      <div class="composer-inner">
+        <div class="connector-bar" id="connectorBar"></div>
+        <form class="composer" id="composerForm">
+          <input type="file" id="fileAttachInput" multiple style="display:none" accept=".html,.htm,.css,.js,.ts,.jsx,.tsx,.json,.md,.txt,.py,.sql,.xml,.svg,.csv,image/png,image/jpeg,image/webp,image/gif">
+          <button class="btn icon" id="attachBtn" type="button" title="Anexar arquivo ou imagem" aria-label="Anexar arquivo">📎</button>
+          <textarea id="promptInput" rows="1" placeholder="Escreva sua mensagem... (Shift+Enter quebra linha)" aria-label="Mensagem"></textarea>
+          <button class="btn primary send-btn" id="sendBtn" type="submit">Enviar</button>
+          <button class="btn danger send-btn" id="stopBtn" type="button" style="display:none">Parar</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- Drawer de Configurações -->
+  <aside class="drawer" id="drawer" aria-label="Configurações">
+    <div class="drawer-head">
+      <h2>Configurações</h2>
+      <button class="btn icon" id="closeCfgBtn" type="button" aria-label="Fechar">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="section">
+        <h3>Conexão &amp; API</h3>
+        <div class="row">
+          <button class="btn sm" id="presetNexa" type="button">CloudNexaPro</button>
+          <button class="btn sm" id="presetAnthropic" type="button">Anthropic</button>
+          <button class="btn sm" id="presetLocal" type="button">Localhost</button>
+        </div>
+        <div class="field">
+          <label for="baseUrl">Base URL (endpoint)</label>
+          <input id="baseUrl" type="url" placeholder="https://cloudnexapro.site/api/public">
+          <p class="hint">Completa automaticamente com <code>/v1/messages</code>.</p>
+        </div>
+        <div class="field">
+          <label for="apiKey">Chave da API (Token)</label>
+          <input id="apiKey" type="password" autocomplete="off" placeholder="Cole sua chave (NEXA ou sk-ant-...)">
+        </div>
+        <label class="check">
+          <input id="persistKey" type="checkbox">
+          Manter chaves salvas neste navegador (localStorage)
+        </label>
+        <div class="row">
+          <div class="field">
+            <label for="authMode">Autenticação</label>
+            <select id="authMode">
+              <option value="bearer">Bearer (Authorization)</option>
+              <option value="x-api-key">x-api-key</option>
+              <option value="both">Ambos</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="streamMode">Modo de resposta</label>
+            <select id="streamMode">
+              <option value="true">Streaming (tempo real)</option>
+              <option value="false">Completo (JSON)</option>
+            </select>
+          </div>
+        </div>
+        <label class="check">
+          <input id="browserAccess" type="checkbox">
+          Enviar header <code>anthropic-dangerous-direct-browser-access</code>
+        </label>
+      </div>
+
+      <div class="section">
+        <h3>Modelos &amp; Parâmetros</h3>
+        <div class="field">
+          <label for="customModelAdd">Adicionar modelo personalizado na lista</label>
+          <div class="row">
+            <input id="customModelAdd" type="text" placeholder="Ex: claude-opus-5">
+            <button class="btn sm primary" id="addModelBtn" type="button" style="flex:0 0 auto">+ Adicionar</button>
+          </div>
+          <p class="hint">O modelo adicionado aparece no seletor rápido no topo da tela.</p>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="maxTokens">Max Tokens</label>
+            <input id="maxTokens" type="number" min="256" max="64000" step="256" value="8192">
+          </div>
+          <div class="field">
+            <label for="temperature">Temperatura (0 a 1)</label>
+            <input id="temperature" type="number" min="0" max="1" step="0.1" value="0.5">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="maxToolRounds">Máx. rodadas de ferramentas</label>
+            <input id="maxToolRounds" type="number" min="1" max="30" value="15">
+          </div>
+          <div class="field">
+            <label for="linesPerRead">Linhas por leitura</label>
+            <input id="linesPerRead" type="number" min="100" max="800" step="50" value="350">
+          </div>
+        </div>
+        <label class="check">
+          <input id="stripBase64" type="checkbox" checked>
+          Omitir blocos Base64 gigantes ao ler arquivos (evita travar em jogos/HTML grandes)
+        </label>
+        <div class="field">
+          <label for="systemPrompt">System Prompt adicional (opcional)</label>
+          <textarea id="systemPrompt" rows="3" placeholder="Ex: Responda sempre em português do Brasil com foco em correções cirúrgicas."></textarea>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Exportar conversa para GitHub</h3>
+        <div class="field">
+          <label for="ghFolder">Pasta para salvar conversas (.md)</label>
+          <input id="ghFolder" type="text" value="conversas" placeholder="conversas">
+        </div>
+        <div class="row">
+          <button class="btn sm" id="saveGhRepoBtn" type="button">Salvar conversa no Repo</button>
+          <button class="btn sm" id="saveGhGistBtn" type="button">Criar Gist</button>
+        </div>
+        <div class="status-msg" id="exportStatus"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Modal Conector GitHub -->
+  <div class="modal" id="ghModal" role="dialog" aria-modal="true" aria-labelledby="ghModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="ghModalTitle">Conector GitHub (estilo Claude)</h2>
+        <button class="btn icon" id="closeGhModalBtn" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="hint">Conecte seu repositório para que o Claude consiga <strong>listar arquivos, mapear estrutura, buscar trechos, ler arquivos gigantes por partes (sem truncar)</strong> e opcionalmente <strong>aplicar commits</strong>.</p>
+        <div class="field">
+          <label for="ghToken">GitHub Token (PAT) — opcional para públicos, obrigatório para privados/commits</label>
+          <input id="ghToken" type="password" autocomplete="off" placeholder="ghp_... ou github_pat_...">
+          <div class="row">
+            <button class="btn sm" id="loadReposBtn" type="button">Listar meus repositórios</button>
+            <button class="btn sm" id="testRepoBtn" type="button">Testar conexão</button>
+          </div>
+        </div>
+        <div class="repo-picker" id="repoPicker"></div>
+        <div class="row">
+          <div class="field" style="flex:2">
+            <label for="ghRepo">Repositório (usuario/repo)</label>
+            <input id="ghRepo" type="text" placeholder="Ex: AnotirBr/Idlegame">
+          </div>
+          <div class="field" style="flex:1">
+            <label for="ghBranch">Branch</label>
+            <input id="ghBranch" type="text" value="main" placeholder="main">
+          </div>
+        </div>
+        <label class="check">
+          <input id="ghToolsEnabled" type="checkbox" checked>
+          Ativar ferramentas automáticas do GitHub na IA (read_file, search_file, outline, list_files)
+        </label>
+        <label class="check">
+          <input id="ghAllowWrite" type="checkbox">
+          Permitir que a IA edite e faça commit direto no GitHub (exige PAT com permissão Contents: Write)
+        </label>
+        <label class="check">
+          <input id="ghConfirmWrite" type="checkbox" checked>
+          Pedir minha confirmação antes de cada commit
+        </label>
+        <div class="status-msg" id="ghModalStatus"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn danger" id="disconnectGhBtn" type="button">Desconectar</button>
+        <button class="btn primary" id="connectGhBtn" type="button">Conectar repositório</button>
+      </div>
     </div>
   </div>
-</aside>
-<aside class="dr" id="gd" aria-label="GitHub">
-  <div class="dh"><h2>GitHub</h2><button class="btn" id="gc" aria-label="Fechar">✕</button></div>
-  <div class="db">
-    <div class="sec"><h3>Conexão</h3>
-      <div class="row">
-        <a class="btn p" id="gnew" href="https://github.com/settings/personal-access-tokens/new?name=aggeluscorp&description=Chat%20aggeluscorp&expires_in=30&contents=write" target="_blank" rel="noopener noreferrer" style="text-decoration:none;text-align:center">1. Criar token</a>
-        <button class="btn p" id="gpaste" type="button">2. Colar token</button>
-      </div>
-      <p class="hint">Toque em 1: o GitHub abre com nome, validade de 30 dias e permissão de conteúdo já marcados. Escolha os repositórios (Only select repositories), toque em Generate token e copie. Volte aqui e toque em 2.</p>
-      <div class="f"><label for="gt">Token do GitHub</label><input id="gt" type="password" autocomplete="off" placeholder="github_pat_..."></div>
-      <label class="chk"><input id="gp" type="checkbox"> Lembrar o token neste aparelho</label>
-      <button class="btn p" id="gcn">Conectar e listar repositórios</button>
-      <p class="hint" id="gs">Crie um token com acesso só ao repositório desejado (permissão Contents: leitura e escrita). Toda leitura e gravação pede a sua confirmação.</p>
-    </div>
-    <div class="sec"><h3>Repositório</h3>
-      <div class="f"><label for="gr">Repositório</label><select id="gr"><option value="">Conecte primeiro</option></select></div>
-      <div class="row"><div class="f"><label for="gb">Branch</label><input id="gb" value="main" spellcheck="false"></div><button class="btn" id="gopen" style="align-self:end">Abrir</button></div>
-      <div class="hint" id="gcrumb"></div><div class="gl" id="gl"></div>
-      <button class="btn p" id="gconn" type="button">Conectar à conversa (a IA lê e propõe alterações)</button>
-      <button class="btn" id="gall" type="button">Anexar repositório inteiro (modo manual)</button>
-      <p class="hint">Conectado, a própria IA lista e lê os arquivos que precisar, sem você anexar nada. Cada gravação pede a sua confirmação.</p>
-    </div>
-    <div class="sec"><h3>Adicionar conteúdo</h3>
-      <div class="f"><label for="gpth">Caminho do arquivo</label><input id="gpth" placeholder="pasta/arquivo.md" spellcheck="false"></div>
-      <div class="f"><label for="gtx">Conteúdo</label><textarea id="gtx" rows="6"></textarea></div>
-      <div class="row"><button class="btn" id="glast">Última resposta</button><button class="btn" id="gchat">Conversa toda</button></div>
-      <div class="f"><label for="gmsg">Mensagem do commit</label><input id="gmsg" value="Atualização pelo aggeluscorp"></div>
-      <button class="btn p" id="gput">Enviar para o GitHub</button>
-    </div>
-  </div>
-</aside>
 </div>
+
 <script>
-(()=>{
-const $=id=>document.getElementById(id);
-const K={cfg:'agg_cfg',chats:'agg_chats',theme:'agg_theme',key:'agg_apikey'};
-const NEXA='https://cloudnexapro.site/api/public',ANT='https://api.anthropic.com';
-const D={base:NEXA,fmt:'anthropic',auth:'bearer',stream:'1',ba:'0',model:'claude-sonnet-5-5',mt:2048,tp:0.7,sys:'',pk:false,models:[]};
-const lj=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch{return f}};
-const sj=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let cfg={...D,...lj(K.cfg,{})},chats=lj(K.chats,[]),act=chats[0]?.id||null,ctl=null;
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const cur=()=>chats.find(c=>c.id==act);
-const getKey=()=>{try{return sessionStorage.getItem(K.key)||localStorage.getItem(K.key)||''}catch{return ''}};
-const setKey=v=>{v=v.trim();try{sessionStorage.setItem(K.key,v);cfg.pk?localStorage.setItem(K.key,v):localStorage.removeItem(K.key)}catch{}};
-const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+(() => {
+  const $ = id => document.getElementById(id);
 
-/* tema */
-const theme=m=>{document.documentElement.dataset.theme=m;try{localStorage.setItem(K.theme,m)}catch{}};
-theme((()=>{try{return localStorage.getItem(K.theme)}catch{}})()||'dark');
-$('th').onclick=()=>theme(document.documentElement.dataset.theme=='dark'?'light':'dark');
+  const STORE_CFG = 'claude_studio_cfg_v1';
+  const STORE_CHATS = 'claude_studio_chats_v1';
+  const STORE_THEME = 'claude_studio_theme_v1';
+  const STORE_API_KEY = 'claude_studio_api_key_v1';
+  const STORE_GH_TOKEN = 'claude_studio_gh_token_v1';
 
-/* gavetas */
-const closeAll=()=>{$('gd').classList.remove('on');$('side').classList.remove('on');$('dr').classList.remove('on');$('bd').classList.remove('on')};
-$('os').onclick=()=>{$('side').classList.add('on');$('bd').classList.add('on')};
-$('oc').onclick=()=>{$('dr').classList.add('on');$('bd').classList.add('on')};
-$('cs').onclick=$('cc').onclick=$('gc').onclick=$('bd').onclick=closeAll;
-$('gh').onclick=()=>{$('gd').classList.add('on');$('bd').classList.add('on')};
+  const DEFAULT_MODELS = [
+    'claude-opus-5',
+    'claude-sonnet-5-5',
+    'claude-opus-5-5',
+    'claude-haiku-5-5',
+    'claude-sonnet-4-5',
+    'claude-opus-4-1',
+    'claude-sonnet-4-20250514',
+    'claude-3-7-sonnet-latest',
+    'claude-3-5-sonnet-latest',
+    'claude-3-5-haiku-latest'
+  ];
 
-/* markdown */
-function inl(t){
-  const c=[];t=t.replace(/`([^`\n]+)`/g,(_,x)=>{c.push('<code class="i">'+x+'</code>');return '\u0001'+(c.length-1)+'\u0001'});
-  t=t.replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>')
-   .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-  return t.replace(/\u0001(\d+)\u0001/g,(_,i)=>c[i]);
-}
-function md(src){
-  const blocks=[];
-  src=src.replace(/```([\w+-]*)\n([\s\S]*?)(```|$)/g,(_,l,code)=>{
-    blocks.push('<div class="cb"><div class="ch"><span>'+(esc(l)||'código')+'</span><button class="cp" type="button">Copiar</button></div><pre><code>'+esc(code.replace(/\n$/,''))+'</code></pre></div>');
-    return '\n\u0002'+(blocks.length-1)+'\u0002\n'});
-  const L=esc(src).split('\n'),o=[],st=[];let para=[];
-  const fp=()=>{if(para.length){o.push('<p>'+inl(para.join('<br>'))+'</p>');para=[]}};
-  const cl=n=>{while(st.length&&st[st.length-1].i>n)o.push('</li></'+st.pop().t+'>')};const fl=()=>cl(-1);
-  for(const ln of L){
-    let m;
-    if(m=ln.match(/^\u0002(\d+)\u0002$/)){fp();fl();o.push(blocks[m[1]]);continue}
-    if(m=ln.match(/^(#{1,3})\s+(.*)$/)){fp();fl();o.push('<h'+m[1].length+'>'+inl(m[2])+'</h'+m[1].length+'>');continue}
-    if(/^\s*([-*_])\1{2,}\s*$/.test(ln)){fp();fl();o.push('<hr>');continue}
-    if(m=ln.match(/^(\s*)(?:[-*]|(\d+)\.)\s+(.*)$/)){fp();const t=m[2]?'ol':'ul',ind=m[1].replace(/\t/g,'    ').length;cl(ind);const tp=st[st.length-1];
-      const op=()=>{o.push(t=='ol'&&m[2]!='1'?'<ol start="'+(+m[2])+'">':'<'+t+'>');st.push({t,i:ind})};
-      if(tp&&tp.i==ind){if(tp.t==t)o.push('</li>');else{o.push('</li></'+tp.t+'>');st.pop();op()}}else op();
-      o.push('<li>'+inl(m[3]));continue}
-    if(m=ln.match(/^&gt;\s?(.*)$/)){fp();fl();o.push('<blockquote>'+inl(m[1])+'</blockquote>');continue}
-    if(!ln.trim()){fp();fl();continue}
-    fl();para.push(ln);
+  const DEFAULT_CFG = {
+    baseUrl: 'https://cloudnexapro.site/api/public',
+    authMode: 'bearer',
+    browserAccess: false,
+    stream: true,
+    model: 'claude-opus-5',
+    models: [...DEFAULT_MODELS],
+    maxTokens: 8192,
+    temperature: 0.5,
+    maxToolRounds: 15,
+    linesPerRead: 350,
+    stripBase64: true,
+    systemPrompt: '',
+    persistKey: true,
+    ghRepo: '',
+    ghBranch: 'main',
+    ghConnected: false,
+    ghToolsEnabled: true,
+    ghAllowWrite: false,
+    ghConfirmWrite: true,
+    ghFolder: 'conversas'
+  };
+
+  let cfg = { ...DEFAULT_CFG, ...loadJSON(STORE_CFG, DEFAULT_CFG) };
+  if (!Array.isArray(cfg.models) || !cfg.models.length) cfg.models = [...DEFAULT_MODELS];
+  if (!cfg.models.includes(cfg.model)) cfg.models.unshift(cfg.model);
+
+  let chats = loadJSON(STORE_CHATS, []);
+  let activeChatId = chats[0]?.id || null;
+  let pendingAttachments = [];
+  let controller = null;
+  const repoFileCache = new Map(); // key: repo@branch:path -> { text, sha, rawSize }
+
+  function loadJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch { return fallback; }
   }
-  fp();fl();return o.join('');
-}
-
-/* conversas */
-function save(){sj(K.chats,chats)}
-function renderList(){
-  const l=$('list');l.innerHTML='';
-  chats.forEach(c=>{
-    const d=document.createElement('div');d.className='ci'+(c.id==act?' on':'');
-    d.innerHTML='<span></span><button aria-label="Apagar">✕</button>';
-    d.firstChild.textContent=c.title;
-    d.onclick=e=>{if(e.target.tagName=='BUTTON'){chats=chats.filter(x=>x.id!=c.id);if(act==c.id)act=chats[0]?.id||null;save();renderAll()}else{act=c.id;renderAll();closeAll()}};
-    l.appendChild(d)});
-}
-function bubble(role,text){
-  const w=document.createElement('div');w.className='w '+role;
-  const b=document.createElement('div');b.className='bub'+(role=='bot'?' md':'');
-  if(role=='bot')b.innerHTML=md(text);else b.textContent=text;
-  w.appendChild(b);
-  if(role=='bot'){const m=document.createElement('div');m.className='meta';m.innerHTML='<button class="cpm" type="button">Copiar</button>';w.appendChild(m)}
-  $('msgs').appendChild(w);return b;
-}
-function renderMsgs(){
-  const box=$('msgs');box.innerHTML='';const c=cur();
-  if(!c||!c.msgs.length){box.innerHTML='<div class="empty"><h2>Oi! 🌱</h2><p>Abra <b>Config</b>, cole sua chave e escolha o modelo. Depois é só conversar.</p><button class="btn p" id="eo">Abrir configurações</button></div>';$('eo').onclick=$('oc').onclick;return}
-  c.msgs.forEach(m=>bubble(m.role=='user'?'user':'bot',m.content));box.scrollTop=box.scrollHeight;
-}
-function renderAll(){renderList();renderMsgs();renderCtx();$('pill').textContent=(cfg.base.replace(/^https?:\/\//,'').split('/')[0]||'')+' • '+cfg.model;}
-$('nw').onclick=()=>{const c={id:uid(),title:'Nova conversa',msgs:[]};chats.unshift(c);act=c.id;save();renderAll();closeAll();$('in').focus()};
-$('clr').onclick=()=>{const c=cur();if(c&&confirm('Limpar esta conversa?')){c.msgs=[];c.title='Nova conversa';save();renderAll()}};
-$('ex').onclick=()=>{const c=cur();if(!c||!c.msgs.length)return;
-  const t=c.msgs.map(m=>'## '+(m.role=='user'?'Você':'Claude')+'\n\n'+m.content).join('\n\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['# '+c.title+'\n\n'+t],{type:'text/markdown'}));a.download='conversa.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
-document.addEventListener('click',e=>{
-  const t=e.target;
-  if(t.classList.contains('cp')){navigator.clipboard?.writeText(t.closest('.cb').querySelector('code').textContent);t.textContent='Copiado';setTimeout(()=>t.textContent='Copiar',1200)}
-  if(t.classList.contains('cpm')){navigator.clipboard?.writeText(t.closest('.w').querySelector('.bub').innerText);t.textContent='Copiado';setTimeout(()=>t.textContent='Copiar',1200)}
-});
-
-/* configurações */
-const F=['base','fmt','auth','stream','ba','model','mt','tp','sys'];
-function loadCfg(){F.forEach(f=>$(f).value=cfg[f]);$('pk').checked=cfg.pk;$('key').value=getKey()}
-function readCfg(){F.forEach(f=>cfg[f]=$(f).value);cfg.pk=$('pk').checked;setKey($('key').value);sj(K.cfg,cfg);renderAll()}
-document.querySelectorAll('.dr input,.dr select,.dr textarea').forEach(e=>e.addEventListener('change',readCfg));
-$('pn').onclick=()=>{$('base').value=NEXA;$('fmt').value='anthropic';$('auth').value='bearer';$('ba').value='0';readCfg()};
-$('pa').onclick=()=>{$('base').value=ANT;$('fmt').value='anthropic';$('auth').value='x';$('ba').value='1';readCfg()};
-
-/* envio */
-function endpoint(){
-  let b=cfg.base.trim().replace(/\/+$/,'')||ANT;const p=cfg.fmt=='openai'?'/v1/chat/completions':'/v1/messages';
-  if(/\/v1\/(messages|chat\/completions)$/.test(b))return b;
-  if(/\/v1$/.test(b))return b+p.slice(3);
-  return b+p;
-}
-function hdr(){
-  const k=getKey(),h={'content-type':'application/json'};
-  if(cfg.auth!='x')h.Authorization='Bearer '+k;
-  if(cfg.auth!='bearer'||cfg.fmt=='anthropic')h['x-api-key']=k;
-  if(cfg.fmt=='anthropic')h['anthropic-version']='2023-06-01';
-  if(cfg.ba=='1')h['anthropic-dangerous-direct-browser-access']='true';
-  return h;
-}
-const pick=j=>j?.delta?.text??j?.choices?.[0]?.delta?.content??j?.choices?.[0]?.message?.content??(Array.isArray(j?.content)?j.content.filter(x=>x.type=='text').map(x=>x.text).join(''):'');
-function busy(b){$('sd').style.display=b?'none':'';$('sp').style.display=b?'':'none'}
-async function send(text){
-  if(!getKey()){bubble('err','Cole a chave da API em Config.');$('oc').click();return}
-  if(!cur()){const c={id:uid(),title:'Nova conversa',msgs:[]};chats.unshift(c);act=c.id}
-  const c=cur();c.msgs.push({role:'user',content:text});if(c.msgs.length==1)c.title=text.slice(0,40);
-  save();renderList();if(c.msgs.length==1)renderMsgs();else bubble('user',text);
-  const out=bubble('bot','…');const box=$('msgs');box.scrollTop=box.scrollHeight;
-  const msgs=c.msgs.map(m=>({role:m.role,content:m.content}));
-  const sysT=(cfg.sys||'')+((c.ctx||[]).length?'\n\nO usuário anexou estes arquivos do repositório GitHub dele. Use-os como contexto e responda com base neles:\n'+c.ctx.map(f=>'\n=== '+f.path+' ===\n'+f.content).join('\n'):'');
-  const body={model:cfg.model,max_tokens:+cfg.mt||2048,temperature:+cfg.tp,stream:cfg.stream=='1'};
-  if(cfg.fmt=='openai')body.messages=sysT?[{role:'system',content:sysT},...msgs]:msgs;
-  else{body.messages=msgs;if(sysT)body.system=sysT}
-  ctl=new AbortController();busy(true);let full='';
-  try{
-    if(c.repo){full=await agent(c,sysT,out);c.msgs.push({role:'assistant',content:full})}else{
-    const r=await fetch(endpoint(),{method:'POST',headers:hdr(),body:JSON.stringify(body),signal:ctl.signal});
-    if(!r.ok){const t=await r.text();let m=t.slice(0,300);try{const j=JSON.parse(t);m=j.error?.message||j.error||j.message||m}catch{}throw new Error((typeof m=='string'?m:JSON.stringify(m))+' ('+r.status+')')}
-    if(body.stream&&r.body&&(r.headers.get('content-type')||'').includes('event-stream')){
-      const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
-      for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
-        const ls=buf.split('\n');buf=ls.pop();
-        for(const l of ls){if(!l.startsWith('data:'))continue;const d=l.slice(5).trim();if(!d||d=='[DONE]')continue;
-          try{full+=pick(JSON.parse(d))||''}catch{}}
-        out.innerHTML=md(full||'…');box.scrollTop=box.scrollHeight}
-    }else{const t=await r.text();try{full=pick(JSON.parse(t))}catch{}full=full||t.slice(0,800)||'(resposta vazia)'}
-    out.innerHTML=md(full);c.msgs.push({role:'assistant',content:full});}
-  }catch(e){
-    if(e.name=='AbortError'){if(full){c.msgs.push({role:'assistant',content:full})}else{out.closest('.w').remove();c.msgs.pop()}}
-    else{out.closest('.w').remove();if(!full)c.msgs.pop();else c.msgs.push({role:'assistant',content:full});
-      const er=bubble('err',e instanceof TypeError?'O navegador não conseguiu falar com o serviço (sem internet ou bloqueio de CORS do site).':'Erro: '+e.message+(/model/i.test(e.message)?'\nToque em Config → Buscar modelos para ver os disponíveis.':'')+(c.repo&&/tool/i.test(e.message)?'\nO serviço pode não aceitar ferramentas: desconecte o repositório (✕) e use Anexar.':''));er.parentNode.className='w err'}
+  function saveJSON(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
   }
-  ctl=null;busy(false);save();box.scrollTop=box.scrollHeight;
-}
-$('sp').onclick=()=>ctl?.abort();
-const inp=$('in');
-inp.oninput=()=>{inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,160)+'px'};
-inp.onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&matchMedia('(hover:hover)').matches){e.preventDefault();$('fm').requestSubmit()}};
-$('fm').onsubmit=e=>{e.preventDefault();const t=inp.value.trim();if(!t||ctl)return;inp.value='';inp.style.height='auto';send(t)};
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+  function getSecret(storeKey) {
+    try {
+      return (cfg.persistKey ? localStorage.getItem(storeKey) : sessionStorage.getItem(storeKey))
+        || sessionStorage.getItem(storeKey) || localStorage.getItem(storeKey) || '';
+    } catch { return ''; }
+  }
+  function setSecret(storeKey, val) {
+    const v = (val || '').trim();
+    try {
+      sessionStorage.setItem(storeKey, v);
+      if (cfg.persistKey) localStorage.setItem(storeKey, v);
+      else localStorage.removeItem(storeKey);
+    } catch {}
+  }
+  function resolveEndpoint(base) {
+    const clean = (base || '').trim().replace(/\/+$/, '');
+    if (!clean) return 'https://api.anthropic.com/v1/messages';
+    if (clean.endsWith('/v1/messages')) return clean;
+    if (clean.endsWith('/v1')) return clean + '/messages';
+    return clean + '/v1/messages';
+  }
+  function cleanRepoSlug(raw) {
+    return (raw || '').trim()
+      .replace(/^https?:\/\/github\.com\//i, '')
+      .replace(/\.git$/i, '')
+      .replace(/^\/+|\/+$/g, '');
+  }
 
-/* GitHub (tudo pede confirmação) */
-const GT='agg_ghtok',GAPI='https://api.github.com',GR='agg_ghrepo';let gpath='',gdef={};
-const gtok=()=>{try{return sessionStorage.getItem(GT)||localStorage.getItem(GT)||''}catch{return ''}};
-const gst=(m,k)=>{const e=$('gs');e.textContent=m;e.style.color=k=='e'?'var(--err)':k=='o'?'var(--ok)':''};
-async function ghc(path,opt={}){
-  const r=await fetch(GAPI+path,{...opt,headers:{Authorization:'Bearer '+gtok(),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'content-type':'application/json'}:{})}});
-  const t=await r.text();let j=null;try{j=JSON.parse(t)}catch{}
-  if(!r.ok){const e=new Error((j&&j.message)||('Erro '+r.status));e.status=r.status;throw e}
-  return j}
-const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(s.replace(/\s/g,''))));
-const grepo=()=>$('gr').value,gbr=()=>$('gb').value.trim()||'main';
-const gurl=p=>'/repos/'+grepo()+'/contents/'+p.split('/').filter(Boolean).map(encodeURIComponent).join('/');
-$('gt').value=gtok();$('gp').checked=(()=>{try{return !!localStorage.getItem(GT)}catch{return false}})();
+  // Theme
+  function applyTheme(t) {
+    const mode = t || 'dark';
+    document.documentElement.setAttribute('data-theme', mode);
+    try { localStorage.setItem(STORE_THEME, mode); } catch {}
+  }
+  applyTheme((() => { try { return localStorage.getItem(STORE_THEME) || 'dark'; } catch { return 'dark'; } })());
+  $('themeBtn').addEventListener('click', () => {
+    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
 
-$('gpaste').onclick=async()=>{
-  try{const t=(await navigator.clipboard.readText()).trim();
-    if(/^(github_pat_|ghp_|gho_)/.test(t)){$('gt').value=t;$('gcn').click()}
-    else gst('Não achei um token do GitHub copiado. Copie o token (começa com github_pat_) e tente de novo.','e')
-  }catch{gst('O navegador não deixou ler a área de transferência. Cole o token no campo abaixo.','e')}
-};
-$('gcn').onclick=async()=>{
-  const t=$('gt').value.trim();if(!t)return gst('Cole o token do GitHub.','e');
-  try{sessionStorage.setItem(GT,t);$('gp').checked?localStorage.setItem(GT,t):localStorage.removeItem(GT)}catch{}
-  gst('Conectando...');
-  try{
-    const u=await ghc('/user');
-    if(!confirm('Permitir que o aggeluscorp acesse os repositórios da conta "'+u.login+'"?'))return gst('Conexão cancelada.');
-    let rs=[];for(let pg=1;pg<=5;pg++){const part=await ghc('/user/repos?per_page=100&sort=updated&affiliation=owner,collaborator,organization_member&page='+pg);rs=rs.concat(part);if(part.length<100)break}
-    gdef={};rs.forEach(x=>gdef[x.full_name]=x.default_branch);
-    $('gr').innerHTML=rs.map(x=>'<option value="'+esc(x.full_name)+'">'+esc(x.full_name)+(x.private?' (privado)':'')+'</option>').join('');
-    const sv=localStorage.getItem(GR);if(sv&&gdef[sv])$('gr').value=sv;
-    $('gb').value=gdef[grepo()]||'main';gst('Conectado como '+u.login+' · '+rs.length+' repositórios.','o');
-  }catch(e){gst(e.status==401?'Token inválido ou expirado.':e.message,'e')}
-};
-$('gr').onchange=()=>{try{localStorage.setItem(GR,grepo())}catch{}$('gb').value=gdef[grepo()]||'main';$('gl').innerHTML='';$('gcrumb').textContent=''};
+  // Overlays
+  function closeOverlays() {
+    $('sidebar').classList.remove('open');
+    $('drawer').classList.remove('open');
+    $('ghModal').classList.remove('open');
+    $('backdrop').classList.remove('show');
+  }
+  $('openSideBtn').addEventListener('click', () => { closeOverlays(); $('sidebar').classList.add('open'); $('backdrop').classList.add('show'); });
+  $('closeSideBtn').addEventListener('click', closeOverlays);
+  $('openCfgBtn').addEventListener('click', () => { closeOverlays(); $('drawer').classList.add('open'); $('backdrop').classList.add('show'); });
+  $('closeCfgBtn').addEventListener('click', closeOverlays);
+  $('openGhModalBtn').addEventListener('click', () => { closeOverlays(); $('ghModal').classList.add('open'); $('backdrop').classList.add('show'); });
+  $('closeGhModalBtn').addEventListener('click', closeOverlays);
+  $('backdrop').addEventListener('click', closeOverlays);
 
-async function gread(path){
-  if(!confirm('Permitir que o aggeluscorp leia "'+path+'" do repositório '+grepo()+'?'))return null;
-  const j=await ghc(gurl(path)+'?ref='+encodeURIComponent(gbr()));
-  if(j.encoding!='base64')throw new Error('Arquivo grande demais para ler aqui.');
-  return b64d(j.content)}
-async function glist(p){
-  if(!grepo())return gst('Escolha um repositório.','e');
-  try{
-    const j=await ghc(gurl(p)+'?ref='+encodeURIComponent(gbr()));gpath=p;
-    const it=(Array.isArray(j)?j:[j]).sort((a,b)=>(a.type=='dir'?0:1)-(b.type=='dir'?0:1)||a.name.localeCompare(b.name));
-    $('gcrumb').textContent=grepo()+'@'+gbr()+'/'+p;const box=$('gl');box.innerHTML='';
-    const mk=(txt,cls)=>{const d=document.createElement('div');d.className='gi '+(cls||'');d.innerHTML='<span></span>';d.firstChild.textContent=txt;box.appendChild(d);return d};
-    if(p){mk('⬆ voltar','dir').onclick=()=>glist(p.split('/').slice(0,-1).join('/'))}
-    it.forEach(x=>{
-      if(x.type=='dir'){mk('📁 '+x.name,'dir').onclick=()=>glist(x.path)}
-      else if(x.type=='file'){
-        const d=mk('📄 '+x.name);
-        const a=document.createElement('button');a.className='btn';a.textContent='Anexar';a.type='button';
-        a.onclick=async()=>{try{const c=await gread(x.path);if(c==null)return;addCtx([{path:x.path,content:c.slice(0,60000)}]);gst('Anexado ao chat: '+x.path,'o');closeAll()}catch(e){gst(e.message,'e')}};
-        const b=document.createElement('button');b.className='btn';b.textContent='Editar';b.type='button';
-        b.onclick=async()=>{try{const c=await gread(x.path);if(c==null)return;$('gpth').value=x.path;$('gtx').value=c;gst('Arquivo carregado para edição.','o')}catch(e){gst(e.message,'e')}};
-        d.append(a,b)}
+  // Markdown Renderer (XSS-safe, sem crase tripla literal)
+  const CODE_BLOCK_RE = new RegExp('\\x60{3}([a-zA-Z0-9_+-]*)\\n([\\s\\S]*?)\\x60{3}', 'g');
+  const INLINE_CODE_RE = new RegExp('\\x60([^\\x60\\n]+)\\x60', 'g');
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function renderInline(text) {
+    const tokens = [];
+    let out = text.replace(INLINE_CODE_RE, (_, code) => {
+      const idx = tokens.length;
+      tokens.push('<code class="inline">' + code + '</code>');
+      return '\x00IC' + idx + '\x00';
     });
-    if(!it.length)box.textContent='Pasta vazia.';
-  }catch(e){gst(e.status==404?'Não encontrado (confira repositório, branch e pasta).':e.message,'e')}
-}
-$('gopen').onclick=()=>glist('');
-const chatMd=()=>{const c=cur();return c&&c.msgs.length?'# '+c.title+'\n\n'+c.msgs.map(m=>'## '+(m.role=='user'?'Você':'Claude')+'\n\n'+m.content).join('\n\n')+'\n':''};
-$('glast').onclick=()=>{const c=cur(),m=c&&[...c.msgs].reverse().find(x=>x.role=='assistant');if(m)$('gtx').value=m.content;else gst('Ainda não há resposta.','e')};
-$('gchat').onclick=()=>{const t=chatMd();if(!t)return gst('A conversa está vazia.','e');$('gtx').value=t;if(!$('gpth').value)$('gpth').value='conversas/conversa-'+new Date().toISOString().slice(0,10)+'.md'};
-$('gput').onclick=async()=>{
-  const p=$('gpth').value.trim().replace(/^\/+/,''),c=$('gtx').value,msg=$('gmsg').value.trim()||'Atualização pelo aggeluscorp';
-  if(!grepo())return gst('Escolha um repositório.','e');if(!p||!c)return gst('Informe o caminho e o conteúdo.','e');
-  try{
-    let sha;try{sha=(await ghc(gurl(p)+'?ref='+encodeURIComponent(gbr()))).sha}catch(e){if(e.status!=404)throw e}
-    if(!confirm((sha?'ATUALIZAR (substitui o conteúdo atual de)':'CRIAR')+' "'+p+'" no repositório '+grepo()+' (branch '+gbr()+')?\n\nMensagem do commit: '+msg))return gst('Envio cancelado.');
-    const j=await ghc(gurl(p),{method:'PUT',body:JSON.stringify({message:msg,content:b64e(c),branch:gbr(),...(sha?{sha}:{})})});
-    gst('Enviado com sucesso (commit '+(j.commit?.sha||'').slice(0,7)+').','o');if(gpath!==undefined&&$('gl').children.length)glist(gpath);
-  }catch(e){gst(e.status==403||e.status==404?'Sem permissão para gravar. O token precisa de Contents: leitura e escrita neste repositório.':e.message,'e')}
-};
-
-/* anexos do repositório (contexto da conversa) */
-function renderCtx(){const c=cur(),b=$('ctx');b.innerHTML='';
-  if(c?.repo){const d=document.createElement('span');d.className='chip';const t=document.createElement('span');t.textContent='🔗 '+c.repo.name+'@'+c.repo.branch;
-    const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Desconectar repositório');
-    x.onclick=()=>{delete c.repo;save();renderCtx()};d.append(t,x);b.appendChild(d)}
-  (c?.ctx||[]).forEach((f,i)=>{const d=document.createElement('span');d.className='chip';const t=document.createElement('span');t.textContent='📎 '+f.path;
-    const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Remover anexo');
-    x.onclick=()=>{c.ctx.splice(i,1);save();renderCtx()};d.append(t,x);b.appendChild(d)})}
-function addCtx(files){
-  const c=cur()||(()=>{const n={id:uid(),title:'Nova conversa',msgs:[]};chats.unshift(n);act=n.id;return n})();
-  c.ctx=c.ctx||[];files.forEach(f=>{const k=c.ctx.findIndex(x=>x.path==f.path);k>=0?c.ctx[k]=f:c.ctx.push(f)});save();renderAll()}
-$('gall').onclick=async()=>{
-  if(!grepo())return gst('Escolha um repositório.','e');
-  try{
-    gst('Lendo a estrutura...');
-    const t=await ghc('/repos/'+grepo()+'/git/trees/'+encodeURIComponent(gbr())+'?recursive=1');
-    const SKIP=/(^|\/)(node_modules|\.git|dist|build|vendor)\//,OK=/\.(html?|css|js|mjs|jsx|ts|tsx|json|md|txt|py|java|kt|c|cpp|cs|go|rs|php|sh|yml|yaml|xml|sql)$/i,CAP=150000;
-    const fs=t.tree.filter(x=>x.type=='blob'&&OK.test(x.path)&&!SKIP.test(x.path)&&x.size<=120000)
-      .sort((a,b)=>(a.path.split('/').length-b.path.split('/').length)||(a.size-b.size));
-    let tot=0;const pk=[];for(const f of fs){if(pk.length>=40||tot+f.size>CAP)continue;pk.push(f);tot+=f.size}
-    if(!pk.length)return gst('Nenhum arquivo de texto encontrado nessa branch.','e');
-    if(!confirm('Permitir que o aggeluscorp leia '+pk.length+' arquivos (~'+Math.round(tot/1024)+' KB) de '+grepo()+' ('+gbr()+') e os anexe a esta conversa?\n\n'+pk.slice(0,15).map(f=>f.path).join('\n')+(pk.length>15?'\n...':'')))return gst('Cancelado.');
-    gst('Lendo '+pk.length+' arquivos...');
-    const out=[];for(const f of pk){const b=await ghc('/repos/'+grepo()+'/git/blobs/'+f.sha);out.push({path:f.path,content:b64d(b.content)})}
-    out.unshift({path:'(estrutura de '+grepo()+')',content:t.tree.filter(x=>x.type=='blob'&&!SKIP.test(x.path)).map(x=>x.path).slice(0,300).join('\n')});
-    addCtx(out);gst('Repositório anexado: '+pk.length+' arquivos. Já pode perguntar sobre ele.','o');closeAll();
-  }catch(e){gst(e.status==404?'Branch não encontrada ou sem permissão.':e.message,'e')}
-};
-
-/* modelos e detecção de conexão */
-function renderModels(){
-  const b=$('mch');b.innerHTML='';
-  (cfg.models||[]).forEach(id=>{const x=document.createElement('button');x.type='button';x.className='btn'+(id==cfg.model?' p':'');x.textContent=id;
-    x.onclick=()=>{$('model').value=id;readCfg();renderModels()};b.appendChild(x)});
-  $('ml').innerHTML=(cfg.models||[]).map(id=>'<option value="'+esc(id)+'">').join('')}
-const mst=(m,k)=>{const e=$('mst');e.textContent=m;e.style.color=k=='e'?'var(--err)':k=='o'?'var(--ok)':''};
-$('bm').onclick=async()=>{
-  readCfg();if(!getKey())return mst('Cole a chave primeiro.','e');mst('Buscando modelos...');
-  try{
-    const b=(cfg.base.trim().replace(/\/+$/,'')||ANT).replace(/\/v1(\/(messages|chat\/completions))?$/,'');
-    const r=await fetch(b+'/v1/models?limit=100',{headers:hdr()});const t=await r.text();let j;try{j=JSON.parse(t)}catch{}
-    if(!r.ok)throw new Error((j&&(j.error?.message||j.message))||t.slice(0,200)||('Erro '+r.status));
-    const ids=(j?.data||j?.models||[]).map(m=>typeof m=='string'?m:(m.id||m.name)).filter(Boolean);
-    if(!ids.length)throw new Error('O serviço não informou os modelos. Digite o nome à mão.');
-    cfg.models=ids;sj(K.cfg,cfg);renderModels();mst(ids.length+' modelos disponíveis. Toque em um para escolher.','o');
-  }catch(e){mst(e instanceof TypeError?'Sem conexão ou bloqueio de CORS do serviço.':e.message,'e')}
-};
-$('det').onclick=async()=>{
-  readCfg();if(!getKey())return mst('Cole a chave primeiro.','e');mst('Testando formatos...');
-  const keep={fmt:cfg.fmt,auth:cfg.auth};let ok=false,last='';
-  for(const [f,a] of [['anthropic','bearer'],['anthropic','x'],['openai','bearer'],['openai','x']]){
-    cfg.fmt=f;cfg.auth=a;
-    try{const r=await fetch(endpoint(),{method:'POST',headers:hdr(),body:JSON.stringify({model:cfg.model,max_tokens:16,messages:[{role:'user',content:'oi'}]})});
-      if(r.ok){ok=true;break}last=(await r.text()).slice(0,160)+' ('+r.status+')'}catch{last='sem conexão ou bloqueio de CORS'}}
-  if(ok){$('fmt').value=cfg.fmt;$('auth').value=cfg.auth;sj(K.cfg,cfg);renderAll();mst('Conexão ok: formato '+cfg.fmt+', envio '+(cfg.auth=='x'?'x-api-key':'Bearer')+'.','o')}
-  else{cfg.fmt=keep.fmt;cfg.auth=keep.auth;mst('Nenhum formato funcionou. Último erro: '+last,'e')}
-};
-
-/* repositório conectado à conversa: a IA usa ferramentas */
-const ens=()=>cur()||(()=>{const n={id:uid(),title:'Nova conversa',msgs:[]};chats.unshift(n);act=n.id;return n})();
-$('gconn').onclick=()=>{
-  if(!grepo())return gst('Conecte o token e escolha um repositório antes.','e');
-  if(!confirm('Permitir que a IA desta conversa LEIA os arquivos de '+grepo()+' (branch '+gbr()+') sempre que precisar?\n\nQualquer gravação ainda vai pedir a sua confirmação.'))return gst('Cancelado.');
-  ens().repo={name:grepo(),branch:gbr()};save();renderAll();gst('Repositório conectado a esta conversa. Já pode pedir.','o');closeAll()};
-const encP=p=>p.split('/').filter(Boolean).map(encodeURIComponent).join('/');
-const TOOLS=[
- {name:'list_files',description:'Lista os arquivos do repositório conectado (opcionalmente só os de uma pasta).',schema:{type:'object',properties:{prefix:{type:'string',description:'Pasta para filtrar, ex.: www/'}}}},
- {name:'read_file',description:'Lê o conteúdo de um arquivo do repositório.',schema:{type:'object',properties:{path:{type:'string'}},required:['path']}},
- {name:'write_file',description:'Cria ou substitui um arquivo no repositório. Envie o arquivo COMPLETO. O usuário precisa confirmar.',schema:{type:'object',properties:{path:{type:'string'},content:{type:'string'},message:{type:'string',description:'Mensagem do commit'}},required:['path','content']}}];
-async function runTool(rp,name,a){
-  const r=rp.name,br=encodeURIComponent(rp.branch);
-  if(name=='list_files'){
-    const t=await ghc('/repos/'+r+'/git/trees/'+br+'?recursive=1'),pre=(a.prefix||'').replace(/^\/+/,'');
-    const L=t.tree.filter(x=>x.type=='blob'&&x.path.startsWith(pre)&&!/(^|\/)(node_modules|\.git)\//.test(x.path));
-    return L.length?L.slice(0,500).map(x=>x.path+' ('+x.size+' B)').join('\n')+(L.length>500?'\n... mais '+(L.length-500)+' arquivos':''):'Nenhum arquivo.'}
-  if(name=='read_file'){
-    const j=await ghc('/repos/'+r+'/contents/'+encP(a.path||'')+'?ref='+br);
-    if(Array.isArray(j))return 'Isso é uma pasta. Use list_files.';
-    const c=(j.encoding=='base64'&&j.content)?b64d(j.content):b64d((await ghc('/repos/'+r+'/git/blobs/'+j.sha)).content);
-    return c.length>80000?c.slice(0,80000)+'\n[arquivo cortado: '+c.length+' caracteres no total]':c}
-  if(name=='write_file'){
-    const p=(a.path||'').replace(/^\/+/,''),c=a.content||'',msg=a.message||'Alteração pelo aggeluscorp',u='/repos/'+r+'/contents/'+encP(p);
-    if(!p||!c)return 'Erro: caminho e conteúdo são obrigatórios.';
-    let sha;try{sha=(await ghc(u+'?ref='+br)).sha}catch(e){if(e.status!=404)throw e}
-    if(!confirm('A IA quer '+(sha?'ATUALIZAR (substituir)':'CRIAR')+' "'+p+'" em '+r+' (branch '+rp.branch+').\n\nMensagem: '+msg+'\nTamanho: '+c.length+' caracteres\n\nPrévia:\n'+c.slice(0,300)))return 'O usuário recusou a gravação. Não grave este arquivo; pergunte o que ele prefere.';
-    const j=await ghc(u,{method:'PUT',body:JSON.stringify({message:msg,content:b64e(c),branch:rp.branch,...(sha?{sha}:{})})});
-    return 'Arquivo '+(sha?'atualizado':'criado')+' com sucesso (commit '+(j.commit?.sha||'').slice(0,7)+').'}
-  return 'Ferramenta desconhecida: '+name}
-async function agent(c,sysT,out){
-  const rp=c.repo,steps=[],box=$('msgs'),oa=cfg.fmt=='openai';
-  const show=f=>{out.innerHTML=steps.map(x=>'<div class="tl">'+esc(x)+'</div>').join('')+(f?md(f):'');box.scrollTop=box.scrollHeight};
-  const sys=sysT+'\n\nVocê está conectado ao repositório GitHub "'+rp.name+'" (branch '+rp.branch+') do usuário e tem ferramentas para ele. Investigue por conta própria com list_files e read_file; nunca peça ao usuário para colar ou anexar arquivos. Para alterar algo, use write_file com o arquivo COMPLETO (o usuário confirma). Ao terminar, explique brevemente o que fez.';
-  const work=c.msgs.map(m=>({role:m.role,content:m.content}));
-  const tools=oa?TOOLS.map(t=>({type:'function',function:{name:t.name,description:t.description,parameters:t.schema}})):TOOLS.map(t=>({name:t.name,description:t.description,input_schema:t.schema}));
-  for(let n=0;n<15;n++){
-    const body={model:cfg.model,max_tokens:Math.max(+cfg.mt||2048,8192),temperature:+cfg.tp,tools};
-    if(oa)body.messages=[{role:'system',content:sys},...work];else{body.messages=work;body.system=sys}
-    const r=await fetch(endpoint(),{method:'POST',headers:hdr(),body:JSON.stringify(body),signal:ctl.signal});
-    const t=await r.text();let j;try{j=JSON.parse(t)}catch{}
-    if(!r.ok){const m=(j&&(j.error?.message||j.error||j.message))||t.slice(0,300);throw new Error((typeof m=='string'?m:JSON.stringify(m))+' ('+r.status+')')}
-    let text='',calls=[];
-    if(oa){const m=j.choices?.[0]?.message||{};text=m.content||'';calls=(m.tool_calls||[]).map(x=>({id:x.id,name:x.function.name,input:(()=>{try{return JSON.parse(x.function.arguments||'{}')}catch{return{}}})()}));if(calls.length)work.push(m)}
-    else{const cb=Array.isArray(j.content)?j.content:[];text=cb.filter(x=>x.type=='text').map(x=>x.text).join('');calls=cb.filter(x=>x.type=='tool_use');if(calls.length)work.push({role:'assistant',content:cb})}
-    if(!calls.length){const f=text||'(resposta vazia)';show(f);return f}
-    const res=[];
-    for(const k of calls){
-      const lb=k.name+(k.input?.path?' '+k.input.path:k.input?.prefix?' '+k.input.prefix:'');
-      steps.push('🔧 '+lb+'…');show();let o,err=false;
-      try{o=await runTool(rp,k.name,k.input||{})}catch(e){o='Erro: '+e.message;err=true}
-      steps[steps.length-1]=(err?'⚠️ ':'✅ ')+lb;show();res.push({k,o,err})}
-    if(oa)res.forEach(x=>work.push({role:'tool',tool_call_id:x.k.id,content:x.o}));
-    else work.push({role:'user',content:res.map(x=>({type:'tool_result',tool_use_id:x.k.id,content:x.o,...(x.err?{is_error:true}:{})}))});
+    out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    out = out.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+    out = out.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+    out = out.replace(/\x00IC(\d+)\x00/g, (_, i) => tokens[Number(i)]);
+    return out;
   }
-  throw new Error('A IA usou ferramentas demais sem concluir. Peça de novo de forma mais específica.');
-}
+  function renderMarkdown(raw) {
+    if (!raw) return '';
+    const blocks = [];
+    const normalized = raw.replace(/\r\n/g, '\n');
+    const withHolders = normalized.replace(CODE_BLOCK_RE, (_, lang, code) => {
+      const idx = blocks.length;
+      const safeLang = escapeHtml(lang || 'código');
+      const safeCode = escapeHtml(code.replace(/\n$/, ''));
+      blocks.push(
+        '<div class="code-block"><div class="code-head"><span>' + safeLang + '</span>' +
+        '<button class="copy-code" type="button">Copiar</button></div>' +
+        '<pre><code>' + safeCode + '</code></pre></div>'
+      );
+      return '\n\x00CB' + idx + '\x00\n';
+    });
 
-loadCfg();renderAll();renderModels();
+    const lines = escapeHtml(withHolders).split('\n');
+    let html = '';
+    let inUl = false, inOl = false, inQuote = false, inTable = false;
+    const closeAll = () => {
+      if (inUl) { html += '</ul>'; inUl = false; }
+      if (inOl) { html += '</ol>'; inOl = false; }
+      if (inQuote) { html += '</blockquote>'; inQuote = false; }
+      if (inTable) { html += '</tbody></table>'; inTable = false; }
+    };
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const trimmed = line.trim();
+      if (!trimmed) { closeAll(); continue; }
+      const cbMatch = trimmed.match(/^\x00CB(\d+)\x00$/);
+      if (cbMatch) { closeAll(); html += blocks[Number(cbMatch[1])]; continue; }
+
+      // Tables
+      if (trimmed.includes('|') && i + 1 < lines.length && /^\|?[\s:-]+\|[\s|:-]+$/.test(lines[i + 1].trim())) {
+        closeAll();
+        const headers = trimmed.replace(/^\|+|\|+$/g, '').split('|').map(c => '<th>' + renderInline(c.trim()) + '</th>').join('');
+        html += '<table><thead><tr>' + headers + '</tr></thead><tbody>';
+        inTable = true;
+        i++;
+        continue;
+      }
+      if (inTable) {
+        if (trimmed.includes('|')) {
+          const cols = trimmed.replace(/^\|+|\|+$/g, '').split('|').map(c => '<td>' + renderInline(c.trim()) + '</td>').join('');
+          html += '<tr>' + cols + '</tr>';
+          continue;
+        } else {
+          html += '</tbody></table>';
+          inTable = false;
+        }
+      }
+
+      if (/^---+$/.test(trimmed)) { closeAll(); html += '<hr>'; continue; }
+      const h = trimmed.match(/^(#{1,3})\s+(.+)$/);
+      if (h) { closeAll(); html += '<h' + h[1].length + '>' + renderInline(h[2]) + '</h' + h[1].length + '>'; continue; }
+
+      const q = trimmed.match(/^&gt;\s?(.*)$/);
+      if (q) {
+        if (inUl) { html += '</ul>'; inUl = false; }
+        if (inOl) { html += '</ol>'; inOl = false; }
+        if (!inQuote) { html += '<blockquote>'; inQuote = true; }
+        html += '<p>' + renderInline(q[1]) + '</p>';
+        continue;
+      } else if (inQuote) { html += '</blockquote>'; inQuote = false; }
+
+      const ul = line.match(/^\s*[-*]\s+(.+)$/);
+      if (ul) {
+        if (inOl) { html += '</ol>'; inOl = false; }
+        if (!inUl) { html += '<ul>'; inUl = true; }
+        html += '<li>' + renderInline(ul[1]) + '</li>';
+        continue;
+      }
+      const ol = line.match(/^\s*\d+\.\s+(.+)$/);
+      if (ol) {
+        if (inUl) { html += '</ul>'; inUl = false; }
+        if (!inOl) { html += '<ol>'; inOl = true; }
+        html += '<li>' + renderInline(ol[1]) + '</li>';
+        continue;
+      }
+      closeAll();
+      html += '<p>' + renderInline(line) + '</p>';
+    }
+    closeAll();
+    return html;
+  }
+
+  // Models UI
+  function renderModelSelect() {
+    const sel = $('quickModel');
+    sel.innerHTML = '';
+    for (const m of cfg.models) {
+      const opt = document.createElement('option');
+      opt.value = m;
+      opt.textContent = m;
+      sel.appendChild(opt);
+    }
+    sel.value = cfg.model;
+  }
+
+  $('quickModel').addEventListener('change', () => {
+    cfg.model = $('quickModel').value;
+    saveJSON(STORE_CFG, cfg);
+    updateHeaderStatus();
+  });
+
+  $('addModelBtn').addEventListener('click', () => {
+    const val = $('customModelAdd').value.trim();
+    if (!val) return;
+    if (!cfg.models.includes(val)) cfg.models.unshift(val);
+    cfg.model = val;
+    $('customModelAdd').value = '';
+    saveJSON(STORE_CFG, cfg);
+    renderModelSelect();
+    updateHeaderStatus();
+  });
+
+  // Status & Connector Bar
+  function updateHeaderStatus() {
+    let host = 'API';
+    try { host = new URL(cfg.baseUrl).hostname; } catch {}
+    const ghNote = (cfg.ghConnected && cfg.ghRepo) ? (' • GitHub: ' + cfg.ghRepo + '@' + cfg.ghBranch) : '';
+    $('statusPill').textContent = host + ' • ' + cfg.model + ghNote;
+    renderConnectorBar();
+  }
+
+  function renderConnectorBar() {
+    const bar = $('connectorBar');
+    bar.innerHTML = '';
+
+    if (cfg.ghConnected && cfg.ghRepo) {
+      const pill = document.createElement('span');
+      pill.className = 'pill gh' + (cfg.ghAllowWrite ? ' write' : '');
+      const modeLabel = !cfg.ghToolsEnabled ? 'Sem tools' : (cfg.ghAllowWrite ? 'Leitura + Commit' : 'Leitura');
+      pill.innerHTML = '<span>🔗 ' + escapeHtml(cfg.ghRepo) + '@' + escapeHtml(cfg.ghBranch) + ' (' + modeLabel + ')</span>';
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.title = 'Desconectar repositório';
+      x.textContent = '×';
+      x.addEventListener('click', () => {
+        cfg.ghConnected = false;
+        saveJSON(STORE_CFG, cfg);
+        updateHeaderStatus();
+      });
+      pill.appendChild(x);
+      bar.appendChild(pill);
+    } else {
+      const addGh = document.createElement('button');
+      addGh.type = 'button';
+      addGh.className = 'btn sm';
+      addGh.textContent = '+ Conectar GitHub';
+      addGh.addEventListener('click', () => $('openGhModalBtn').click());
+      bar.appendChild(addGh);
+    }
+
+    pendingAttachments.forEach((att, idx) => {
+      const p = document.createElement('span');
+      p.className = 'pill';
+      p.innerHTML = '<span>' + (att.kind === 'image' ? '🖼️ ' : '📄 ') + escapeHtml(att.name) + '</span>';
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.textContent = '×';
+      x.addEventListener('click', () => {
+        pendingAttachments.splice(idx, 1);
+        renderConnectorBar();
+      });
+      p.appendChild(x);
+      bar.appendChild(p);
+    });
+  }
+
+  // Local file attachments
+  $('attachBtn').addEventListener('click', () => $('fileAttachInput').click());
+  $('fileAttachInput').addEventListener('change', async e => {
+    const files = Array.from(e.target.files || []);
+    for (const f of files) {
+      if (f.type.startsWith('image/')) {
+        const b64 = await new Promise((resolve, reject) => {
+          const fr = new FileReader();
+          fr.onload = () => resolve(String(fr.result).split(',')[1] || '');
+          fr.onerror = reject;
+          fr.readAsDataURL(f);
+        });
+        pendingAttachments.push({ kind: 'image', name: f.name, mediaType: f.type, data: b64 });
+      } else {
+        const txt = await f.text();
+        pendingAttachments.push({ kind: 'text', name: f.name, text: txt });
+      }
+    }
+    e.target.value = '';
+    renderConnectorBar();
+  });
+
+  // Config sync
+  function loadCfgToUI() {
+    $('baseUrl').value = cfg.baseUrl;
+    $('apiKey').value = getSecret(STORE_API_KEY);
+    $('persistKey').checked = !!cfg.persistKey;
+    $('authMode').value = cfg.authMode;
+    $('streamMode').value = String(cfg.stream);
+    $('browserAccess').checked = !!cfg.browserAccess;
+    $('maxTokens').value = cfg.maxTokens;
+    $('temperature').value = cfg.temperature;
+    $('maxToolRounds').value = cfg.maxToolRounds;
+    $('linesPerRead').value = cfg.linesPerRead;
+    $('stripBase64').checked = !!cfg.stripBase64;
+    $('systemPrompt').value = cfg.systemPrompt || '';
+    $('ghFolder').value = cfg.ghFolder || 'conversas';
+
+    $('ghToken').value = getSecret(STORE_GH_TOKEN);
+    $('ghRepo').value = cfg.ghRepo || '';
+    $('ghBranch').value = cfg.ghBranch || 'main';
+    $('ghToolsEnabled').checked = !!cfg.ghToolsEnabled;
+    $('ghAllowWrite').checked = !!cfg.ghAllowWrite;
+    $('ghConfirmWrite').checked = !!cfg.ghConfirmWrite;
+
+    renderModelSelect();
+    updateHeaderStatus();
+  }
+
+  function saveCfgFromUI() {
+    cfg.baseUrl = $('baseUrl').value.trim();
+    cfg.persistKey = $('persistKey').checked;
+    cfg.authMode = $('authMode').value;
+    cfg.stream = $('streamMode').value === 'true';
+    cfg.browserAccess = $('browserAccess').checked;
+    cfg.maxTokens = Math.max(256, Number($('maxTokens').value) || 8192);
+    cfg.temperature = Math.min(1, Math.max(0, Number($('temperature').value)));
+    cfg.maxToolRounds = Math.min(30, Math.max(1, Number($('maxToolRounds').value) || 15));
+    cfg.linesPerRead = Math.min(800, Math.max(100, Number($('linesPerRead').value) || 350));
+    cfg.stripBase64 = $('stripBase64').checked;
+    cfg.systemPrompt = $('systemPrompt').value;
+    cfg.ghFolder = $('ghFolder').value.trim().replace(/^\/+|\/+$/g, '');
+
+    saveJSON(STORE_CFG, cfg);
+    setSecret(STORE_API_KEY, $('apiKey').value);
+    setSecret(STORE_GH_TOKEN, $('ghToken').value);
+    updateHeaderStatus();
+  }
+
+  ['baseUrl','apiKey','persistKey','authMode','streamMode','browserAccess','maxTokens',
+   'temperature','maxToolRounds','linesPerRead','stripBase64','systemPrompt','ghFolder']
+    .forEach(id => $(id).addEventListener('change', saveCfgFromUI));
+
+  $('presetNexa').addEventListener('click', () => {
+    $('baseUrl').value = 'https://cloudnexapro.site/api/public';
+    $('authMode').value = 'bearer';
+    $('browserAccess').checked = false;
+    saveCfgFromUI();
+  });
+  $('presetAnthropic').addEventListener('click', () => {
+    $('baseUrl').value = 'https://api.anthropic.com';
+    $('authMode').value = 'x-api-key';
+    $('browserAccess').checked = true;
+    saveCfgFromUI();
+  });
+  $('presetLocal').addEventListener('click', () => {
+    $('baseUrl').value = 'http://localhost:3000/api';
+    $('authMode').value = 'bearer';
+    $('browserAccess').checked = false;
+    saveCfgFromUI();
+  });
+
+  // GitHub API Helpers
+  function ghHeaders(extra = {}) {
+    const h = { 'Accept': 'application/vnd.github+json', ...extra };
+    const tok = getSecret(STORE_GH_TOKEN);
+    if (tok) h['Authorization'] = 'Bearer ' + tok;
+    return h;
+  }
+
+  function decodeBase64Utf8(b64) {
+    const clean = (b64 || '').replace(/\s/g, '');
+    const bin = atob(clean);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+  }
+  function encodeBase64Utf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+
+  function stripHugeBase64(text) {
+    return text.replace(/data:([a-zA-Z0-9/+.-]+);base64,[A-Za-z0-9+/=]{200,}/g, (match, mime) => {
+      const kb = (match.length / 1024).toFixed(1);
+      return '[BASE64_OMITIDO:' + mime + ':' + kb + 'KB]';
+    });
+  }
+
+  async function ghFetchFileRaw(repo, branch, path, forceRefresh = false) {
+    const cleanPath = String(path || '').replace(/^\/+/, '');
+    const cacheKey = repo + '@' + branch + ':' + cleanPath;
+    if (!forceRefresh && repoFileCache.has(cacheKey)) {
+      return repoFileCache.get(cacheKey);
+    }
+
+    const encodedPath = cleanPath.split('/').map(encodeURIComponent).join('/');
+    const url = 'https://api.github.com/repos/' + repo + '/contents/' + encodedPath + '?ref=' + encodeURIComponent(branch);
+    const res = await fetch(url, { headers: ghHeaders() });
+
+    if (res.status === 404) throw new Error('Arquivo não encontrado: ' + cleanPath);
+
+    let data = null;
+    if (res.ok) {
+      data = await res.json();
+      if (Array.isArray(data)) throw new Error(cleanPath + ' é uma pasta, use list_files.');
+      if (data.content && data.encoding === 'base64') {
+        const text = decodeBase64Utf8(data.content);
+        const entry = { text, sha: data.sha, rawSize: text.length };
+        repoFileCache.set(cacheKey, entry);
+        return entry;
+      }
+      if (data.sha) {
+        // Arquivo > 1MB: buscar via Git Blobs API
+        const blobRes = await fetch('https://api.github.com/repos/' + repo + '/git/blobs/' + data.sha, { headers: ghHeaders() });
+        if (blobRes.ok) {
+          const blob = await blobRes.json();
+          const text = blob.encoding === 'base64' ? decodeBase64Utf8(blob.content) : (blob.content || '');
+          const entry = { text, sha: data.sha, rawSize: text.length };
+          repoFileCache.set(cacheKey, entry);
+          return entry;
+        }
+      }
+      if (data.download_url) {
+        const rawRes = await fetch(data.download_url);
+        if (rawRes.ok) {
+          const text = await rawRes.text();
+          const entry = { text, sha: data.sha || '', rawSize: text.length };
+          repoFileCache.set(cacheKey, entry);
+          return entry;
+        }
+      }
+    }
+
+    // Fallback para raw.githubusercontent.com (repositórios públicos muito grandes)
+    const rawUrl = 'https://raw.githubusercontent.com/' + repo + '/' + encodeURIComponent(branch) + '/' + encodedPath;
+    const rawRes = await fetch(rawUrl);
+    if (rawRes.ok) {
+      const text = await rawRes.text();
+      const entry = { text, sha: data?.sha || '', rawSize: text.length };
+      repoFileCache.set(cacheKey, entry);
+      return entry;
+    }
+
+    let msg = 'Erro GitHub HTTP ' + res.status;
+    try { const errJ = await res.json(); if (errJ.message) msg = errJ.message; } catch {}
+    throw new Error(msg);
+  }
+
+  async function ghListTree(repo, branch, subPath = '') {
+    const cleanSub = String(subPath || '').replace(/^\/+|\/+$/g, '');
+    const treeUrl = 'https://api.github.com/repos/' + repo + '/git/trees/' + encodeURIComponent(branch) + '?recursive=1';
+    const res = await fetch(treeUrl, { headers: ghHeaders() });
+    if (!res.ok) {
+      // fallback Contents API
+      const cUrl = 'https://api.github.com/repos/' + repo + '/contents/' + cleanSub + '?ref=' + encodeURIComponent(branch);
+      const cRes = await fetch(cUrl, { headers: ghHeaders() });
+      if (!cRes.ok) throw new Error('Falha ao listar arquivos (HTTP ' + cRes.status + ')');
+      const items = await cRes.json();
+      return items.map(it => it.type + '\t' + it.path + (it.size ? ' (' + (it.size / 1024).toFixed(1) + ' KB)' : '')).join('\n');
+    }
+    const data = await res.json();
+    let items = (data.tree || []).filter(it => it.type === 'blob' || it.type === 'tree');
+    if (cleanSub) {
+      const prefix = cleanSub + '/';
+      items = items.filter(it => it.path.startsWith(prefix));
+    }
+    const lines = items.slice(0, 400).map(it => {
+      const sizeStr = it.type === 'blob' && typeof it.size === 'number'
+        ? ' (' + (it.size / 1024).toFixed(1) + ' KB)'
+        : '';
+      return (it.type === 'tree' ? '[DIR]  ' : '[FILE] ') + it.path + sizeStr;
+    });
+    if (items.length > 400) lines.push('... (+' + (items.length - 400) + ' itens)');
+    return lines.join('\n') || '(Pasta vazia)';
+  }
+
+  function buildFileOutline(rawText) {
+    const cleaned = cfg.stripBase64 ? stripHugeBase64(rawText) : rawText;
+    const lines = cleaned.split('\n');
+    const hits = [];
+    const patterns = [
+      /<(style|script|header|main|section|canvas|div\s+id=)/i,
+      /^\s*(export\s+)?(async\s+)?function\s+([a-zA-Z0-9_$]+)/,
+      /^\s*(export\s+)?class\s+([a-zA-Z0-9_$]+)/,
+      /^\s*(const|let|var)\s+([a-zA-Z0-9_$]+)\s*=\s*(async\s*)?(\([^)]*\)\s*=>|function|\{)/,
+      /^\s*\/\*\s*={2,}|^\s*\/\/\s*={2,}|^\s*<!--\s*={2,}/
+    ];
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i];
+      if (patterns.some(re => re.test(l))) {
+        hits.push((i + 1) + ': ' + l.trim().slice(0, 120));
+      }
+    }
+    const base64Count = (rawText.match(/data:[a-zA-Z0-9/+.-]+;base64,[A-Za-z0-9+/=]{200,}/g) || []).length;
+    const header = [
+      'Resumo estrutural do arquivo:',
+      '- Linhas totais: ' + lines.length,
+      '- Tamanho original: ' + (rawText.length / 1024).toFixed(1) + ' KB',
+      '- Tamanho sem Base64 gigante: ' + (cleaned.length / 1024).toFixed(1) + ' KB (blocos Base64 omitidos: ' + base64Count + ')',
+      '- Marcadores encontrados (' + hits.length + '):',
+      ''
+    ].join('\n');
+    return header + (hits.slice(0, 220).join('\n') || '(Nenhum marcador detectado; use read_file com start_line/end_line)');
+  }
+
+  function buildFileSlice(rawText, startLine, endLine, useStrip) {
+    const cleaned = useStrip ? stripHugeBase64(rawText) : rawText;
+    const lines = cleaned.split('\n');
+    const total = lines.length;
+    const step = cfg.linesPerRead || 350;
+    const start = Math.max(1, Number(startLine) || 1);
+    const requestedEnd = Number(endLine) ? Math.min(total, Number(endLine)) : Math.min(total, start + step - 1);
+    const hardEnd = Math.min(requestedEnd, start + 600);
+
+    const out = [];
+    let chars = 0;
+    const MAX_CHARS = 36000;
+    let actualEnd = start - 1;
+
+    for (let i = start - 1; i < hardEnd; i++) {
+      const numbered = (i + 1) + ': ' + lines[i];
+      if (chars + numbered.length > MAX_CHARS && out.length > 0) break;
+      out.push(numbered);
+      chars += numbered.length + 1;
+      actualEnd = i + 1;
+    }
+
+    const remaining = total - actualEnd;
+    const info = [
+      'Linhas ' + start + ' até ' + actualEnd + ' de ' + total +
+      ' (Original: ' + (rawText.length / 1024).toFixed(1) + ' KB | Limpo: ' + (cleaned.length / 1024).toFixed(1) + ' KB)',
+      remaining > 0 ? ('Restam ' + remaining + ' linhas. Chame read_file com start_line=' + (actualEnd + 1) + ' para continuar.') : 'Fim do arquivo alcançado.',
+      ''
+    ].join('\n');
+
+    return info + out.join('\n');
+  }
+
+  function searchInsideText(rawText, query, caseSensitive = false) {
+    const cleaned = cfg.stripBase64 ? stripHugeBase64(rawText) : rawText;
+    const lines = cleaned.split('\n');
+    const q = caseSensitive ? query : query.toLowerCase();
+    const hits = [];
+    for (let i = 0; i < lines.length; i++) {
+      const hay = caseSensitive ? lines[i] : lines[i].toLowerCase();
+      if (hay.includes(q)) {
+        hits.push((i + 1) + ': ' + lines[i].trim().slice(0, 160));
+        if (hits.length >= 90) break;
+      }
+    }
+    return hits.length
+      ? ('Encontradas ' + hits.length + ' ocorrências de "' + query + '":\n' + hits.join('\n'))
+      : ('Nenhuma ocorrência encontrada para "' + query + '".');
+  }
+
+  async function ghCommitFile(repo, branch, path, newContent, message, existingSha) {
+    const tok = getSecret(STORE_GH_TOKEN);
+    if (!tok) throw new Error('GitHub Token (PAT) é obrigatório para fazer commit.');
+    const cleanPath = String(path || '').replace(/^\/+/, '');
+    const encodedPath = cleanPath.split('/').map(encodeURIComponent).join('/');
+    const url = 'https://api.github.com/repos/' + repo + '/contents/' + encodedPath;
+
+    let sha = existingSha || '';
+    if (!sha) {
+      const check = await fetch(url + '?ref=' + encodeURIComponent(branch), { headers: ghHeaders() });
+      if (check.ok) {
+        const j = await check.json();
+        sha = j.sha || '';
+      }
+    }
+
+    const body = {
+      message: message || ('Atualizar ' + cleanPath),
+      content: encodeBase64Utf8(newContent),
+      branch
+    };
+    if (sha) body.sha = sha;
+
+    const res = await fetch(url, {
+      method: 'PUT',
+      headers: ghHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || ('Erro commit HTTP ' + res.status));
+
+    const cacheKey = repo + '@' + branch + ':' + cleanPath;
+    repoFileCache.set(cacheKey, { text: newContent, sha: data.content?.sha || '', rawSize: newContent.length });
+    return 'Commit realizado com sucesso em ' + cleanPath + ' (SHA: ' + (data.commit?.sha || '').slice(0, 7) + ')';
+  }
+
+  // Tool definitions for Anthropic Messages API
+  function getActiveTools() {
+    if (!cfg.ghConnected || !cfg.ghRepo || !cfg.ghToolsEnabled) return [];
+    const tools = [
+      {
+        name: 'list_files',
+        description: 'Lista os arquivos e pastas do repositório GitHub conectado com seus tamanhos em KB.',
+        input_schema: {
+          type: 'object',
+          properties: {
+            path: { type: 'string', description: 'Subpasta opcional (deixe vazio para listar a raiz inteira)' }
+          }
+        }
+      },
+      {
+        name: 'get_file_outline',
+        description: 'Mostra o mapa estrutural de um arquivo (total de linhas, tags HTML, funções, classes e seções com números de linha). Use primeiro em arquivos grandes (>30 KB).',
+        input_schema: {
+          type: 'object',
+          properties: {
+            path: { type: 'string', description: 'Caminho do arquivo no repositório (ex: www/jogar/index.html)' }
+          },
+          required: ['path']
+        }
+      },
+      {
+        name: 'search_file',
+        description: 'Procura um termo ou nome de função dentro de um arquivo do repositório e devolve as linhas exatas onde aparece.',
+        input_schema: {
+          type: 'object',
+          properties: {
+            path: { type: 'string', description: 'Caminho do arquivo no repositório' },
+            query: { type: 'string', description: 'Texto ou identificador a buscar' },
+            case_sensitive: { type: 'boolean', description: 'Diferenciar maiúsculas/minúsculas (padrão false)' }
+          },
+          required: ['path', 'query']
+        }
+      },
+      {
+        name: 'read_file',
+        description: 'Lê um intervalo de linhas de um arquivo do repositório GitHub. Blocos Base64 enormes são omitidos automaticamente para economizar contexto. Use start_line e end_line para paginar arquivos grandes completamente.',
+        input_schema: {
+          type: 'object',
+          properties: {
+            path: { type: 'string', description: 'Caminho do arquivo no repositório' },
+            start_line: { type: 'integer', description: 'Linha inicial (começa em 1)' },
+            end_line: { type: 'integer', description: 'Linha final (ex: start_line + 350)' }
+          },
+          required: ['path']
+        }
+      }
+    ];
+
+    if (cfg.ghAllowWrite) {
+      tools.push(
+        {
+          name: 'write_file_patch',
+          description: 'Aplica uma substituição cirúrgica (old_string -> new_string) em um arquivo do repositório e faz commit preservando o restante do arquivo (inclusive assets Base64).',
+          input_schema: {
+            type: 'object',
+            properties: {
+              path: { type: 'string', description: 'Caminho do arquivo no repositório' },
+              old_string: { type: 'string', description: 'Trecho exato atual que será substituído (deve ser único no arquivo)' },
+              new_string: { type: 'string', description: 'Novo trecho que substituirá old_string' },
+              commit_message: { type: 'string', description: 'Mensagem do commit' }
+            },
+            required: ['path', 'old_string', 'new_string']
+          }
+        },
+        {
+          name: 'create_or_update_file',
+          description: 'Cria um novo arquivo ou substitui o conteúdo completo de um arquivo pequeno no repositório e faz commit.',
+          input_schema: {
+            type: 'object',
+            properties: {
+              path: { type: 'string', description: 'Caminho do arquivo no repositório' },
+              content: { type: 'string', description: 'Conteúdo completo do arquivo' },
+              commit_message: { type: 'string', description: 'Mensagem do commit' }
+            },
+            required: ['path', 'content']
+          }
+        }
+      );
+    }
+    return tools;
+  }
+
+  async function executeTool(name, input) {
+    const repo = cfg.ghRepo;
+    const branch = cfg.ghBranch || 'main';
+    if (!repo) throw new Error('Nenhum repositório GitHub conectado.');
+
+    if (name === 'list_files') {
+      return await ghListTree(repo, branch, input?.path || '');
+    }
+    if (name === 'get_file_outline') {
+      const f = await ghFetchFileRaw(repo, branch, input.path);
+      return buildFileOutline(f.text);
+    }
+    if (name === 'search_file') {
+      const f = await ghFetchFileRaw(repo, branch, input.path);
+      return searchInsideText(f.text, String(input.query || ''), !!input.case_sensitive);
+    }
+    if (name === 'read_file') {
+      const f = await ghFetchFileRaw(repo, branch, input.path);
+      return buildFileSlice(f.text, input.start_line, input.end_line, cfg.stripBase64);
+    }
+    if (name === 'write_file_patch') {
+      if (!cfg.ghAllowWrite) throw new Error('Modo escrita está desativado no conector GitHub.');
+      const f = await ghFetchFileRaw(repo, branch, input.path, true);
+      const oldStr = String(input.old_string || '');
+      const newStr = String(input.new_string ?? '');
+      if (!oldStr) throw new Error('old_string não pode ser vazio.');
+      const firstIdx = f.text.indexOf(oldStr);
+      if (firstIdx === -1) throw new Error('old_string não encontrado exatamente em ' + input.path + '. Leia as linhas exatas antes de aplicar o patch.');
+      if (f.text.indexOf(oldStr, firstIdx + 1) !== -1) throw new Error('old_string aparece mais de uma vez. Inclua mais linhas de contexto para torná-lo único.');
+      if (cfg.ghConfirmWrite) {
+        const ok = confirm('A IA deseja aplicar um patch e fazer commit em:\n' + repo + '/' + input.path + '\n\nMensagem: ' + (input.commit_message || 'Atualizar arquivo') + '\n\nConfirmar commit?');
+        if (!ok) return 'Commit cancelado pelo usuário.';
+      }
+      const updated = f.text.slice(0, firstIdx) + newStr + f.text.slice(firstIdx + oldStr.length);
+      return await ghCommitFile(repo, branch, input.path, updated, input.commit_message || ('Patch em ' + input.path), f.sha);
+    }
+    if (name === 'create_or_update_file') {
+      if (!cfg.ghAllowWrite) throw new Error('Modo escrita está desativado no conector GitHub.');
+      if (cfg.ghConfirmWrite) {
+        const ok = confirm('A IA deseja gravar o arquivo inteiro e fazer commit em:\n' + repo + '/' + input.path + '\n\nMensagem: ' + (input.commit_message || 'Atualizar arquivo') + '\n\nConfirmar commit?');
+        if (!ok) return 'Commit cancelado pelo usuário.';
+      }
+      return await ghCommitFile(repo, branch, input.path, String(input.content ?? ''), input.commit_message || ('Atualizar ' + input.path));
+    }
+    throw new Error('Ferramenta desconhecida: ' + name);
+  }
+
+  // GitHub Modal Events
+  function setGhModalStatus(text, cls = '') {
+    const el = $('ghModalStatus');
+    el.textContent = text;
+    el.className = 'status-msg ' + cls;
+  }
+
+  $('loadReposBtn').addEventListener('click', async () => {
+    setSecret(STORE_GH_TOKEN, $('ghToken').value);
+    const tok = getSecret(STORE_GH_TOKEN);
+    if (!tok) return setGhModalStatus('Cole seu GitHub Token (PAT) para listar seus repositórios.', 'err');
+    setGhModalStatus('Carregando repositórios...');
+    try {
+      const res = await fetch('https://api.github.com/user/repos?sort=updated&per_page=40', { headers: ghHeaders() });
+      const repos = await res.json();
+      if (!res.ok) throw new Error(repos.message || ('Erro ' + res.status));
+      const picker = $('repoPicker');
+      picker.innerHTML = '';
+      for (const r of repos) {
+        const div = document.createElement('div');
+        div.className = 'repo-opt';
+        div.innerHTML = '<span>' + escapeHtml(r.full_name) + '</span><span style="color:var(--muted)">' + escapeHtml(r.default_branch) + (r.private ? ' 🔒' : '') + '</span>';
+        div.addEventListener('click', () => {
+          $('ghRepo').value = r.full_name;
+          $('ghBranch').value = r.default_branch || 'main';
+          picker.classList.remove('show');
+          setGhModalStatus('Selecionado: ' + r.full_name + '@' + (r.default_branch || 'main'), 'ok');
+        });
+        picker.appendChild(div);
+      }
+      picker.classList.add('show');
+      setGhModalStatus(repos.length + ' repositórios carregados. Clique em um para selecionar.', 'ok');
+    } catch (err) {
+      setGhModalStatus('Erro: ' + err.message, 'err');
+    }
+  });
+
+  $('testRepoBtn').addEventListener('click', async () => {
+    setSecret(STORE_GH_TOKEN, $('ghToken').value);
+    const repo = cleanRepoSlug($('ghRepo').value);
+    const branch = $('ghBranch').value.trim() || 'main';
+    if (!repo.includes('/')) return setGhModalStatus('Informe o repositório no formato usuario/repo.', 'err');
+    setGhModalStatus('Testando acesso a ' + repo + '@' + branch + '...');
+    try {
+      const res = await fetch('https://api.github.com/repos/' + repo + '/branches/' + encodeURIComponent(branch), { headers: ghHeaders() });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || ('Erro ' + res.status));
+      setGhModalStatus('Conexão OK! Último commit: ' + (data.commit?.sha || '').slice(0, 7), 'ok');
+    } catch (err) {
+      setGhModalStatus('Falha ao conectar: ' + err.message, 'err');
+    }
+  });
+
+  $('connectGhBtn').addEventListener('click', () => {
+    const repo = cleanRepoSlug($('ghRepo').value);
+    if (!repo.includes('/')) return setGhModalStatus('Informe o repositório no formato usuario/repo.', 'err');
+    setSecret(STORE_GH_TOKEN, $('ghToken').value);
+    cfg.ghRepo = repo;
+    cfg.ghBranch = $('ghBranch').value.trim() || 'main';
+    cfg.ghToolsEnabled = $('ghToolsEnabled').checked;
+    cfg.ghAllowWrite = $('ghAllowWrite').checked;
+    cfg.ghConfirmWrite = $('ghConfirmWrite').checked;
+    cfg.ghConnected = true;
+    repoFileCache.clear();
+    saveJSON(STORE_CFG, cfg);
+    updateHeaderStatus();
+    closeOverlays();
+  });
+
+  $('disconnectGhBtn').addEventListener('click', () => {
+    cfg.ghConnected = false;
+    saveJSON(STORE_CFG, cfg);
+    updateHeaderStatus();
+    closeOverlays();
+  });
+
+  // Chats Management
+  function getActiveChat() {
+    let chat = chats.find(c => c.id === activeChatId);
+    if (!chat) {
+      chat = { id: uid(), title: 'Nova conversa', createdAt: Date.now(), messages: [] };
+      chats.unshift(chat);
+      activeChatId = chat.id;
+      saveJSON(STORE_CHATS, chats);
+    }
+    return chat;
+  }
+  function createNewChat() {
+    const chat = { id: uid(), title: 'Nova conversa', createdAt: Date.now(), messages: [] };
+    chats.unshift(chat);
+    activeChatId = chat.id;
+    saveJSON(STORE_CHATS, chats);
+    renderChatList();
+    renderMessages();
+    closeOverlays();
+    $('promptInput').focus();
+  }
+  function deleteChat(id) {
+    chats = chats.filter(c => c.id !== id);
+    if (activeChatId === id) activeChatId = chats[0]?.id || null;
+    saveJSON(STORE_CHATS, chats);
+    getActiveChat();
+    renderChatList();
+    renderMessages();
+  }
+
+  function renderChatList() {
+    const list = $('chatList');
+    list.innerHTML = '';
+    for (const c of chats) {
+      const item = document.createElement('div');
+      item.className = 'chat-item' + (c.id === activeChatId ? ' active' : '');
+      const title = document.createElement('span');
+      title.className = 'chat-title';
+      title.textContent = c.title || 'Nova conversa';
+      const del = document.createElement('button');
+      del.className = 'chat-del';
+      del.type = 'button';
+      del.textContent = '×';
+      del.addEventListener('click', e => { e.stopPropagation(); deleteChat(c.id); });
+      item.append(title, del);
+      item.addEventListener('click', () => {
+        activeChatId = c.id;
+        renderChatList();
+        renderMessages();
+        closeOverlays();
+      });
+      list.appendChild(item);
+    }
+  }
+
+  function renderMessages() {
+    const chat = getActiveChat();
+    $('headerTitle').textContent = chat.title || 'Claude Studio';
+    const box = $('msgs');
+    box.innerHTML = '';
+
+    if (!chat.messages.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.innerHTML =
+        '<h2>Pronto para programar e analisar</h2>' +
+        '<p>Configure sua chave em <strong>⚙ Config</strong>, escolha o modelo no topo e conecte seu repositório <strong>GitHub</strong> para leitura inteligente (mesmo em arquivos grandes de 600 KB+).</p>' +
+        '<div class="empty-actions">' +
+        '<button class="btn primary" type="button" id="emptyGhBtn">Conectar GitHub</button>' +
+        '<button class="btn" type="button" id="emptyCfgBtn">⚙ Configurações</button>' +
+        '</div>';
+      box.appendChild(empty);
+      $('emptyGhBtn').addEventListener('click', () => $('openGhModalBtn').click());
+      $('emptyCfgBtn').addEventListener('click', () => $('openCfgBtn').click());
+      return;
+    }
+
+    chat.messages.forEach((m, idx) => {
+      const isLastBot = m.role === 'assistant' && idx === chat.messages.length - 1;
+      appendMessageEl(m, isLastBot);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function renderBotContent(bubble, m) {
+    let html = '';
+    if (m.thinking) {
+      html += '<details class="thinking-card"><summary>Raciocínio do modelo</summary><div class="thinking-body">' +
+              escapeHtml(m.thinking) + '</div></details>';
+    }
+    if (Array.isArray(m.toolLogs) && m.toolLogs.length) {
+      html += '<div class="tool-list">';
+      for (const tl of m.toolLogs) {
+        const badgeCls = tl.status === 'ok' ? 'ok' : tl.status === 'err' ? 'err' : 'run';
+        const badgeTxt = tl.status === 'ok' ? 'OK' : tl.status === 'err' ? 'ERRO' : '...';
+        html += '<details class="tool-card"><summary>' +
+                '<span class="tool-badge ' + badgeCls + '">' + badgeTxt + '</span>' +
+                '<span>' + escapeHtml(tl.label) + '</span></summary>' +
+                '<div class="tool-detail">' + escapeHtml(tl.detail || 'Executando...') + '</div></details>';
+      }
+      html += '</div>';
+    }
+    html += '<div class="md">' + renderMarkdown(m.content || (m.toolLogs?.length ? '' : '...')) + '</div>';
+    bubble.innerHTML = html;
+  }
+
+  function appendMessageEl(m, isLastBot = false) {
+    const box = $('msgs');
+    const empty = box.querySelector('.empty');
+    if (empty) empty.remove();
+
+    const wrap = document.createElement('div');
+    wrap.className = 'msg-wrap ' + (m.role === 'user' ? 'user' : m.role === 'error' ? 'err' : 'bot');
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+
+    if (m.role === 'assistant') {
+      renderBotContent(bubble, m);
+    } else if (m.role === 'user') {
+      if (Array.isArray(m.attachments) && m.attachments.length) {
+        const chips = document.createElement('div');
+        chips.className = 'attach-chips';
+        m.attachments.forEach(a => {
+          const sp = document.createElement('span');
+          sp.className = 'attach-chip';
+          sp.textContent = (a.kind === 'image' ? '🖼️ ' : '📄 ') + a.name;
+          chips.appendChild(sp);
+        });
+        bubble.appendChild(chips);
+      }
+      const txtNode = document.createElement('div');
+      txtNode.textContent = m.content;
+      bubble.appendChild(txtNode);
+    } else {
+      bubble.textContent = m.content;
+    }
+
+    wrap.appendChild(bubble);
+
+    if (m.role === 'assistant') {
+      const meta = document.createElement('div');
+      meta.className = 'msg-meta';
+
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'meta-btn';
+      copyBtn.type = 'button';
+      copyBtn.textContent = 'Copiar';
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(m.content || '');
+          copyBtn.textContent = 'Copiado!';
+          setTimeout(() => copyBtn.textContent = 'Copiar', 1400);
+        } catch {}
+      });
+      meta.appendChild(copyBtn);
+
+      if (isLastBot) {
+        const regenBtn = document.createElement('button');
+        regenBtn.className = 'meta-btn';
+        regenBtn.type = 'button';
+        regenBtn.textContent = 'Regenerar';
+        regenBtn.addEventListener('click', regenerateLast);
+        meta.appendChild(regenBtn);
+      }
+
+      if (m.usage) {
+        const u = document.createElement('span');
+        u.textContent = 'Tokens: ' + (m.usage.input ?? '?') + ' in / ' + (m.usage.output ?? '?') + ' out';
+        meta.appendChild(u);
+      }
+      wrap.appendChild(meta);
+    }
+
+    box.appendChild(wrap);
+    box.scrollTop = box.scrollHeight;
+    return { wrap, bubble };
+  }
+
+  $('msgs').addEventListener('click', async e => {
+    const btn = e.target.closest('.copy-code');
+    if (!btn) return;
+    const code = btn.closest('.code-block')?.querySelector('code')?.textContent || '';
+    try {
+      await navigator.clipboard.writeText(code);
+      btn.textContent = 'Copiado!';
+      setTimeout(() => btn.textContent = 'Copiar', 1400);
+    } catch {}
+  });
+
+  // Build Anthropic Messages payload from chat history
+  function buildApiMessages(chat) {
+    const out = [];
+    for (const m of chat.messages) {
+      if (m.role === 'user') {
+        const parts = [];
+        if (Array.isArray(m.attachments)) {
+          for (const a of m.attachments) {
+            if (a.kind === 'image') {
+              parts.push({ type: 'image', source: { type: 'base64', media_type: a.mediaType, data: a.data } });
+            } else if (a.kind === 'text') {
+              const cleaned = cfg.stripBase64 ? stripHugeBase64(a.text) : a.text;
+              parts.push({ type: 'text', text: '[Arquivo anexado: ' + a.name + ']\n' + cleaned.slice(0, 60000) });
+            }
+          }
+        }
+        parts.push({ type: 'text', text: m.content });
+        out.push({ role: 'user', content: parts.length === 1 && parts[0].type === 'text' ? m.content : parts });
+      } else if (m.role === 'assistant' && m.content) {
+        out.push({ role: 'assistant', content: m.content });
+      }
+    }
+    return out;
+  }
+
+  function buildSystemPrompt() {
+    const parts = [];
+    if (cfg.ghConnected && cfg.ghRepo && cfg.ghToolsEnabled) {
+      parts.push(
+        'Você está conectado diretamente ao repositório GitHub "' + cfg.ghRepo + '" (branch "' + cfg.ghBranch + '") por meio de ferramentas reais.\n' +
+        'NUNCA diga que não consegue acessar o GitHub — use as ferramentas disponíveis:\n' +
+        '1. list_files: listar arquivos e tamanhos do repositório.\n' +
+        '2. get_file_outline: mapear a estrutura e linhas de arquivos grandes antes de ler.\n' +
+        '3. search_file: encontrar termos, funções, bugs ou trechos específicos dentro de um arquivo.\n' +
+        '4. read_file: ler arquivos por faixas de linhas (start_line / end_line). Blocos Base64 gigantes são omitidos automaticamente para você poder analisar arquivos grandes como 600 KB+ sem truncar o código real. Paginar com várias chamadas de read_file é permitido e recomendado.\n' +
+        (cfg.ghAllowWrite
+          ? '5. write_file_patch / create_or_update_file: você tem permissão para aplicar correções cirúrgicas e fazer commit quando o usuário pedir.'
+          : 'Modo somente leitura ativo: analise e proponha código ou peça ao usuário para ativar o modo escrita no conector GitHub se quiser commit automático.')
+      );
+    }
+    if (cfg.systemPrompt.trim()) parts.push(cfg.systemPrompt.trim());
+    return parts.join('\n\n');
+  }
+
+  function setSending(busy) {
+    $('sendBtn').style.display = busy ? 'none' : 'inline-flex';
+    $('stopBtn').style.display = busy ? 'inline-flex' : 'none';
+    $('promptInput').disabled = busy;
+  }
+
+  $('stopBtn').addEventListener('click', () => {
+    if (controller) controller.abort();
+  });
+
+  // Single API turn (supports SSE streaming + tool_use blocks + JSON fallback)
+  async function callApiTurn(apiMessages, tools, botMsg, bubble) {
+    const key = getSecret(STORE_API_KEY);
+    const payload = {
+      model: cfg.model,
+      max_tokens: cfg.maxTokens,
+      temperature: cfg.temperature,
+      messages: apiMessages,
+      stream: cfg.stream
+    };
+    const sys = buildSystemPrompt();
+    if (sys) payload.system = sys;
+    if (tools.length) payload.tools = tools;
+
+    const headers = {
+      'content-type': 'application/json',
+      'anthropic-version': '2023-06-01'
+    };
+    if (cfg.authMode === 'bearer' || cfg.authMode === 'both') headers['authorization'] = 'Bearer ' + key;
+    if (cfg.authMode === 'x-api-key' || cfg.authMode === 'both') headers['x-api-key'] = key;
+    if (cfg.browserAccess) headers['anthropic-dangerous-direct-browser-access'] = 'true';
+
+    const res = await fetch(resolveEndpoint(cfg.baseUrl), {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    if (!res.ok) {
+      let errDetail = 'Erro HTTP ' + res.status;
+      try {
+        const j = await res.json();
+        errDetail = j.error?.message || j.message || errDetail;
+      } catch {
+        const txt = await res.text().catch(() => '');
+        if (txt) errDetail += ': ' + txt.slice(0, 260);
+      }
+      throw new Error(errDetail);
+    }
+
+    const blocks = [];
+    let stopReason = 'end_turn';
+    let inTok = 0, outTok = 0;
+
+    if (cfg.stream && contentType.includes('text/event-stream') && res.body) {
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      const activeBlocks = new Map();
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line.startsWith('data:')) continue;
+          const dataStr = line.slice(5).trim();
+          if (!dataStr || dataStr === '[DONE]') continue;
+
+          try {
+            const ev = JSON.parse(dataStr);
+            if (ev.type === 'message_start' && ev.message?.usage) {
+              inTok = ev.message.usage.input_tokens || 0;
+            } else if (ev.type === 'content_block_start') {
+              const cb = ev.content_block || {};
+              if (cb.type === 'text') {
+                activeBlocks.set(ev.index, { type: 'text', text: cb.text || '' });
+              } else if (cb.type === 'tool_use') {
+                activeBlocks.set(ev.index, { type: 'tool_use', id: cb.id, name: cb.name, _json: '' });
+              } else if (cb.type === 'thinking') {
+                activeBlocks.set(ev.index, { type: 'thinking', thinking: cb.thinking || '' });
+              }
+            } else if (ev.type === 'content_block_delta') {
+              const blk = activeBlocks.get(ev.index);
+              if (ev.delta?.type === 'text_delta') {
+                const chunk = ev.delta.text || '';
+                if (blk) blk.text += chunk;
+                botMsg.content += chunk;
+                renderBotContent(bubble, botMsg);
+                $('msgs').scrollTop = $('msgs').scrollHeight;
+              } else if (ev.delta?.type === 'input_json_delta' && blk) {
+                blk._json += ev.delta.partial_json || '';
+              } else if (ev.delta?.type === 'thinking_delta') {
+                const chunk = ev.delta.thinking || '';
+                if (blk) blk.thinking += chunk;
+                botMsg.thinking = (botMsg.thinking || '') + chunk;
+                renderBotContent(bubble, botMsg);
+              }
+            } else if (ev.type === 'content_block_stop') {
+              const blk = activeBlocks.get(ev.index);
+              if (blk) {
+                if (blk.type === 'tool_use') {
+                  let parsed = {};
+                  try { parsed = blk._json ? JSON.parse(blk._json) : {}; } catch {}
+                  blocks.push({ type: 'tool_use', id: blk.id, name: blk.name, input: parsed });
+                } else if (blk.type === 'text') {
+                  blocks.push({ type: 'text', text: blk.text });
+                }
+                activeBlocks.delete(ev.index);
+              }
+            } else if (ev.type === 'message_delta') {
+              if (ev.delta?.stop_reason) stopReason = ev.delta.stop_reason;
+              if (ev.usage?.output_tokens) outTok = ev.usage.output_tokens;
+            } else if (ev.choices?.[0]?.delta?.content) {
+              // Compatibilidade com proxies formato OpenAI
+              botMsg.content += ev.choices[0].delta.content;
+              renderBotContent(bubble, botMsg);
+              $('msgs').scrollTop = $('msgs').scrollHeight;
+            }
+          } catch {}
+        }
+      }
+      // Flush blocos caso stream encerre sem content_block_stop
+      for (const blk of activeBlocks.values()) {
+        if (blk.type === 'tool_use') {
+          let parsed = {};
+          try { parsed = blk._json ? JSON.parse(blk._json) : {}; } catch {}
+          blocks.push({ type: 'tool_use', id: blk.id, name: blk.name, input: parsed });
+        } else if (blk.type === 'text') {
+          blocks.push({ type: 'text', text: blk.text });
+        }
+      }
+    } else {
+      const data = await res.json();
+      stopReason = data.stop_reason || 'end_turn';
+      if (data.usage) {
+        inTok = data.usage.input_tokens ?? data.usage.prompt_tokens ?? 0;
+        outTok = data.usage.output_tokens ?? data.usage.completion_tokens ?? 0;
+      }
+      if (Array.isArray(data.content)) {
+        for (const c of data.content) {
+          if (c.type === 'text') {
+            blocks.push({ type: 'text', text: c.text });
+            botMsg.content += (botMsg.content ? '\n' : '') + c.text;
+          } else if (c.type === 'tool_use') {
+            blocks.push({ type: 'tool_use', id: c.id, name: c.name, input: c.input || {} });
+          } else if (c.type === 'thinking') {
+            botMsg.thinking = (botMsg.thinking || '') + (c.thinking || '');
+          }
+        }
+      } else if (data.choices?.[0]?.message?.content) {
+        botMsg.content += data.choices[0].message.content;
+        blocks.push({ type: 'text', text: data.choices[0].message.content });
+      }
+      renderBotContent(bubble, botMsg);
+    }
+
+    return { blocks, stopReason, inTok, outTok };
+  }
+
+  function formatToolLabel(name, input) {
+    if (!input) return name;
+    if (name === 'read_file') {
+      const range = input.start_line ? (' (linhas ' + input.start_line + '-' + (input.end_line || '?') + ')') : '';
+      return 'read_file ' + (input.path || '') + range;
+    }
+    if (name === 'search_file') return 'search_file ' + (input.path || '') + ' "' + (input.query || '') + '"';
+    if (name === 'get_file_outline') return 'get_file_outline ' + (input.path || '');
+    if (name === 'list_files') return 'list_files ' + (input.path || '/');
+    if (name === 'write_file_patch') return 'write_file_patch ' + (input.path || '');
+    if (name === 'create_or_update_file') return 'create_or_update_file ' + (input.path || '');
+    return name;
+  }
+
+  async function requestAssistant() {
+    const key = getSecret(STORE_API_KEY);
+    if (!key) {
+      appendMessageEl({ role: 'error', content: 'Cole sua chave da API em ⚙ Config para continuar.' });
+      $('openCfgBtn').click();
+      return;
+    }
+
+    const chat = getActiveChat();
+    const apiMessages = buildApiMessages(chat);
+    const tools = getActiveTools();
+
+    const botMsg = { role: 'assistant', content: '', thinking: '', toolLogs: [], usage: { input: 0, output: 0 } };
+    chat.messages.push(botMsg);
+    const { bubble } = appendMessageEl(botMsg, true);
+    setSending(true);
+    controller = new AbortController();
+
+    try {
+      let round = 0;
+      const maxRounds = cfg.maxToolRounds || 15;
+
+      while (round < maxRounds) {
+        round++;
+        const turn = await callApiTurn(apiMessages, tools, botMsg, bubble);
+        botMsg.usage.input += turn.inTok || 0;
+        botMsg.usage.output += turn.outTok || 0;
+
+        const toolUses = turn.blocks.filter(b => b.type === 'tool_use');
+        if (!toolUses.length || (turn.stopReason !== 'tool_use' && toolUses.length === 0)) {
+          break;
+        }
+
+        // Adiciona a resposta do assistente com tool_use ao histórico temporário do loop
+        apiMessages.push({ role: 'assistant', content: turn.blocks });
+
+        const toolResults = [];
+        for (const tu of toolUses) {
+          const logItem = { label: formatToolLabel(tu.name, tu.input), status: 'run', detail: 'Executando...' };
+          botMsg.toolLogs.push(logItem);
+          renderBotContent(bubble, botMsg);
+          $('msgs').scrollTop = $('msgs').scrollHeight;
+
+          try {
+            const output = await executeTool(tu.name, tu.input);
+            logItem.status = 'ok';
+            logItem.detail = output.length > 2500 ? (output.slice(0, 2500) + '\n... [prévia reduzida na tela; conteúdo completo enviado à IA]') : output;
+            toolResults.push({ type: 'tool_result', tool_use_id: tu.id, content: output });
+          } catch (toolErr) {
+            logItem.status = 'err';
+            logItem.detail = 'Erro: ' + toolErr.message;
+            toolResults.push({ type: 'tool_result', tool_use_id: tu.id, content: 'Erro ao executar ferramenta: ' + toolErr.message, is_error: true });
+          }
+          renderBotContent(bubble, botMsg);
+          $('msgs').scrollTop = $('msgs').scrollHeight;
+        }
+
+        apiMessages.push({ role: 'user', content: toolResults });
+        if (botMsg.content && !botMsg.content.endsWith('\n\n')) botMsg.content += '\n\n';
+      }
+
+      if (!botMsg.content.trim()) botMsg.content = '(Resposta vazia recebida da API)';
+      saveJSON(STORE_CHATS, chats);
+      renderMessages();
+    } catch (err) {
+      if (err.name === 'AbortError') {
+        if (!botMsg.content && !botMsg.toolLogs.length) chat.messages.pop();
+        else botMsg.content += '\n\n*(Geração interrompida)*';
+        saveJSON(STORE_CHATS, chats);
+        renderMessages();
+      } else {
+        chat.messages.pop();
+        let msg = 'Não foi possível enviar: ' + err.message;
+        if (err instanceof TypeError && /fetch|network/i.test(err.message)) {
+          msg += '\n\nPossível bloqueio de CORS ou Base URL incorreta.\n' +
+                 '• Confira a Base URL em ⚙ Config.\n' +
+                 '• Se a API bloquear chamadas do navegador, use um Cloudflare Worker ou server.js em localhost.';
+        }
+        appendMessageEl({ role: 'error', content: msg });
+      }
+    } finally {
+      controller = null;
+      setSending(false);
+      $('promptInput').focus();
+    }
+  }
+
+  async function regenerateLast() {
+    if (controller) return;
+    const chat = getActiveChat();
+    if (chat.messages[chat.messages.length - 1]?.role === 'assistant') {
+      chat.messages.pop();
+      saveJSON(STORE_CHATS, chats);
+      renderMessages();
+      await requestAssistant();
+    }
+  }
+
+  // Composer Submit
+  const promptEl = $('promptInput');
+  promptEl.addEventListener('input', () => {
+    promptEl.style.height = 'auto';
+    promptEl.style.height = Math.min(promptEl.scrollHeight, 170) + 'px';
+  });
+  promptEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(hover:hover)').matches) {
+      e.preventDefault();
+      $('composerForm').requestSubmit();
+    }
+  });
+  $('composerForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (controller) return;
+    const text = promptEl.value.trim();
+    if (!text && !pendingAttachments.length) return;
+
+    const chat = getActiveChat();
+    const finalText = text || 'Analise o(s) arquivo(s) anexado(s).';
+    if (!chat.messages.length) {
+      chat.title = finalText.slice(0, 42) + (finalText.length > 42 ? '…' : '');
+      renderChatList();
+    }
+    chat.messages.push({
+      role: 'user',
+      content: finalText,
+      attachments: pendingAttachments.length ? [...pendingAttachments] : undefined
+    });
+    pendingAttachments = [];
+    renderConnectorBar();
+    saveJSON(STORE_CHATS, chats);
+
+    promptEl.value = '';
+    promptEl.style.height = 'auto';
+    renderMessages();
+    await requestAssistant();
+  });
+
+  // Export & Clear
+  function buildChatMarkdown() {
+    const chat = getActiveChat();
+    const lines = [
+      '# ' + (chat.title || 'Conversa'),
+      '- **Data:** ' + new Date(chat.createdAt).toLocaleString('pt-BR'),
+      '- **Modelo:** ' + cfg.model,
+      ''
+    ];
+    for (const m of chat.messages) {
+      lines.push('## ' + (m.role === 'user' ? 'Usuário' : 'Assistente'), '', m.content || '', '');
+    }
+    return lines.join('\n');
+  }
+  function slugify(s) {
+    return (s || 'conversa').toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'conversa';
+  }
+  function setExportStatus(text, cls = '') {
+    const el = $('exportStatus');
+    el.textContent = text;
+    el.className = 'status-msg ' + cls;
+  }
+
+  $('exportMdBtn').addEventListener('click', () => {
+    const chat = getActiveChat();
+    if (!chat.messages.length) return;
+    const blob = new Blob([buildChatMarkdown()], { type: 'text/markdown;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = slugify(chat.title) + '.md';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  $('clearChatBtn').addEventListener('click', () => {
+    const chat = getActiveChat();
+    if (!chat.messages.length) return;
+    if (!confirm('Limpar todas as mensagens desta conversa?')) return;
+    chat.messages = [];
+    chat.title = 'Nova conversa';
+    saveJSON(STORE_CHATS, chats);
+    renderChatList();
+    renderMessages();
+  });
+
+  $('newChatBtn').addEventListener('click', createNewChat);
+
+  $('saveGhRepoBtn').addEventListener('click', async () => {
+    saveCfgFromUI();
+    const chat = getActiveChat();
+    if (!chat.messages.length) return setExportStatus('A conversa atual está vazia.', 'err');
+    const repo = cleanRepoSlug(cfg.ghRepo);
+    if (!repo.includes('/')) return setExportStatus('Conecte um repositório no botão GitHub primeiro.', 'err');
+    const dateTag = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    const path = (cfg.ghFolder ? cfg.ghFolder + '/' : '') + dateTag + '-' + slugify(chat.title) + '.md';
+    setExportStatus('Enviando para ' + repo + '...');
+    try {
+      const msg = await ghCommitFile(repo, cfg.ghBranch || 'main', path, buildChatMarkdown(), 'Salvar conversa: ' + chat.title);
+      setExportStatus(msg, 'ok');
+    } catch (err) {
+      setExportStatus('Erro: ' + err.message, 'err');
+    }
+  });
+
+  $('saveGhGistBtn').addEventListener('click', async () => {
+    saveCfgFromUI();
+    const chat = getActiveChat();
+    if (!chat.messages.length) return setExportStatus('A conversa atual está vazia.', 'err');
+    const tok = getSecret(STORE_GH_TOKEN);
+    if (!tok) return setExportStatus('Informe seu GitHub Token (PAT) no botão GitHub.', 'err');
+    setExportStatus('Criando Gist...');
+    try {
+      const res = await fetch('https://api.github.com/gists', {
+        method: 'POST',
+        headers: ghHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({
+          description: 'Conversa Claude: ' + chat.title,
+          public: false,
+          files: { [slugify(chat.title) + '.md']: { content: buildChatMarkdown() } }
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || ('Erro ' + res.status));
+      setExportStatus('Gist criado: ' + data.html_url, 'ok');
+    } catch (err) {
+      setExportStatus('Erro: ' + err.message, 'err');
+    }
+  });
+
+  // Init
+  loadCfgToUI();
+  getActiveChat();
+  renderChatList();
+  renderMessages();
 })();
 </script>
 </body>
