@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Multi-IA Studio — GitHub Universal, Arquivos &amp; APIs</title>
+<meta name="theme-color" id="metaThemeColor" content="#180933">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Multi-IA">
+<link rel="manifest" id="pwaManifestLink" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAFZklEQVR42u3dX2hWdRgH8HPaav8IhmVIkdpGA8vEIEaEuygoi4SyP0hTiLoJQulG6KINjNWVElG7iqAWKRRiXXhVFJQGIcGWmcVkAx1BkBeCN+YGdtfV70d71jmed9vnc/ns2dl5z7vvzt4fz/t7y672NdcKWKVucAkQABAAEAAQAFgt2nNfmPzyYrLe+8O8q8a/fu9pWxbn+cSB29wBQABAAEAAQABY3dqj37DmtZuS9Y0bBpP1jqI7WZ8v/471F8H+8mqmvytz/GB/9vgVnX+uv+yu5vxz/WVXzcev5vp8d+6DZP3YvivuACAAIAAgACAAkBJeBbprw4PJ+sO3v5mstxVl5gfXXC+rOU5b5m9E3T+37scbflwt9ngfGXg1Wd+7/R13ABAAEAAQABAASL/IDurMzHKwMpw6kX4n4ENDa5P1bc9tTtZ/PPprsv7Yia3J+rdDP4fOc6Go5p2J7gD4FwgEAAQABABWjfAqUFWvvmlNg0O3hvpPHj2T+cVKz/B8NTQV6s/pLHvcAUAAQABAAEAAIGIJs0A9rhqNMwsEAgACAAIAAgBBlc0Cjb7/uKvJddO5xywQCAAIAAgACACEhFeBOjKzQIM7N2Z+QEeyvpD5TCj9+hfTv6XnSXcAEAAQABAAEACIqGwWyOqE/uvZb18gEAAQABAAEAAIiu8LVPQs69UD/Sujf96+QCAAIAAgACAAEBOfBSrNAulvvj+3GukOAAIAAgACAAIAGWaB/qP/4qXztT4B63oHKjn/2SO/NfIL1De8qZnnqzQLBAIAAgACAAIAIY3NAk3vP5esDxy6u97Vg4pWe966bzLUP/LL/cn6n5emk/Xo6lBTdvcfT9YPz+yo9fkyCwQCAAIAAgACAEGNzQLlNLU6VJXxuV3J+kgxHTrO3js/Cx1//XBfsv5i/9fJ+thYf+h8RkdnQv1mgcC/QCAAIAAgANBiGpsFuufQ5mT97P4zyXrdq0NVaer4ucc7MfNosj5WzFZyPrnj2xcI/AsEAgACAAIALSa8CtRR875ATa0OReXe4TVSnK/5CWut2afG9nEyCwQCAAIAAgACANEX8UF1f0ZYbrUn5+WDzyfr24qtyfrJcmpZP2FVra602vlE+zvMAoEAgACAAIAAQExj+wJVtdqTk1vtqWo2pqrdoeNPmFmgojALBAIAAgACAAIAS3gRH7RQVDMLlFP3ak/dszHvzj2drFf1TrHc+V84Mlvr48rtJj0x3MwsUGfR7Q4AAgACAAIAAgAR8VmgsppZoNy+PdF3ci2X2Zjlcvyo3GeQ1b9rtFkgEAAQABAAEAAIaWwWKNdf92pPrn9d70CynvvE9vz1aeb4fcObkvXd/ccb+sWqeRaotC8QCAAIAAgACAAEX6xnTE3kXn131/rqvtX6x+d2LevjH57ZsUKfL7NAIAAgACAAIAAQEp4Fmq95Fki//sX0mwUCAQABAAEAAYCgxvYF2nPhvZa6EB+vfyV0/lZjmu43CwQCAAIAAgACACGN7Qv0yelTLXYhYuf/9pafkvU3Tj+gfwn90evfYRYIBAAEAAQABABiyq72NddSX/ho5x/Jb/j0m4PJ+veXP6zk1b1+/Yvpf+qWA8n69qFnkvWXvrjDHQAEAAQABAAEgNWt5T4jTL/+xfTbFwgEAAQABAAEAILi+wIV1ewLpF///+u3LxAIAAgACAAIAISEV4E+P/t6sv7CvTcm6/PZfV26Y/1Frv9q5vhdsf4i2F/Z+a/Q65M7n7Ka6zM++WyyfmzfFXcAEAAQABAAEABICe8L9NfsZVeNlrW27+Zk3b5AIAAgACAAIACsetlVIHAHAAEAAQABAAGAFeQfkCeEk7GxLkkAAAAASUVORK5CYII=">
+<link rel="apple-touch-icon" sizes="192x192" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAFZklEQVR42u3dX2hWdRgH8HPaav8IhmVIkdpGA8vEIEaEuygoi4SyP0hTiLoJQulG6KINjNWVElG7iqAWKRRiXXhVFJQGIcGWmcVkAx1BkBeCN+YGdtfV70d71jmed9vnc/ns2dl5z7vvzt4fz/t7y672NdcKWKVucAkQABAAEAAQAFgt2nNfmPzyYrLe+8O8q8a/fu9pWxbn+cSB29wBQABAAEAAQABY3dqj37DmtZuS9Y0bBpP1jqI7WZ8v/471F8H+8mqmvytz/GB/9vgVnX+uv+yu5vxz/WVXzcev5vp8d+6DZP3YvivuACAAIAAgACAAkBJeBbprw4PJ+sO3v5mstxVl5gfXXC+rOU5b5m9E3T+37scbflwt9ngfGXg1Wd+7/R13ABAAEAAQABAASL/IDurMzHKwMpw6kX4n4ENDa5P1bc9tTtZ/PPprsv7Yia3J+rdDP4fOc6Go5p2J7gD4FwgEAAQABABWjfAqUFWvvmlNg0O3hvpPHj2T+cVKz/B8NTQV6s/pLHvcAUAAQABAAEAAIGIJs0A9rhqNMwsEAgACAAIAAgBBlc0Cjb7/uKvJddO5xywQCAAIAAgACACEhFeBOjKzQIM7N2Z+QEeyvpD5TCj9+hfTv6XnSXcAEAAQABAAEACIqGwWyOqE/uvZb18gEAAQABAAEAAIiu8LVPQs69UD/Sujf96+QCAAIAAgACAAEBOfBSrNAulvvj+3GukOAAIAAgACAAIAGWaB/qP/4qXztT4B63oHKjn/2SO/NfIL1De8qZnnqzQLBAIAAgACAAIAIY3NAk3vP5esDxy6u97Vg4pWe966bzLUP/LL/cn6n5emk/Xo6lBTdvcfT9YPz+yo9fkyCwQCAAIAAgACAEGNzQLlNLU6VJXxuV3J+kgxHTrO3js/Cx1//XBfsv5i/9fJ+thYf+h8RkdnQv1mgcC/QCAAIAAgANBiGpsFuufQ5mT97P4zyXrdq0NVaer4ucc7MfNosj5WzFZyPrnj2xcI/AsEAgACAAIALSa8CtRR875ATa0OReXe4TVSnK/5CWut2afG9nEyCwQCAAIAAgACANEX8UF1f0ZYbrUn5+WDzyfr24qtyfrJcmpZP2FVra602vlE+zvMAoEAgACAAIAAQExj+wJVtdqTk1vtqWo2pqrdoeNPmFmgojALBAIAAgACAAIAS3gRH7RQVDMLlFP3ak/dszHvzj2drFf1TrHc+V84Mlvr48rtJj0x3MwsUGfR7Q4AAgACAAIAAgAR8VmgsppZoNy+PdF3ci2X2Zjlcvyo3GeQ1b9rtFkgEAAQABAAEAAIaWwWKNdf92pPrn9d70CynvvE9vz1aeb4fcObkvXd/ccb+sWqeRaotC8QCAAIAAgACAAEX6xnTE3kXn131/rqvtX6x+d2LevjH57ZsUKfL7NAIAAgACAAIAAQEp4Fmq95Fki//sX0mwUCAQABAAEAAYCgxvYF2nPhvZa6EB+vfyV0/lZjmu43CwQCAAIAAgACACGN7Qv0yelTLXYhYuf/9pafkvU3Tj+gfwn90evfYRYIBAAEAAQABABiyq72NddSX/ho5x/Jb/j0m4PJ+veXP6zk1b1+/Yvpf+qWA8n69qFnkvWXvrjDHQAEAAQABAAEgNWt5T4jTL/+xfTbFwgEAAQABAAEAILi+wIV1ewLpF///+u3LxAIAAgACAAIAISEV4E+P/t6sv7CvTcm6/PZfV26Y/1Frv9q5vhdsf4i2F/Z+a/Q65M7n7Ka6zM++WyyfmzfFXcAEAAQABAAEABICe8L9NfsZVeNlrW27+Zk3b5AIAAgACAAIACsetlVIHAHAAEAAQABAAGAFeQfkCeEk7GxLkkAAAAASUVORK5CYII=">
 <script src="https://js.puter.com/v2/" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1289,6 +1297,32 @@ aside.drawer.open{transform:translateX(0)}
   .quick-skin{max-width:128px;font-size:11.5px;padding:6px 6px}
   .bubble::before{font-size:9px}
 }
+
+/* PWA Icon & Modal */
+.logo.has-icon{padding:0;overflow:hidden}
+.logo.has-icon img{width:100%;height:100%;display:block;image-rendering:pixelated}
+.pwa-hero{
+  display:flex;align-items:center;gap:14px;padding:12px;
+  border:2px solid var(--line-bright);background:var(--surface-2);box-shadow:var(--px-shadow);
+}
+.pwa-icon-preview{
+  width:72px;height:72px;flex-shrink:0;border:2px solid var(--highlight);
+  box-shadow:var(--px-shadow),0 0 14px var(--glow-color);image-rendering:pixelated;
+}
+.pwa-checks{
+  display:flex;flex-direction:column;gap:6px;padding:10px 12px;
+  border:2px solid var(--line);background:var(--input-bg);
+  font:400 12.5px/1.4 var(--font-mono);
+}
+.pwa-check-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pwa-tag{font:700 9.5px var(--font-pixel);padding:2px 6px;border:1px solid currentColor}
+.pwa-tag.ok{color:var(--ok);background:var(--ok-bg)}
+.pwa-tag.warn{color:var(--warn);background:var(--warn-bg)}
+.pwa-tag.err{color:var(--err);background:var(--err-bg)}
+.btn.pwa-ready{
+  background:var(--ok-bg);border-color:var(--ok);color:var(--ok);
+  box-shadow:var(--px-shadow),0 0 12px rgba(74,222,128,.35);
+}
 </style>
 </head>
 <body>
@@ -1319,7 +1353,7 @@ aside.drawer.open{transform:translateX(0)}
     <header class="topbar">
       <button class="btn icon only-mobile" id="openSideBtn" type="button" aria-label="Menu">☰</button>
       <div class="brand">
-        <div class="logo">AI</div>
+        <div class="logo has-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAFZklEQVR42u3dX2hWdRgH8HPaav8IhmVIkdpGA8vEIEaEuygoi4SyP0hTiLoJQulG6KINjNWVElG7iqAWKRRiXXhVFJQGIcGWmcVkAx1BkBeCN+YGdtfV70d71jmed9vnc/ns2dl5z7vvzt4fz/t7y672NdcKWKVucAkQABAAEAAQAFgt2nNfmPzyYrLe+8O8q8a/fu9pWxbn+cSB29wBQABAAEAAQABY3dqj37DmtZuS9Y0bBpP1jqI7WZ8v/471F8H+8mqmvytz/GB/9vgVnX+uv+yu5vxz/WVXzcev5vp8d+6DZP3YvivuACAAIAAgACAAkBJeBbprw4PJ+sO3v5mstxVl5gfXXC+rOU5b5m9E3T+37scbflwt9ngfGXg1Wd+7/R13ABAAEAAQABAASL/IDurMzHKwMpw6kX4n4ENDa5P1bc9tTtZ/PPprsv7Yia3J+rdDP4fOc6Go5p2J7gD4FwgEAAQABABWjfAqUFWvvmlNg0O3hvpPHj2T+cVKz/B8NTQV6s/pLHvcAUAAQABAAEAAIGIJs0A9rhqNMwsEAgACAAIAAgBBlc0Cjb7/uKvJddO5xywQCAAIAAgACACEhFeBOjKzQIM7N2Z+QEeyvpD5TCj9+hfTv6XnSXcAEAAQABAAEACIqGwWyOqE/uvZb18gEAAQABAAEAAIiu8LVPQs69UD/Sujf96+QCAAIAAgACAAEBOfBSrNAulvvj+3GukOAAIAAgACAAIAGWaB/qP/4qXztT4B63oHKjn/2SO/NfIL1De8qZnnqzQLBAIAAgACAAIAIY3NAk3vP5esDxy6u97Vg4pWe966bzLUP/LL/cn6n5emk/Xo6lBTdvcfT9YPz+yo9fkyCwQCAAIAAgACAEGNzQLlNLU6VJXxuV3J+kgxHTrO3js/Cx1//XBfsv5i/9fJ+thYf+h8RkdnQv1mgcC/QCAAIAAgANBiGpsFuufQ5mT97P4zyXrdq0NVaer4ucc7MfNosj5WzFZyPrnj2xcI/AsEAgACAAIALSa8CtRR875ATa0OReXe4TVSnK/5CWut2afG9nEyCwQCAAIAAgACANEX8UF1f0ZYbrUn5+WDzyfr24qtyfrJcmpZP2FVra602vlE+zvMAoEAgACAAIAAQExj+wJVtdqTk1vtqWo2pqrdoeNPmFmgojALBAIAAgACAAIAS3gRH7RQVDMLlFP3ak/dszHvzj2drFf1TrHc+V84Mlvr48rtJj0x3MwsUGfR7Q4AAgACAAIAAgAR8VmgsppZoNy+PdF3ci2X2Zjlcvyo3GeQ1b9rtFkgEAAQABAAEAAIaWwWKNdf92pPrn9d70CynvvE9vz1aeb4fcObkvXd/ccb+sWqeRaotC8QCAAIAAgACAAEX6xnTE3kXn131/rqvtX6x+d2LevjH57ZsUKfL7NAIAAgACAAIAAQEp4Fmq95Fki//sX0mwUCAQABAAEAAYCgxvYF2nPhvZa6EB+vfyV0/lZjmu43CwQCAAIAAgACACGN7Qv0yelTLXYhYuf/9pafkvU3Tj+gfwn90evfYRYIBAAEAAQABABiyq72NddSX/ho5x/Jb/j0m4PJ+veXP6zk1b1+/Yvpf+qWA8n69qFnkvWXvrjDHQAEAAQABAAEgNWt5T4jTL/+xfTbFwgEAAQABAAEAILi+wIV1ewLpF///+u3LxAIAAgACAAIAISEV4E+P/t6sv7CvTcm6/PZfV26Y/1Frv9q5vhdsf4i2F/Z+a/Q65M7n7Ka6zM++WyyfmzfFXcAEAAQABAAEABICe8L9NfsZVeNlrW27+Zk3b5AIAAgACAAIACsetlVIHAHAAEAAQABAAGAFeQfkCeEk7GxLkkAAAAASUVORK5CYII=" alt="Multi-IA"></div>
         <div class="brand-text">
           <h1 id="headerTitle">Multi-IA Studio</h1>
           <div class="status-pill" id="statusPill">CloudNexaPro • claude-opus-5</div>
@@ -1347,6 +1381,7 @@ aside.drawer.open{transform:translateX(0)}
           <option value="crimson-ops">🔴 Crimson Hacker</option>
           <option value="synthwave">🌆 Synthwave 84</option>
         </select>
+        <button class="btn" id="pwaInstallBtn" type="button" title="Instalar como App (PWA)" aria-label="Instalar App PWA">📲 App</button>
         <button class="btn" id="openGhModalBtn" type="button">GitHub</button>
         <button class="btn icon" id="themeBtn" type="button" title="Alternar claro/escuro" aria-label="Alternar tema">◐</button>
         <button class="btn" id="openCfgBtn" type="button">⚙ Config</button>
@@ -1631,6 +1666,48 @@ aside.drawer.open{transform:translateX(0)}
         </div>
         <div class="status-msg" id="explorerStatus"></div>
         <div class="explorer-list" id="explorerList"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Modal Instalar PWA & Ícone -->
+  <div class="modal" id="pwaModal" role="dialog" aria-modal="true" aria-labelledby="pwaModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="pwaModalTitle">📲 Instalar App (PWA)</h2>
+        <button class="btn icon" id="closePwaModalBtn" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="pwa-hero">
+          <img class="pwa-icon-preview" id="pwaIconPreview" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAFZklEQVR42u3dX2hWdRgH8HPaav8IhmVIkdpGA8vEIEaEuygoi4SyP0hTiLoJQulG6KINjNWVElG7iqAWKRRiXXhVFJQGIcGWmcVkAx1BkBeCN+YGdtfV70d71jmed9vnc/ns2dl5z7vvzt4fz/t7y672NdcKWKVucAkQABAAEAAQAFgt2nNfmPzyYrLe+8O8q8a/fu9pWxbn+cSB29wBQABAAEAAQABY3dqj37DmtZuS9Y0bBpP1jqI7WZ8v/471F8H+8mqmvytz/GB/9vgVnX+uv+yu5vxz/WVXzcev5vp8d+6DZP3YvivuACAAIAAgACAAkBJeBbprw4PJ+sO3v5mstxVl5gfXXC+rOU5b5m9E3T+37scbflwt9ngfGXg1Wd+7/R13ABAAEAAQABAASL/IDurMzHKwMpw6kX4n4ENDa5P1bc9tTtZ/PPprsv7Yia3J+rdDP4fOc6Go5p2J7gD4FwgEAAQABABWjfAqUFWvvmlNg0O3hvpPHj2T+cVKz/B8NTQV6s/pLHvcAUAAQABAAEAAIGIJs0A9rhqNMwsEAgACAAIAAgBBlc0Cjb7/uKvJddO5xywQCAAIAAgACACEhFeBOjKzQIM7N2Z+QEeyvpD5TCj9+hfTv6XnSXcAEAAQABAAEACIqGwWyOqE/uvZb18gEAAQABAAEAAIiu8LVPQs69UD/Sujf96+QCAAIAAgACAAEBOfBSrNAulvvj+3GukOAAIAAgACAAIAGWaB/qP/4qXztT4B63oHKjn/2SO/NfIL1De8qZnnqzQLBAIAAgACAAIAIY3NAk3vP5esDxy6u97Vg4pWe966bzLUP/LL/cn6n5emk/Xo6lBTdvcfT9YPz+yo9fkyCwQCAAIAAgACAEGNzQLlNLU6VJXxuV3J+kgxHTrO3js/Cx1//XBfsv5i/9fJ+thYf+h8RkdnQv1mgcC/QCAAIAAgANBiGpsFuufQ5mT97P4zyXrdq0NVaer4ucc7MfNosj5WzFZyPrnj2xcI/AsEAgACAAIALSa8CtRR875ATa0OReXe4TVSnK/5CWut2afG9nEyCwQCAAIAAgACANEX8UF1f0ZYbrUn5+WDzyfr24qtyfrJcmpZP2FVra602vlE+zvMAoEAgACAAIAAQExj+wJVtdqTk1vtqWo2pqrdoeNPmFmgojALBAIAAgACAAIAS3gRH7RQVDMLlFP3ak/dszHvzj2drFf1TrHc+V84Mlvr48rtJj0x3MwsUGfR7Q4AAgACAAIAAgAR8VmgsppZoNy+PdF3ci2X2Zjlcvyo3GeQ1b9rtFkgEAAQABAAEAAIaWwWKNdf92pPrn9d70CynvvE9vz1aeb4fcObkvXd/ccb+sWqeRaotC8QCAAIAAgACAAEX6xnTE3kXn131/rqvtX6x+d2LevjH57ZsUKfL7NAIAAgACAAIAAQEp4Fmq95Fki//sX0mwUCAQABAAEAAYCgxvYF2nPhvZa6EB+vfyV0/lZjmu43CwQCAAIAAgACACGN7Qv0yelTLXYhYuf/9pafkvU3Tj+gfwn90evfYRYIBAAEAAQABABiyq72NddSX/ho5x/Jb/j0m4PJ+veXP6zk1b1+/Yvpf+qWA8n69qFnkvWXvrjDHQAEAAQABAAEgNWt5T4jTL/+xfTbFwgEAAQABAAEAILi+wIV1ewLpF///+u3LxAIAAgACAAIAISEV4E+P/t6sv7CvTcm6/PZfV26Y/1Frv9q5vhdsf4i2F/Z+a/Q65M7n7Ka6zM++WyyfmzfFXcAEAAQABAAEABICe8L9NfsZVeNlrW27+Zk3b5AIAAgACAAIACsetlVIHAHAAEAAQABAAGAFeQfkCeEk7GxLkkAAAAASUVORK5CYII=" alt="Ícone Multi-IA Studio">
+          <div>
+            <strong style="font:700 13px var(--font-pixel);color:var(--accent-hover);display:block;margin-bottom:4px">Multi-IA Studio</strong>
+            <p class="hint">Instale na tela inicial do tablet/celular para abrir em <strong>tela cheia sem barra do navegador</strong>, com ícone pixelado próprio.</p>
+          </div>
+        </div>
+
+        <div class="pwa-checks" id="pwaChecks"></div>
+
+        <div class="row">
+          <button class="btn primary" id="pwaNativeTriggerBtn" type="button">📲 Instalar App agora</button>
+          <button class="btn" id="pwaDownloadBundleBtn" type="button">📦 Baixar arquivos PWA (.zip)</button>
+        </div>
+
+        <div class="section">
+          <h3>Como instalar no Chrome (Android / Tablet)</h3>
+          <p class="hint">1. Suba os arquivos do pacote PWA (<strong>index.html, manifest.json, sw.js, icon-192.png, icon-512.png</strong>) na raiz do seu repositório GitHub Pages.<br>
+          2. Abra o link do GitHub Pages direto no Chrome.<br>
+          3. Clique em <strong>📲 Instalar App agora</strong> acima — ou toque nos três pontinhos (<strong>⋮</strong>) do Chrome → <strong>Adicionar à tela inicial / Instalar aplicativo</strong>.</p>
+        </div>
+
+        <div class="status-msg" id="pwaModalStatus"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn sm" id="pwaDlManifestBtn" type="button">⬇ manifest.json</button>
+        <button class="btn sm" id="pwaDlSwBtn" type="button">⬇ sw.js</button>
+        <button class="btn sm" id="pwaDlIconBtn" type="button">⬇ icon-512.png</button>
+        <button class="btn primary" id="pwaOkCloseBtn" type="button">Fechar</button>
       </div>
     </div>
   </div>
@@ -2304,10 +2381,28 @@ aside.drawer.open{transform:translateX(0)}
   const STORE_SKIN = 'multi_ia_studio_skin_v7';
   const VALID_SKINS = ['royal-purple','termux-matrix','cyber-cyan','obsidian-gold','crimson-ops','synthwave'];
 
+  const SKIN_THEME_COLORS = {
+    'royal-purple': { dark: '#180933', light: '#f2e6ff' },
+    'termux-matrix': { dark: '#04140a', light: '#dcfce7' },
+    'cyber-cyan': { dark: '#041122', light: '#e0f2fe' },
+    'obsidian-gold': { dark: '#171106', light: '#fef3c7' },
+    'crimson-ops': { dark: '#1a050c', light: '#ffe4e6' },
+    'synthwave': { dark: '#1d0838', light: '#fce7f3' }
+  };
+
+  function syncMetaThemeColor() {
+    const mode = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    const skin = document.documentElement.getAttribute('data-skin') || 'royal-purple';
+    const col = SKIN_THEME_COLORS[skin]?.[mode] || '#180933';
+    const meta = $('metaThemeColor');
+    if (meta) meta.setAttribute('content', col);
+  }
+
   function applyTheme(t) {
     const mode = t || 'dark';
     document.documentElement.setAttribute('data-theme', mode);
     try { localStorage.setItem(STORE_THEME, mode); } catch {}
+    syncMetaThemeColor();
   }
   function applySkin(s) {
     const skin = VALID_SKINS.includes(s) ? s : 'royal-purple';
@@ -2318,6 +2413,7 @@ aside.drawer.open{transform:translateX(0)}
       btn.classList.toggle('active', btn.dataset.skinPick === skin);
     });
     try { localStorage.setItem(STORE_SKIN, skin); } catch {}
+    syncMetaThemeColor();
   }
 
   applyTheme((() => { try { return localStorage.getItem(STORE_THEME) || 'dark'; } catch { return 'dark'; } })());
@@ -2338,6 +2434,7 @@ aside.drawer.open{transform:translateX(0)}
     $('ghModal').classList.remove('open');
     $('explorerModal').classList.remove('open');
     $('previewModal').classList.remove('open');
+    $('pwaModal').classList.remove('open');
     $('backdrop').classList.remove('show');
   }
   $('openSideBtn').addEventListener('click', () => { closeOverlays(); $('sidebar').classList.add('open'); $('backdrop').classList.add('show'); });
@@ -2640,6 +2737,7 @@ aside.drawer.open{transform:translateX(0)}
       : ('API Key — ' + provLabel);
 
     updatePuterBar();
+    initPwaSupport();
     renderConnectorBar();
   }
 
@@ -4704,6 +4802,180 @@ aside.drawer.open{transform:translateX(0)}
       setExportStatus('Gist criado: ' + data.html_url, 'ok');
     } catch (err) { setExportStatus('Erro: ' + err.message, 'err'); }
   });
+
+
+  // =========================================================================
+  // PWA: INSTALL PROMPT, SERVICE WORKER, DYNAMIC FALLBACK MANIFEST & BUNDLE
+  // =========================================================================
+  const PWA_ICON_192_B64 = "iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAFZklEQVR42u3dX2hWdRgH8HPaav8IhmVIkdpGA8vEIEaEuygoi4SyP0hTiLoJQulG6KINjNWVElG7iqAWKRRiXXhVFJQGIcGWmcVkAx1BkBeCN+YGdtfV70d71jmed9vnc/ns2dl5z7vvzt4fz/t7y672NdcKWKVucAkQABAAEAAQAFgt2nNfmPzyYrLe+8O8q8a/fu9pWxbn+cSB29wBQABAAEAAQABY3dqj37DmtZuS9Y0bBpP1jqI7WZ8v/471F8H+8mqmvytz/GB/9vgVnX+uv+yu5vxz/WVXzcev5vp8d+6DZP3YvivuACAAIAAgACAAkBJeBbprw4PJ+sO3v5mstxVl5gfXXC+rOU5b5m9E3T+37scbflwt9ngfGXg1Wd+7/R13ABAAEAAQABAASL/IDurMzHKwMpw6kX4n4ENDa5P1bc9tTtZ/PPprsv7Yia3J+rdDP4fOc6Go5p2J7gD4FwgEAAQABABWjfAqUFWvvmlNg0O3hvpPHj2T+cVKz/B8NTQV6s/pLHvcAUAAQABAAEAAIGIJs0A9rhqNMwsEAgACAAIAAgBBlc0Cjb7/uKvJddO5xywQCAAIAAgACACEhFeBOjKzQIM7N2Z+QEeyvpD5TCj9+hfTv6XnSXcAEAAQABAAEACIqGwWyOqE/uvZb18gEAAQABAAEAAIiu8LVPQs69UD/Sujf96+QCAAIAAgACAAEBOfBSrNAulvvj+3GukOAAIAAgACAAIAGWaB/qP/4qXztT4B63oHKjn/2SO/NfIL1De8qZnnqzQLBAIAAgACAAIAIY3NAk3vP5esDxy6u97Vg4pWe966bzLUP/LL/cn6n5emk/Xo6lBTdvcfT9YPz+yo9fkyCwQCAAIAAgACAEGNzQLlNLU6VJXxuV3J+kgxHTrO3js/Cx1//XBfsv5i/9fJ+thYf+h8RkdnQv1mgcC/QCAAIAAgANBiGpsFuufQ5mT97P4zyXrdq0NVaer4ucc7MfNosj5WzFZyPrnj2xcI/AsEAgACAAIALSa8CtRR875ATa0OReXe4TVSnK/5CWut2afG9nEyCwQCAAIAAgACANEX8UF1f0ZYbrUn5+WDzyfr24qtyfrJcmpZP2FVra602vlE+zvMAoEAgACAAIAAQExj+wJVtdqTk1vtqWo2pqrdoeNPmFmgojALBAIAAgACAAIAS3gRH7RQVDMLlFP3ak/dszHvzj2drFf1TrHc+V84Mlvr48rtJj0x3MwsUGfR7Q4AAgACAAIAAgAR8VmgsppZoNy+PdF3ci2X2Zjlcvyo3GeQ1b9rtFkgEAAQABAAEAAIaWwWKNdf92pPrn9d70CynvvE9vz1aeb4fcObkvXd/ccb+sWqeRaotC8QCAAIAAgACAAEX6xnTE3kXn131/rqvtX6x+d2LevjH57ZsUKfL7NAIAAgACAAIAAQEp4Fmq95Fki//sX0mwUCAQABAAEAAYCgxvYF2nPhvZa6EB+vfyV0/lZjmu43CwQCAAIAAgACACGN7Qv0yelTLXYhYuf/9pafkvU3Tj+gfwn90evfYRYIBAAEAAQABABiyq72NddSX/ho5x/Jb/j0m4PJ+veXP6zk1b1+/Yvpf+qWA8n69qFnkvWXvrjDHQAEAAQABAAEgNWt5T4jTL/+xfTbFwgEAAQABAAEAILi+wIV1ewLpF///+u3LxAIAAgACAAIAISEV4E+P/t6sv7CvTcm6/PZfV26Y/1Frv9q5vhdsf4i2F/Z+a/Q65M7n7Ka6zM++WyyfmzfFXcAEAAQABAAEABICe8L9NfsZVeNlrW27+Zk3b5AIAAgACAAIACsetlVIHAHAAEAAQABAAGAFeQfkCeEk7GxLkkAAAAASUVORK5CYII=";
+  const PWA_ICON_512_B64 = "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";
+  const PWA_MANIFEST_JSON = "{\n  \"name\": \"Multi-IA Studio\",\n  \"short_name\": \"Multi-IA\",\n  \"description\": \"Chat Multi-IA com GitHub Universal, Skins Pixeladas e Gerador de Arquivos\",\n  \"start_url\": \"./\",\n  \"scope\": \"./\",\n  \"display\": \"standalone\",\n  \"orientation\": \"any\",\n  \"background_color\": \"#090412\",\n  \"theme_color\": \"#180933\",\n  \"icons\": [\n    {\n      \"src\": \"./icon-192.png\",\n      \"sizes\": \"192x192\",\n      \"type\": \"image/png\",\n      \"purpose\": \"any maskable\"\n    },\n    {\n      \"src\": \"./icon-512.png\",\n      \"sizes\": \"512x512\",\n      \"type\": \"image/png\",\n      \"purpose\": \"any maskable\"\n    }\n  ]\n}\n";
+  const PWA_SW_JS = "const CACHE_NAME = 'multi-ia-studio-v8';\nconst SHELL_ASSETS = [\n  './',\n  './index.html',\n  './manifest.json',\n  './icon-192.png',\n  './icon-512.png'\n];\n\nself.addEventListener('install', event => {\n  event.waitUntil(\n    caches.open(CACHE_NAME)\n      .then(cache => cache.addAll(SHELL_ASSETS).catch(() => {}))\n      .then(() => self.skipWaiting())\n  );\n});\n\nself.addEventListener('activate', event => {\n  event.waitUntil(\n    caches.keys()\n      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))\n      .then(() => self.clients.claim())\n  );\n});\n\nself.addEventListener('fetch', event => {\n  const req = event.request;\n  if (req.method !== 'GET') return;\n\n  const url = new URL(req.url);\n  // Nunca intercepta APIs externas (Claude, OpenRouter, DeepSeek, GitHub, Puter, Google Fonts)\n  if (url.origin !== self.location.origin) return;\n\n  // Network-first para HTML/navega\u00e7\u00e3o (sempre pega a vers\u00e3o nova no GitHub Pages)\n  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {\n    event.respondWith(\n      fetch(req)\n        .then(res => {\n          if (res && res.ok) {\n            const clone = res.clone();\n            caches.open(CACHE_NAME).then(c => c.put(req, clone)).catch(() => {});\n          }\n          return res;\n        })\n        .catch(() => caches.match(req).then(m => m || caches.match('./index.html')))\n    );\n    return;\n  }\n\n  // Cache-first com atualiza\u00e7\u00e3o em segundo plano para \u00edcones e manifest\n  event.respondWith(\n    caches.match(req).then(cached => {\n      const networkFetch = fetch(req).then(res => {\n        if (res && res.ok) {\n          const clone = res.clone();\n          caches.open(CACHE_NAME).then(c => c.put(req, clone)).catch(() => {});\n        }\n        return res;\n      }).catch(() => cached);\n      return cached || networkFetch;\n    })\n  );\n});\n";
+
+  let deferredInstallPrompt = null;
+  const pwaState = {
+    httpsOk: location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1',
+    standalone: window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true,
+    manifestOk: false,
+    swOk: false
+  };
+
+  function updatePwaButtons() {
+    const btn = $('pwaInstallBtn');
+    const trig = $('pwaNativeTriggerBtn');
+    if (pwaState.standalone) {
+      btn.textContent = '✓ App';
+      btn.classList.remove('pwa-ready');
+      if (trig) { trig.textContent = '✓ App já instalado (Modo Tela Cheia)'; trig.disabled = true; }
+    } else if (deferredInstallPrompt) {
+      btn.textContent = '📲 Instalar';
+      btn.classList.add('pwa-ready');
+      if (trig) { trig.textContent = '📲 Instalar App agora'; trig.disabled = false; }
+    } else {
+      btn.textContent = '📲 App';
+      btn.classList.remove('pwa-ready');
+      if (trig) { trig.textContent = '📲 Instalar (use menu ⋮ do Chrome se não abrir)'; trig.disabled = false; }
+    }
+  }
+
+  function renderPwaChecks() {
+    const box = $('pwaChecks');
+    if (!box) return;
+    const row = (label, ok, okTxt, failTxt, warnOnly = false) =>
+      '<div class="pwa-check-row"><span>' + escapeHtml(label) + '</span>' +
+      '<span class="pwa-tag ' + (ok ? 'ok' : (warnOnly ? 'warn' : 'err')) + '">' + escapeHtml(ok ? okTxt : failTxt) + '</span></div>';
+
+    box.innerHTML =
+      row('Origem segura (HTTPS / GitHub Pages)', pwaState.httpsOk, 'OK', 'ABRIR NO GITHUB PAGES') +
+      row('manifest.json no servidor', pwaState.manifestOk, 'ATIVO', 'FALLBACK EMBUTIDO', true) +
+      row('Service Worker (sw.js)', pwaState.swOk, 'REGISTRADO', 'SUBIR sw.js', true) +
+      row('Prompt nativo de instalação', !!deferredInstallPrompt, 'PRONTO', pwaState.standalone ? 'INSTALADO' : 'USE MENU ⋮', true) +
+      row('Modo App (Tela cheia)', pwaState.standalone, 'ATIVO', 'NAVEGADOR', true);
+  }
+
+  function openPwaModal() {
+    renderPwaChecks();
+    updatePwaButtons();
+    closeOverlays();
+    $('pwaModal').classList.add('open');
+    $('backdrop').classList.add('show');
+  }
+
+  async function triggerNativeInstall() {
+    const st = $('pwaModalStatus');
+    if (deferredInstallPrompt) {
+      try {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice?.outcome === 'accepted') {
+          st.textContent = 'Instalação iniciada! O ícone aparecerá na sua tela inicial.';
+          st.className = 'status-msg ok';
+          deferredInstallPrompt = null;
+          updatePwaButtons();
+          renderPwaChecks();
+        } else {
+          st.textContent = 'Instalação cancelada. Você pode tentar novamente quando quiser.';
+          st.className = 'status-msg';
+        }
+      } catch (err) {
+        st.textContent = 'Erro ao abrir prompt: ' + err.message;
+        st.className = 'status-msg err';
+      }
+      return;
+    }
+    st.textContent = 'O Chrome ainda não liberou o botão automático nesta aba. Toque nos três pontinhos (⋮) do Chrome → "Adicionar à tela inicial" ou "Instalar aplicativo". Se ainda não subiu manifest.json e sw.js, baixe o pacote PWA (.zip) abaixo e envie para a raiz do repositório.';
+    st.className = 'status-msg';
+  }
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    updatePwaButtons();
+    renderPwaChecks();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    pwaState.standalone = true;
+    updatePwaButtons();
+    renderPwaChecks();
+  });
+
+  $('pwaInstallBtn').addEventListener('click', () => {
+    if (deferredInstallPrompt && !pwaState.standalone) triggerNativeInstall();
+    else openPwaModal();
+  });
+  $('pwaNativeTriggerBtn').addEventListener('click', triggerNativeInstall);
+  $('closePwaModalBtn').addEventListener('click', closeOverlays);
+  $('pwaOkCloseBtn').addEventListener('click', closeOverlays);
+
+  $('pwaDlManifestBtn').addEventListener('click', () => {
+    triggerDownload(new Blob([PWA_MANIFEST_JSON], { type: 'application/manifest+json;charset=utf-8' }), 'manifest.json');
+  });
+  $('pwaDlSwBtn').addEventListener('click', () => {
+    triggerDownload(new Blob([PWA_SW_JS], { type: 'application/javascript;charset=utf-8' }), 'sw.js');
+  });
+  $('pwaDlIconBtn').addEventListener('click', () => {
+    triggerDownload(new Blob([base64ToUint8(PWA_ICON_512_B64)], { type: 'image/png' }), 'icon-512.png');
+  });
+  $('pwaDownloadBundleBtn').addEventListener('click', () => {
+    const enc = new TextEncoder();
+    const zipBytes = createZipUint8Array([
+      { name: 'manifest.json', data: enc.encode(PWA_MANIFEST_JSON) },
+      { name: 'sw.js', data: enc.encode(PWA_SW_JS) },
+      { name: 'icon-192.png', data: base64ToUint8(PWA_ICON_192_B64) },
+      { name: 'icon-512.png', data: base64ToUint8(PWA_ICON_512_B64) }
+    ]);
+    triggerDownload(new Blob([zipBytes], { type: 'application/zip' }), 'pwa-arquivos-github.zip');
+    const st = $('pwaModalStatus');
+    st.textContent = 'Baixado pwa-arquivos-github.zip! Extraia e envie os 4 arquivos para a mesma pasta do index.html no GitHub.';
+    st.className = 'status-msg ok';
+  });
+
+  async function initPwaSupport() {
+    updatePwaButtons();
+    if (!pwaState.httpsOk) return;
+    // Verifica se manifest.json existe no servidor; caso contrário injeta manifest dinâmico com ícones embutidos
+    try {
+      const mRes = await fetch('./manifest.json', { cache: 'no-store' });
+      if (mRes.ok) {
+        pwaState.manifestOk = true;
+      } else {
+        throw new Error('no manifest');
+      }
+    } catch {
+      try {
+        const dynManifest = {
+          name: 'Multi-IA Studio',
+          short_name: 'Multi-IA',
+          start_url: location.href,
+          display: 'standalone',
+          background_color: '#090412',
+          theme_color: '#180933',
+          icons: [
+            { src: 'data:image/png;base64,' + PWA_ICON_192_B64, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: 'data:image/png;base64,' + PWA_ICON_512_B64, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const blobUrl = URL.createObjectURL(new Blob([JSON.stringify(dynManifest)], { type: 'application/manifest+json' }));
+        const link = $('pwaManifestLink');
+        if (link) link.href = blobUrl;
+      } catch {}
+    }
+
+    // Registra sw.js se estiver presente no servidor
+    if ('serviceWorker' in navigator) {
+      try {
+        const swCheck = await fetch('./sw.js', { cache: 'no-store' });
+        if (swCheck.ok) {
+          await navigator.serviceWorker.register('./sw.js');
+          pwaState.swOk = true;
+        }
+      } catch {}
+    }
+    renderPwaChecks();
+    updatePwaButtons();
+  }
 
   // Init
   loadCfgToUI();
