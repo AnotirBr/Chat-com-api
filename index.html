@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Multi-IA Studio — CloudNexaPro, OpenRouter, DeepSeek &amp; GitHub</title>
+<title>Multi-IA Studio — GitHub Universal, Arquivos &amp; APIs</title>
 <script src="https://js.puter.com/v2/" defer></script>
 <style>
 :root{
@@ -121,7 +121,7 @@ header.topbar{
 .quick-model{max-width:255px}
 .top-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 
-/* Puter bar (shown only when Puter provider active) */
+/* Puter bar */
 .puter-bar{
   display:none;padding:7px 14px;background:var(--surface-2);border-bottom:1px solid var(--line);
   align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;
@@ -138,7 +138,7 @@ header.topbar{
   max-width:920px;width:100%;margin:0 auto;
 }
 .empty{
-  margin:auto;text-align:center;color:var(--muted);max-width:540px;padding:24px;
+  margin:auto;text-align:center;color:var(--muted);max-width:560px;padding:24px;
   background:var(--surface);border:1px solid var(--line);border-radius:18px;
 }
 .empty h2{margin:0 0 8px;font-size:18px;color:var(--ink)}
@@ -287,6 +287,7 @@ details.thinking-card summary{padding:6px 10px;cursor:pointer;font-weight:600;co
 }
 .pill.gh{border-color:rgba(59,130,246,.45);background:var(--accent-soft);color:var(--ink)}
 .pill.gh.write{border-color:rgba(74,222,128,.45);background:var(--ok-bg)}
+.pill.gh-file{border-color:rgba(139,92,246,.45);background:rgba(139,92,246,.16)}
 .pill.files-on{border-color:rgba(74,222,128,.35);background:var(--ok-bg);font-size:11.5px}
 .pill img.mini-thumb{width:20px;height:20px;border-radius:4px;object-fit:cover}
 .pill button{border:0;background:transparent;color:var(--muted);padding:0 2px;font-size:14px;line-height:1}
@@ -325,17 +326,17 @@ aside.drawer.open{transform:translateX(0)}
 .check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);cursor:pointer}
 .check input{width:auto;margin:0}
 .hint{font-size:12px;color:var(--muted);margin:0;line-height:1.4}
-.status-msg{font-size:12.5px;min-height:18px}
+.status-msg{font-size:12.5px;min-height:18px;white-space:pre-wrap}
 .status-msg.ok{color:var(--ok)}
 .status-msg.err{color:var(--err)}
 
-/* Modals (GitHub & Preview) */
+/* Modals (GitHub, Explorer & Preview) */
 .modal{
   display:none;position:fixed;inset:0;z-index:60;align-items:center;justify-content:center;padding:16px;
 }
 .modal.open{display:flex}
 .modal-card{
-  width:min(520px,100%);max-height:90dvh;overflow-y:auto;
+  width:min(540px,100%);max-height:90dvh;overflow-y:auto;
   background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
   display:flex;flex-direction:column;
 }
@@ -344,15 +345,29 @@ aside.drawer.open{transform:translateX(0)}
 .modal-head h2{margin:0;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .modal-body{padding:14px 16px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;overflow-y:auto}
 .modal-body.nopad{padding:0;overflow:hidden}
-.modal-foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.modal-foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .preview-frame{width:100%;height:100%;border:0;background:#ffffff;flex:1}
 .preview-img-wrap{flex:1;display:grid;place-items:center;padding:16px;overflow:auto;background:#0a0d14}
 .preview-img-wrap img{max-width:100%;max-height:100%;border-radius:8px}
-.repo-picker{max-height:150px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg);display:none;flex-direction:column}
+.repo-picker{max-height:160px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg);display:none;flex-direction:column}
 .repo-picker.show{display:flex}
 .repo-opt{padding:7px 10px;font-size:13px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;justify-content:space-between;gap:8px}
 .repo-opt:last-child{border-bottom:0}
 .repo-opt:hover{background:var(--surface-2)}
+
+/* Repo File Explorer */
+.explorer-list{
+  flex:1;min-height:200px;max-height:48dvh;overflow-y:auto;border:1px solid var(--line);
+  border-radius:10px;background:var(--bg);display:flex;flex-direction:column;
+}
+.exp-row{
+  display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line);
+  font-size:13px;
+}
+.exp-row:last-child{border-bottom:0}
+.exp-row:hover{background:var(--surface-2)}
+.exp-path{flex:1;min-width:0;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+.exp-size{color:var(--muted);font-size:11.5px;white-space:nowrap}
 
 .only-mobile{display:none}
 @media (max-width:940px){
@@ -418,7 +433,7 @@ aside.drawer.open{transform:translateX(0)}
       </div>
     </header>
 
-    <!-- Barra Puter (exibida apenas no modo Puter.js) -->
+    <!-- Barra Puter -->
     <div class="puter-bar" id="puterBar">
       <div class="puter-status">
         <span class="dot" id="puterDot"></span>
@@ -441,7 +456,7 @@ aside.drawer.open{transform:translateX(0)}
           <input type="file" id="fileAttachInput" multiple style="display:none">
           <button class="btn icon" id="attachImgBtn" type="button" title="Enviar imagem (PNG, JPG, WEBP, GIF)" aria-label="Enviar imagem">🖼️</button>
           <button class="btn icon" id="attachFileBtn" type="button" title="Enviar arquivos (HTML, ZIP, PDF, JS, JSON, etc.)" aria-label="Enviar arquivo">📎</button>
-          <textarea id="promptInput" rows="1" placeholder="Digite sua mensagem, cole prints ou peça arquivos (.html, .png, .jpg, .zip)..." aria-label="Mensagem"></textarea>
+          <textarea id="promptInput" rows="1" placeholder="Digite sua mensagem, mencione um arquivo do GitHub ou peça arquivos (.html, .png, .jpg, .zip)..." aria-label="Mensagem"></textarea>
           <button class="btn primary send-btn" id="sendBtn" type="submit">Enviar</button>
           <button class="btn danger send-btn" id="stopBtn" type="button" style="display:none">Parar</button>
         </form>
@@ -534,7 +549,15 @@ aside.drawer.open{transform:translateX(0)}
       </div>
 
       <div class="section">
-        <h3>Arquivos, Ferramentas &amp; Parâmetros</h3>
+        <h3>Acesso Universal GitHub &amp; Arquivos</h3>
+        <label class="check">
+          <input id="universalAgentMode" type="checkbox" checked>
+          Modo Agente Universal (permite Puter.js, modelos :free e DeepSeek R1 acessarem o GitHub e gerarem arquivos mesmo sem tool calling nativo)
+        </label>
+        <label class="check">
+          <input id="ghAutoInject" type="checkbox" checked>
+          Auto-injetar mapa do repositório e pré-carregar arquivos mencionados na mensagem
+        </label>
         <label class="check">
           <input id="fileToolsEnabled" type="checkbox" checked>
           Permitir que a IA gere arquivos baixáveis (.html, .png, .jpg, .zip, .svg, .js, .csv)
@@ -588,17 +611,17 @@ aside.drawer.open{transform:translateX(0)}
   <div class="modal" id="ghModal" role="dialog" aria-modal="true" aria-labelledby="ghModalTitle">
     <div class="modal-card">
       <div class="modal-head">
-        <h2 id="ghModalTitle">Conector GitHub</h2>
+        <h2 id="ghModalTitle">Conector GitHub Universal</h2>
         <button class="btn icon" id="closeGhModalBtn" type="button" aria-label="Fechar">✕</button>
       </div>
       <div class="modal-body">
-        <p class="hint">Conecte seu repositório para que qualquer IA com suporte a ferramentas consiga <strong>listar arquivos, mapear estrutura, buscar trechos, ler arquivos gigantes (600 KB+) por partes</strong> e opcionalmente <strong>aplicar commits</strong>.</p>
+        <p class="hint">Agora funciona com <strong>TODAS as IAs</strong> (CloudNexaPro, OpenRouter :free, DeepSeek, GitHub Models e Puter.js). O próprio navegador busca o repositório, envia o mapa de arquivos, lê arquivos mencionados e executa comandos <code>read_file</code> / <code>search_file</code> automaticamente.</p>
         <div class="field">
-          <label for="ghToken">GitHub Token (PAT) — opcional para públicos, obrigatório para privados/commits</label>
+          <label for="ghToken">GitHub Token (PAT) — obrigatório para repositórios PRIVADOS ou commits; recomendado para públicos</label>
           <input id="ghToken" type="password" autocomplete="off" placeholder="ghp_... ou github_pat_...">
           <div class="row">
             <button class="btn sm" id="loadReposBtn" type="button">Listar meus repositórios</button>
-            <button class="btn sm" id="testRepoBtn" type="button">Testar conexão</button>
+            <button class="btn sm" id="testRepoBtn" type="button">Testar e carregar arquivos</button>
           </div>
         </div>
         <div class="repo-picker" id="repoPicker"></div>
@@ -608,13 +631,13 @@ aside.drawer.open{transform:translateX(0)}
             <input id="ghRepo" type="text" placeholder="Ex: AnotirBr/Idlegame">
           </div>
           <div class="field" style="flex:1">
-            <label for="ghBranch">Branch</label>
+            <label for="ghBranch">Branch (vazio = padrão)</label>
             <input id="ghBranch" type="text" value="main" placeholder="main">
           </div>
         </div>
         <label class="check">
           <input id="ghToolsEnabled" type="checkbox" checked>
-          Ativar ferramentas automáticas do GitHub (read_file, search_file, outline, list_files)
+          Liberar acesso da IA ao repositório (list_files, outline, search_file, read_file + modo universal)
         </label>
         <label class="check">
           <input id="ghAllowWrite" type="checkbox">
@@ -628,7 +651,29 @@ aside.drawer.open{transform:translateX(0)}
       </div>
       <div class="modal-foot">
         <button class="btn danger" id="disconnectGhBtn" type="button">Desconectar</button>
-        <button class="btn primary" id="connectGhBtn" type="button">Conectar repositório</button>
+        <button class="btn primary" id="connectGhBtn" type="button">Conectar e validar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Explorador de Arquivos do Repositório GitHub -->
+  <div class="modal" id="explorerModal" role="dialog" aria-modal="true" aria-labelledby="explorerTitle">
+    <div class="modal-card wide" style="height:auto;max-height:88dvh">
+      <div class="modal-head">
+        <h2 id="explorerTitle">📁 Arquivos do Repositório</h2>
+        <div class="row" style="flex:0 0 auto">
+          <button class="btn sm" id="refreshTreeBtn" type="button">🔄 Atualizar lista</button>
+          <button class="btn icon" id="closeExplorerBtn" type="button" aria-label="Fechar">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p class="hint">Clique em <strong>+ Anexar na mensagem</strong> para enviar o arquivo direto do GitHub para qualquer IA (mesmo modelos gratuitos que não usam ferramentas). Arquivos grandes (> 35 KB) podem ser anexados por faixa de linhas ou mapa estrutural.</p>
+        <div class="row">
+          <input id="explorerSearch" type="search" placeholder="Filtrar arquivos (ex: index.html, .js, css)..." style="flex:2">
+          <input id="explorerRange" type="text" placeholder="Linhas opcional (ex: 1-400)" style="flex:1">
+        </div>
+        <div class="status-msg" id="explorerStatus"></div>
+        <div class="explorer-list" id="explorerList"></div>
       </div>
     </div>
   </div>
@@ -652,13 +697,12 @@ aside.drawer.open{transform:translateX(0)}
 (() => {
   const $ = id => document.getElementById(id);
 
-  const STORE_CFG = 'multi_ia_studio_cfg_v4';
-  const STORE_CHATS = 'multi_ia_studio_chats_v4';
-  const STORE_THEME = 'multi_ia_studio_theme_v4';
-  const STORE_KEYS = 'multi_ia_studio_keys_v4';
-  const STORE_GH_TOKEN = 'multi_ia_studio_gh_token_v4';
+  const STORE_CFG = 'multi_ia_studio_cfg_v5';
+  const STORE_CHATS = 'multi_ia_studio_chats_v5';
+  const STORE_THEME = 'multi_ia_studio_theme_v5';
+  const STORE_KEYS = 'multi_ia_studio_keys_v5';
+  const STORE_GH_TOKEN = 'multi_ia_studio_gh_token_v5';
 
-  // Labels amigáveis para os modelos populares
   const MODEL_LABELS = {
     'claude-opus-5': 'Claude Opus 5',
     'claude-sonnet-5-5': 'Claude Sonnet 5.5',
@@ -708,24 +752,11 @@ aside.drawer.open{transform:translateX(0)}
       browserAccess: false,
       defaultModel: 'claude-opus-5',
       models: [
-        'claude-opus-5',
-        'claude-sonnet-5-5',
-        'claude-opus-5-5',
-        'claude-haiku-5-5',
-        'claude-sonnet-4-5',
-        'claude-opus-4-5',
-        'claude-haiku-4-5',
-        'claude-sonnet-4',
-        'claude-opus-4',
-        'claude-opus-4-1',
-        'claude-sonnet-4-20250514',
-        'claude-3-7-sonnet-latest',
-        'claude-3-7-sonnet',
-        'claude-3-5-sonnet-latest',
-        'claude-3-5-sonnet',
-        'claude-3-5-haiku-latest',
-        'anthropic/claude-sonnet-4',
-        'anthropic/claude-opus-4'
+        'claude-opus-5','claude-sonnet-5-5','claude-opus-5-5','claude-haiku-5-5',
+        'claude-sonnet-4-5','claude-opus-4-5','claude-haiku-4-5','claude-sonnet-4',
+        'claude-opus-4','claude-opus-4-1','claude-sonnet-4-20250514',
+        'claude-3-7-sonnet-latest','claude-3-7-sonnet','claude-3-5-sonnet-latest',
+        'claude-3-5-sonnet','claude-3-5-haiku-latest','anthropic/claude-sonnet-4','anthropic/claude-opus-4'
       ]
     },
     openrouter: {
@@ -735,14 +766,14 @@ aside.drawer.open{transform:translateX(0)}
       modelsUrl: 'https://openrouter.ai/api/v1/models',
       authMode: 'bearer',
       browserAccess: false,
-      defaultModel: 'deepseek/deepseek-chat',
+      defaultModel: 'meta-llama/llama-3.3-70b-instruct:free',
       models: [
-        'deepseek/deepseek-chat',
-        'deepseek/deepseek-r1',
-        'openrouter/auto',
         'meta-llama/llama-3.3-70b-instruct:free',
         'deepseek/deepseek-r1:free',
         'deepseek/deepseek-chat-v3-0324:free',
+        'deepseek/deepseek-chat',
+        'deepseek/deepseek-r1',
+        'openrouter/auto',
         'google/gemini-2.5-flash',
         'google/gemini-2.5-pro',
         'anthropic/claude-sonnet-4',
@@ -759,10 +790,7 @@ aside.drawer.open{transform:translateX(0)}
       authMode: 'bearer',
       browserAccess: false,
       defaultModel: 'deepseek-chat',
-      models: [
-        'deepseek-chat',
-        'deepseek-reasoner'
-      ]
+      models: ['deepseek-chat','deepseek-reasoner']
     },
     github_models: {
       label: 'GitHub Models',
@@ -772,13 +800,7 @@ aside.drawer.open{transform:translateX(0)}
       authMode: 'bearer',
       browserAccess: false,
       defaultModel: 'DeepSeek-V3-0324',
-      models: [
-        'DeepSeek-V3-0324',
-        'DeepSeek-R1',
-        'gpt-4.1-mini',
-        'gpt-4o',
-        'Llama-3.3-70B-Instruct'
-      ]
+      models: ['DeepSeek-V3-0324','DeepSeek-R1','gpt-4.1-mini','gpt-4o','Llama-3.3-70B-Instruct']
     },
     puter: {
       label: 'Puter.js',
@@ -789,15 +811,8 @@ aside.drawer.open{transform:translateX(0)}
       browserAccess: false,
       defaultModel: 'deepseek-chat',
       models: [
-        'deepseek-chat',
-        'deepseek-reasoner',
-        'claude-sonnet-4',
-        'claude-3-7-sonnet',
-        'claude-3-5-sonnet',
-        'claude-sonnet-4-5',
-        'gpt-4o',
-        'gpt-4.1-mini',
-        'google/gemini-2.5-flash'
+        'deepseek-chat','deepseek-reasoner','claude-sonnet-4','claude-3-7-sonnet',
+        'claude-3-5-sonnet','claude-sonnet-4-5','gpt-4o','gpt-4.1-mini','google/gemini-2.5-flash'
       ]
     },
     anthropic: {
@@ -809,14 +824,9 @@ aside.drawer.open{transform:translateX(0)}
       browserAccess: true,
       defaultModel: 'claude-sonnet-4-5',
       models: [
-        'claude-sonnet-4-5',
-        'claude-opus-4-5',
-        'claude-haiku-4-5',
-        'claude-sonnet-4-20250514',
-        'claude-opus-4-1',
-        'claude-3-7-sonnet-latest',
-        'claude-3-5-sonnet-latest',
-        'claude-3-5-haiku-latest'
+        'claude-sonnet-4-5','claude-opus-4-5','claude-haiku-4-5',
+        'claude-sonnet-4-20250514','claude-opus-4-1','claude-3-7-sonnet-latest',
+        'claude-3-5-sonnet-latest','claude-3-5-haiku-latest'
       ]
     },
     custom: {
@@ -827,20 +837,16 @@ aside.drawer.open{transform:translateX(0)}
       authMode: 'bearer',
       browserAccess: false,
       defaultModel: 'claude-opus-5',
-      models: ['claude-opus-5', 'claude-sonnet-5-5', 'deepseek-chat', 'deepseek/deepseek-chat']
+      models: ['claude-opus-5','claude-sonnet-5-5','deepseek-chat','deepseek/deepseek-chat']
     }
   };
 
   function loadJSON(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch { return fallback; }
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
   }
   function saveJSON(key, val) {
     try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
   }
-
   function makeDefaultModelsMap() {
     const map = {};
     for (const k of Object.keys(PROVIDER_PRESETS)) map[k] = [...PROVIDER_PRESETS[k].models];
@@ -860,6 +866,8 @@ aside.drawer.open{transform:translateX(0)}
     temperature: 0.5,
     maxToolRounds: 15,
     linesPerRead: 350,
+    universalAgentMode: true,
+    ghAutoInject: true,
     fileToolsEnabled: true,
     stripBase64: true,
     systemPrompt: '',
@@ -873,7 +881,10 @@ aside.drawer.open{transform:translateX(0)}
     ghFolder: 'conversas'
   };
 
-  const savedCfg = loadJSON(STORE_CFG, null);
+  const savedCfg = loadJSON(STORE_CFG, null)
+    || loadJSON('multi_ia_studio_cfg_v4', null)
+    || loadJSON('ds_studio_cfg_v3', null)
+    || loadJSON('claude_studio_cfg_v2', null);
   let cfg = savedCfg ? { ...DEFAULT_CFG, ...savedCfg } : { ...DEFAULT_CFG };
   if (!cfg.modelsByProvider) cfg.modelsByProvider = makeDefaultModelsMap();
   for (const k of Object.keys(PROVIDER_PRESETS)) {
@@ -883,42 +894,24 @@ aside.drawer.open{transform:translateX(0)}
   }
   if (!PROVIDER_PRESETS[cfg.provider]) cfg.provider = 'cloudnexa';
 
-  // Migra dados GitHub das versões anteriores se for primeira abertura da v4
-  if (!savedCfg) {
-    const prev = loadJSON('ds_studio_cfg_v3', null) || loadJSON('claude_studio_cfg_v2', null);
-    if (prev) {
-      if (prev.ghRepo) cfg.ghRepo = prev.ghRepo;
-      if (prev.ghBranch) cfg.ghBranch = prev.ghBranch;
-      if (prev.ghConnected) cfg.ghConnected = prev.ghConnected;
-      if (prev.ghFolder) cfg.ghFolder = prev.ghFolder;
-    }
-    try {
-      const orModel = localStorage.getItem('or_model');
-      if (orModel && !cfg.modelsByProvider.openrouter.includes(orModel)) {
-        cfg.modelsByProvider.openrouter.unshift(orModel);
-      }
-    } catch {}
-  }
-
-  let chats = loadJSON(STORE_CHATS, []);
+  let chats = loadJSON(STORE_CHATS, loadJSON('multi_ia_studio_chats_v4', []));
   let activeChatId = chats[0]?.id || null;
   let pendingAttachments = [];
   let controller = null;
   let currentPreviewFile = null;
 
-  const repoFileCache = new Map();
-  const uploadedTextVault = new Map();
-  const runtimeBlobs = new Map();
+  // Session caches
+  const repoFileCache = new Map();     // repo@branch:path -> { text, sha, rawSize }
+  const repoTreeCache = new Map();     // repo@branch -> [{ path, type, size }]
+  const uploadedTextVault = new Map(); // key -> { name, text, source }
+  const runtimeBlobs = new Map();      // id -> { blob, url, filename, mime, size, kind, zipEntries }
 
-  // API Keys per provider (com migração automática de v1/v2/v3, or_key e my_api_key)
   function loadKeyMap() {
     let map = {};
-    try {
-      const s = sessionStorage.getItem(STORE_KEYS);
-      const l = localStorage.getItem(STORE_KEYS);
-      const v3 = localStorage.getItem('ds_studio_keys_v3');
-      map = { ...(v3 ? JSON.parse(v3) : {}), ...(l ? JSON.parse(l) : {}), ...(s ? JSON.parse(s) : {}) };
-    } catch {}
+    for (const k of ['ds_studio_keys_v3', 'multi_ia_studio_keys_v4', STORE_KEYS]) {
+      try { const l = localStorage.getItem(k); if (l) map = { ...map, ...JSON.parse(l) }; } catch {}
+      try { const s = sessionStorage.getItem(k); if (s) map = { ...map, ...JSON.parse(s) }; } catch {}
+    }
     try {
       const orKey = localStorage.getItem('or_key');
       if (orKey && !map.openrouter) map.openrouter = orKey;
@@ -930,7 +923,6 @@ aside.drawer.open{transform:translateX(0)}
     } catch {}
     return map;
   }
-
   let keyMap = loadKeyMap();
 
   function getActiveApiKey() {
@@ -951,11 +943,14 @@ aside.drawer.open{transform:translateX(0)}
   }
 
   function getGhToken() {
-    try {
-      return (cfg.persistKey ? localStorage.getItem(STORE_GH_TOKEN) : sessionStorage.getItem(STORE_GH_TOKEN))
-        || sessionStorage.getItem(STORE_GH_TOKEN) || localStorage.getItem(STORE_GH_TOKEN)
-        || localStorage.getItem('ds_studio_gh_token_v3') || localStorage.getItem('claude_studio_gh_token_v2') || '';
-    } catch { return ''; }
+    const keys = [STORE_GH_TOKEN, 'multi_ia_studio_gh_token_v4', 'ds_studio_gh_token_v3', 'claude_studio_gh_token_v2'];
+    for (const k of keys) {
+      try {
+        const v = (cfg.persistKey ? localStorage.getItem(k) : sessionStorage.getItem(k)) || sessionStorage.getItem(k) || localStorage.getItem(k);
+        if (v) return v.trim();
+      } catch {}
+    }
+    return '';
   }
   function setGhToken(val) {
     const v = (val || '').trim();
@@ -981,17 +976,16 @@ aside.drawer.open{transform:translateX(0)}
     if (explicit) return explicit;
     const ext = getExt(filename);
     const map = {
-      html: 'text/html;charset=utf-8', htm: 'text/html;charset=utf-8',
-      css: 'text/css;charset=utf-8', js: 'application/javascript;charset=utf-8',
-      mjs: 'application/javascript;charset=utf-8', ts: 'text/typescript;charset=utf-8',
-      json: 'application/json;charset=utf-8', xml: 'application/xml;charset=utf-8',
-      svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
-      webp: 'image/webp', gif: 'image/gif', zip: 'application/zip',
-      pdf: 'application/pdf', csv: 'text/csv;charset=utf-8',
-      md: 'text/markdown;charset=utf-8', txt: 'text/plain;charset=utf-8',
-      py: 'text/x-python;charset=utf-8', sql: 'application/sql;charset=utf-8',
-      sh: 'text/x-shellscript;charset=utf-8', bat: 'text/plain;charset=utf-8',
-      yaml: 'text/yaml;charset=utf-8', yml: 'text/yaml;charset=utf-8'
+      html:'text/html;charset=utf-8', htm:'text/html;charset=utf-8', css:'text/css;charset=utf-8',
+      js:'application/javascript;charset=utf-8', mjs:'application/javascript;charset=utf-8',
+      ts:'text/typescript;charset=utf-8', json:'application/json;charset=utf-8',
+      xml:'application/xml;charset=utf-8', svg:'image/svg+xml', png:'image/png',
+      jpg:'image/jpeg', jpeg:'image/jpeg', webp:'image/webp', gif:'image/gif',
+      zip:'application/zip', pdf:'application/pdf', csv:'text/csv;charset=utf-8',
+      md:'text/markdown;charset=utf-8', txt:'text/plain;charset=utf-8',
+      py:'text/x-python;charset=utf-8', sql:'application/sql;charset=utf-8',
+      sh:'text/x-shellscript;charset=utf-8', bat:'text/plain;charset=utf-8',
+      yaml:'text/yaml;charset=utf-8', yml:'text/yaml;charset=utf-8'
     };
     return map[ext] || 'application/octet-stream';
   }
@@ -1029,9 +1023,9 @@ aside.drawer.open{transform:translateX(0)}
               const keep = (a.data || '').length < 180000;
               return keep ? a : { kind: a.kind, name: a.name, mediaType: a.mediaType, size: a.size, stripped: true };
             }
-            if (a.kind === 'text') {
+            if (a.kind === 'text' || a.kind === 'gh_file') {
               const keep = (a.text || '').length < 60000;
-              return keep ? a : { kind: 'text', name: a.name, size: a.size, vaultKey: a.vaultKey, text: (a.text || '').slice(0, 4000) + '\n...[conteúdo completo mantido na sessão]' };
+              return keep ? a : { kind: a.kind, name: a.name, ghPath: a.ghPath, size: a.size, vaultKey: a.vaultKey, text: (a.text || '').slice(0, 4000) + '\n...[conteúdo completo mantido na sessão]' };
             }
             return a;
           });
@@ -1091,41 +1085,23 @@ aside.drawer.open{transform:translateX(0)}
       const lh = new Uint8Array(30 + nameBytes.length);
       const lv = new DataView(lh.buffer);
       lv.setUint32(0, 0x04034b50, true);
-      lv.setUint16(4, 20, true);
-      lv.setUint16(6, 0x0800, true);
-      lv.setUint16(8, 0, true);
-      lv.setUint16(10, dosTime, true);
-      lv.setUint16(12, dosDate, true);
-      lv.setUint32(14, crc, true);
-      lv.setUint32(18, size, true);
-      lv.setUint32(22, size, true);
-      lv.setUint16(26, nameBytes.length, true);
-      lv.setUint16(28, 0, true);
+      lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true); lv.setUint16(8, 0, true);
+      lv.setUint16(10, dosTime, true); lv.setUint16(12, dosDate, true);
+      lv.setUint32(14, crc, true); lv.setUint32(18, size, true); lv.setUint32(22, size, true);
+      lv.setUint16(26, nameBytes.length, true); lv.setUint16(28, 0, true);
       lh.set(nameBytes, 30);
       localParts.push(lh, data);
 
       const ch = new Uint8Array(46 + nameBytes.length);
       const cv = new DataView(ch.buffer);
       cv.setUint32(0, 0x02014b50, true);
-      cv.setUint16(4, 20, true);
-      cv.setUint16(6, 20, true);
-      cv.setUint16(8, 0x0800, true);
-      cv.setUint16(10, 0, true);
-      cv.setUint16(12, dosTime, true);
-      cv.setUint16(14, dosDate, true);
-      cv.setUint32(16, crc, true);
-      cv.setUint32(20, size, true);
-      cv.setUint32(24, size, true);
+      cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true); cv.setUint16(12, dosTime, true); cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true); cv.setUint32(20, size, true); cv.setUint32(24, size, true);
       cv.setUint16(28, nameBytes.length, true);
-      cv.setUint16(30, 0, true);
-      cv.setUint16(32, 0, true);
-      cv.setUint16(34, 0, true);
-      cv.setUint16(36, 0, true);
-      cv.setUint32(38, 0, true);
       cv.setUint32(42, offset, true);
       ch.set(nameBytes, 46);
       centralParts.push(ch);
-
       offset += lh.length + data.length;
     }
 
@@ -1133,13 +1109,8 @@ aside.drawer.open{transform:translateX(0)}
     const eocd = new Uint8Array(22);
     const ev = new DataView(eocd.buffer);
     ev.setUint32(0, 0x06054b50, true);
-    ev.setUint16(4, 0, true);
-    ev.setUint16(6, 0, true);
-    ev.setUint16(8, entries.length, true);
-    ev.setUint16(10, entries.length, true);
-    ev.setUint32(12, centralSize, true);
-    ev.setUint32(16, offset, true);
-    ev.setUint16(20, 0, true);
+    ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true);
 
     const out = new Uint8Array(offset + centralSize + eocd.length);
     let pos = 0;
@@ -1150,13 +1121,10 @@ aside.drawer.open{transform:translateX(0)}
   }
 
   async function inflateRaw(bytes) {
-    if (typeof DecompressionStream === 'undefined') {
-      throw new Error('Navegador sem DecompressionStream para descompactar DEFLATE.');
-    }
+    if (typeof DecompressionStream === 'undefined') throw new Error('Navegador sem DecompressionStream.');
     const ds = new DecompressionStream('deflate-raw');
     const writer = ds.writable.getWriter();
-    writer.write(bytes);
-    writer.close();
+    writer.write(bytes); writer.close();
     return new Uint8Array(await new Response(ds.readable).arrayBuffer());
   }
 
@@ -1168,7 +1136,7 @@ aside.drawer.open{transform:translateX(0)}
     for (let i = bytes.length - 22; i >= minPos; i--) {
       if (view.getUint32(i, true) === 0x06054b50) { eocdPos = i; break; }
     }
-    if (eocdPos === -1) throw new Error('Arquivo ZIP inválido ou corrompido.');
+    if (eocdPos === -1) throw new Error('Arquivo ZIP inválido.');
 
     const totalEntries = view.getUint16(eocdPos + 10, true);
     const cdOffset = view.getUint32(eocdPos + 16, true);
@@ -1211,9 +1179,7 @@ aside.drawer.open{transform:translateX(0)}
   function uint8ToBase64(bytes) {
     let bin = '';
     const chunk = 0x8000;
-    for (let i = 0; i < bytes.length; i += chunk) {
-      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-    }
+    for (let i = 0; i < bytes.length; i += chunk) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
     return btoa(bin);
   }
   function base64ToUint8(b64) {
@@ -1248,8 +1214,7 @@ aside.drawer.open{transform:translateX(0)}
       let h = img.naturalHeight || img.height;
       if (w > maxDim || h > maxDim) {
         const ratio = Math.min(maxDim / w, maxDim / h);
-        w = Math.round(w * ratio);
-        h = Math.round(h * ratio);
+        w = Math.round(w * ratio); h = Math.round(h * ratio);
       }
       const canvas = document.createElement('canvas');
       canvas.width = w; canvas.height = h;
@@ -1258,9 +1223,7 @@ aside.drawer.open{transform:translateX(0)}
       const dataUrl = canvas.toDataURL(outMime, 0.9);
       const b64 = dataUrl.split(',')[1] || '';
       return { mediaType: outMime, data: b64, dataUrl, size: Math.round(b64.length * 0.75) };
-    } finally {
-      URL.revokeObjectURL(bmpUrl);
-    }
+    } finally { URL.revokeObjectURL(bmpUrl); }
   }
 
   async function renderSvgToRasterBlob(svgText, width, height, format, background, quality) {
@@ -1284,17 +1247,12 @@ aside.drawer.open{transform:translateX(0)}
       const canvas = document.createElement('canvas');
       canvas.width = w; canvas.height = h;
       const ctx = canvas.getContext('2d');
-      if (background || mime === 'image/jpeg') {
-        ctx.fillStyle = background || '#ffffff';
-        ctx.fillRect(0, 0, w, h);
-      }
+      if (background || mime === 'image/jpeg') { ctx.fillStyle = background || '#ffffff'; ctx.fillRect(0, 0, w, h); }
       ctx.drawImage(img, 0, 0, w, h);
       const blob = await new Promise(resolve => canvas.toBlob(resolve, mime, q));
       if (!blob) throw new Error('Falha ao exportar imagem pelo Canvas.');
       return { blob, mime };
-    } finally {
-      URL.revokeObjectURL(url);
-    }
+    } finally { URL.revokeObjectURL(url); }
   }
 
   async function renderCanvasCodeToBlob(canvasCode, width, height, format, background, quality) {
@@ -1307,10 +1265,7 @@ aside.drawer.open{transform:translateX(0)}
     const canvas = document.createElement('canvas');
     canvas.width = w; canvas.height = h;
     const ctx = canvas.getContext('2d');
-    if (background || mime === 'image/jpeg') {
-      ctx.fillStyle = background || '#ffffff';
-      ctx.fillRect(0, 0, w, h);
-    }
+    if (background || mime === 'image/jpeg') { ctx.fillStyle = background || '#ffffff'; ctx.fillRect(0, 0, w, h); }
     const drawFn = new Function('ctx', 'width', 'height', 'canvas', String(canvasCode || ''));
     drawFn(ctx, w, h, canvas);
     const blob = await new Promise(resolve => canvas.toBlob(resolve, mime, q));
@@ -1347,11 +1302,8 @@ aside.drawer.open{transform:translateX(0)}
     const isUrl = typeof blobOrUrl === 'string';
     const url = isUrl ? blobOrUrl : URL.createObjectURL(blobOrUrl);
     const a = document.createElement('a');
-    a.href = url;
-    a.download = filename || 'arquivo';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    a.href = url; a.download = filename || 'arquivo';
+    document.body.appendChild(a); a.click(); a.remove();
     if (!isUrl) setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
 
@@ -1366,16 +1318,13 @@ aside.drawer.open{transform:translateX(0)}
       const wrap = document.createElement('div');
       wrap.className = 'preview-img-wrap';
       const img = document.createElement('img');
-      img.src = entry.url;
-      img.alt = entry.filename;
-      wrap.appendChild(img);
-      body.appendChild(wrap);
+      img.src = entry.url; img.alt = entry.filename;
+      wrap.appendChild(img); body.appendChild(wrap);
     } else if (entry.kind === 'html') {
       const iframe = document.createElement('iframe');
       iframe.className = 'preview-frame';
       iframe.setAttribute('sandbox', 'allow-scripts allow-forms allow-modals allow-popups');
-      iframe.src = entry.url;
-      body.appendChild(iframe);
+      iframe.src = entry.url; body.appendChild(iframe);
     } else {
       entry.blob.text().then(txt => {
         const pre = document.createElement('pre');
@@ -1384,7 +1333,6 @@ aside.drawer.open{transform:translateX(0)}
         body.appendChild(pre);
       });
     }
-
     closeOverlays();
     $('previewModal').classList.add('open');
     $('backdrop').classList.add('show');
@@ -1410,6 +1358,7 @@ aside.drawer.open{transform:translateX(0)}
     $('sidebar').classList.remove('open');
     $('drawer').classList.remove('open');
     $('ghModal').classList.remove('open');
+    $('explorerModal').classList.remove('open');
     $('previewModal').classList.remove('open');
     $('backdrop').classList.remove('show');
   }
@@ -1419,6 +1368,7 @@ aside.drawer.open{transform:translateX(0)}
   $('closeCfgBtn').addEventListener('click', closeOverlays);
   $('openGhModalBtn').addEventListener('click', () => { closeOverlays(); $('ghModal').classList.add('open'); $('backdrop').classList.add('show'); });
   $('closeGhModalBtn').addEventListener('click', closeOverlays);
+  $('closeExplorerBtn').addEventListener('click', closeOverlays);
   $('backdrop').addEventListener('click', closeOverlays);
 
   // Markdown Renderer (XSS-safe)
@@ -1485,19 +1435,13 @@ aside.drawer.open{transform:translateX(0)}
         closeAll();
         const headers = trimmed.replace(/^\|+|\|+$/g, '').split('|').map(c => '<th>' + renderInline(c.trim()) + '</th>').join('');
         html += '<table><thead><tr>' + headers + '</tr></thead><tbody>';
-        inTable = true;
-        i++;
-        continue;
+        inTable = true; i++; continue;
       }
       if (inTable) {
         if (trimmed.includes('|')) {
           const cols = trimmed.replace(/^\|+|\|+$/g, '').split('|').map(c => '<td>' + renderInline(c.trim()) + '</td>').join('');
-          html += '<tr>' + cols + '</tr>';
-          continue;
-        } else {
-          html += '</tbody></table>';
-          inTable = false;
-        }
+          html += '<tr>' + cols + '</tr>'; continue;
+        } else { html += '</tbody></table>'; inTable = false; }
       }
 
       if (/^---+$/.test(trimmed)) { closeAll(); html += '<hr>'; continue; }
@@ -1509,23 +1453,20 @@ aside.drawer.open{transform:translateX(0)}
         if (inUl) { html += '</ul>'; inUl = false; }
         if (inOl) { html += '</ol>'; inOl = false; }
         if (!inQuote) { html += '<blockquote>'; inQuote = true; }
-        html += '<p>' + renderInline(q[1]) + '</p>';
-        continue;
+        html += '<p>' + renderInline(q[1]) + '</p>'; continue;
       } else if (inQuote) { html += '</blockquote>'; inQuote = false; }
 
       const ul = line.match(/^\s*[-*]\s+(.+)$/);
       if (ul) {
         if (inOl) { html += '</ol>'; inOl = false; }
         if (!inUl) { html += '<ul>'; inUl = true; }
-        html += '<li>' + renderInline(ul[1]) + '</li>';
-        continue;
+        html += '<li>' + renderInline(ul[1]) + '</li>'; continue;
       }
       const ol = line.match(/^\s*\d+\.\s+(.+)$/);
       if (ol) {
         if (inUl) { html += '</ul>'; inUl = false; }
         if (!inOl) { html += '<ol>'; inOl = true; }
-        html += '<li>' + renderInline(ol[1]) + '</li>';
-        continue;
+        html += '<li>' + renderInline(ol[1]) + '</li>'; continue;
       }
       closeAll();
       html += '<p>' + renderInline(line) + '</p>';
@@ -1539,10 +1480,7 @@ aside.drawer.open{transform:translateX(0)}
   // =========================================================================
   function updatePuterBar() {
     const bar = $('puterBar');
-    if (cfg.protocol !== 'puter') {
-      bar.classList.remove('show');
-      return;
-    }
+    if (cfg.protocol !== 'puter') { bar.classList.remove('show'); return; }
     bar.classList.add('show');
     const dot = $('puterDot');
     const txt = $('puterStatusText');
@@ -1554,28 +1492,24 @@ aside.drawer.open{transform:translateX(0)}
     try {
       const signed = window.puter.auth?.isSignedIn?.();
       dot.className = signed ? 'dot ok' : 'dot';
-      txt.textContent = signed ? 'Puter.js: Conectado' : 'Puter.js: Desconectado (use Acesso Rápido ou Login)';
+      txt.textContent = signed ? 'Puter.js: Conectado (com acesso universal ao GitHub)' : 'Puter.js: Desconectado (use Acesso Rápido ou Login)';
     } catch {
-      dot.className = 'dot';
-      txt.textContent = 'Puter.js pronto';
+      dot.className = 'dot'; txt.textContent = 'Puter.js pronto';
     }
   }
 
-  // Chamada síncrona direta no gesto do clique (evita bloqueio no Chrome Android)
   $('puterLoginBtn').addEventListener('click', () => {
     if (typeof window.puter === 'undefined') return alert('SDK do Puter ainda não carregou.');
     window.puter.auth.signIn()
       .then(() => updatePuterBar())
       .catch(err => appendMessageEl({ role: 'error', content: 'Erro no login Puter: ' + (err?.msg || err?.message || JSON.stringify(err)) }));
   });
-
   $('puterTempBtn').addEventListener('click', () => {
     if (typeof window.puter === 'undefined') return alert('SDK do Puter ainda não carregou.');
     window.puter.auth.signIn({ attempt_temp_user_creation: true })
       .then(() => updatePuterBar())
       .catch(err => appendMessageEl({ role: 'error', content: 'Erro no Acesso Rápido Puter: ' + (err?.msg || err?.message || JSON.stringify(err)) }));
   });
-
   $('puterRefreshBtn').addEventListener('click', updatePuterBar);
 
   // =========================================================================
@@ -1668,14 +1602,10 @@ aside.drawer.open{transform:translateX(0)}
           const list = await window.puter.ai.listModels();
           const ids = (Array.isArray(list) ? list : []).map(x => typeof x === 'string' ? x : (x.id || x.name)).filter(Boolean);
           if (!ids.length) throw new Error('Nenhum modelo retornado pelo Puter.');
-          const merged = Array.from(new Set([...getProviderModels('puter'), ...ids.slice(0, 120)]));
-          cfg.modelsByProvider.puter = merged;
-          saveJSON(STORE_CFG, cfg);
-          renderModelSelect();
+          cfg.modelsByProvider.puter = Array.from(new Set([...getProviderModels('puter'), ...ids.slice(0, 120)]));
+          saveJSON(STORE_CFG, cfg); renderModelSelect();
           return setModelStatus(ids.length + ' modelos carregados do Puter!', 'ok');
-        } catch (err) {
-          return setModelStatus('Erro Puter listModels: ' + err.message, 'err');
-        }
+        } catch (err) { return setModelStatus('Erro Puter listModels: ' + err.message, 'err'); }
       }
       return setModelStatus('Use a lista padrão ou adicione um ID manualmente para o Puter.', 'err');
     }
@@ -1705,8 +1635,7 @@ aside.drawer.open{transform:translateX(0)}
       ids.sort((a, b) => priority(a) - priority(b) || a.localeCompare(b));
 
       const targetProv = onlyFree ? 'openrouter' : cfg.provider;
-      const merged = Array.from(new Set([...getProviderModels(targetProv), ...ids.slice(0, 150)]));
-      cfg.modelsByProvider[targetProv] = merged;
+      cfg.modelsByProvider[targetProv] = Array.from(new Set([...getProviderModels(targetProv), ...ids.slice(0, 150)]));
       if (onlyFree && cfg.provider !== 'openrouter') switchProvider('openrouter', ids[0]);
       else { saveJSON(STORE_CFG, cfg); renderModelSelect(); }
       setModelStatus(ids.length + ' modelos ' + (onlyFree ? 'gratuitos ' : '') + 'carregados!', 'ok');
@@ -1743,63 +1672,63 @@ aside.drawer.open{transform:translateX(0)}
     if (cfg.ghConnected && cfg.ghRepo) {
       const pill = document.createElement('span');
       pill.className = 'pill gh' + (cfg.ghAllowWrite ? ' write' : '');
-      const modeLabel = !cfg.ghToolsEnabled ? 'Sem tools' : (cfg.ghAllowWrite ? 'Leitura + Commit' : 'Leitura');
-      pill.innerHTML = '<span>🔗 ' + escapeHtml(cfg.ghRepo) + '@' + escapeHtml(cfg.ghBranch) + ' (' + modeLabel + ')</span>';
+      const tree = repoTreeCache.get(cfg.ghRepo + '@' + cfg.ghBranch);
+      const countTxt = tree ? (' • ' + tree.filter(x => x.type === 'blob').length + ' arqs') : '';
+      const modeLabel = !cfg.ghToolsEnabled ? 'Sem tools' : (cfg.ghAllowWrite ? 'Leitura + Commit' : 'Acesso Total');
+      pill.innerHTML = '<span>🔗 ' + escapeHtml(cfg.ghRepo) + '@' + escapeHtml(cfg.ghBranch) + ' (' + modeLabel + countTxt + ')</span>';
       const x = document.createElement('button');
-      x.type = 'button';
-      x.title = 'Desconectar repositório';
-      x.textContent = '×';
+      x.type = 'button'; x.title = 'Desconectar repositório'; x.textContent = '×';
       x.addEventListener('click', () => {
-        cfg.ghConnected = false;
-        saveJSON(STORE_CFG, cfg);
-        updateHeaderStatus();
+        cfg.ghConnected = false; saveJSON(STORE_CFG, cfg); updateHeaderStatus();
       });
       pill.appendChild(x);
       bar.appendChild(pill);
+
+      const browseBtn = document.createElement('button');
+      browseBtn.type = 'button';
+      browseBtn.className = 'btn sm';
+      browseBtn.textContent = '📁 Arquivos do Repo';
+      browseBtn.addEventListener('click', openRepoExplorer);
+      bar.appendChild(browseBtn);
     } else {
       const addGh = document.createElement('button');
       addGh.type = 'button';
-      addGh.className = 'btn sm';
+      addGh.className = 'btn sm primary';
       addGh.textContent = '+ Conectar GitHub';
       addGh.addEventListener('click', () => $('openGhModalBtn').click());
       bar.appendChild(addGh);
     }
 
-    if (cfg.fileToolsEnabled && cfg.protocol !== 'puter') {
+    if (cfg.fileToolsEnabled) {
       const ft = document.createElement('span');
       ft.className = 'pill files-on';
-      ft.textContent = '📦 Gerador: HTML • PNG • JPG • ZIP';
+      ft.textContent = '📦 HTML • PNG • JPG • ZIP';
       bar.appendChild(ft);
     }
 
     pendingAttachments.forEach((att, idx) => {
       const p = document.createElement('span');
-      p.className = 'pill';
+      p.className = 'pill' + (att.kind === 'gh_file' ? ' gh-file' : '');
       if (att.kind === 'image' && att.dataUrl) {
         const im = document.createElement('img');
-        im.className = 'mini-thumb';
-        im.src = att.dataUrl;
+        im.className = 'mini-thumb'; im.src = att.dataUrl;
         p.appendChild(im);
       }
       const sp = document.createElement('span');
-      const icon = att.kind === 'image' ? '' : att.kind === 'pdf' ? '📕 ' : att.kind === 'zip' ? '🗜️ ' : '📄 ';
-      sp.textContent = icon + att.name + ' (' + formatBytes(att.size || 0) + ')';
+      const icon = att.kind === 'image' ? '' : att.kind === 'pdf' ? '📕 ' : att.kind === 'zip' ? '🗜️ ' : att.kind === 'gh_file' ? '🐙 ' : '📄 ';
+      sp.textContent = icon + att.name + (att.size ? ' (' + formatBytes(att.size) + ')' : '');
       p.appendChild(sp);
 
       const x = document.createElement('button');
-      x.type = 'button';
-      x.textContent = '×';
-      x.addEventListener('click', () => {
-        pendingAttachments.splice(idx, 1);
-        renderConnectorBar();
-      });
+      x.type = 'button'; x.textContent = '×';
+      x.addEventListener('click', () => { pendingAttachments.splice(idx, 1); renderConnectorBar(); });
       p.appendChild(x);
       bar.appendChild(p);
     });
   }
 
   // =========================================================================
-  // FILE INPUTS: IMAGES, PDF, ZIP, CODE/TEXT + DRAG & DROP + PASTE
+  // FILE INPUTS
   // =========================================================================
   function isLikelyText(name, mime) {
     if (mime && (mime.startsWith('text/') || /json|xml|javascript|svg|sql|yaml/.test(mime))) return true;
@@ -1814,17 +1743,10 @@ aside.drawer.open{transform:translateX(0)}
         const ext = getExt(f.name);
         if (f.type.startsWith('image/') && ext !== 'svg') {
           const norm = await normalizeInputImage(f);
-          pendingAttachments.push({
-            kind: 'image', name: f.name, mediaType: norm.mediaType,
-            data: norm.data, dataUrl: norm.dataUrl, size: norm.size
-          });
+          pendingAttachments.push({ kind: 'image', name: f.name, mediaType: norm.mediaType, data: norm.data, dataUrl: norm.dataUrl, size: norm.size });
         } else if (f.type === 'application/pdf' || ext === 'pdf') {
           const ab = await f.arrayBuffer();
-          const b64 = uint8ToBase64(new Uint8Array(ab));
-          pendingAttachments.push({
-            kind: 'pdf', name: f.name, mediaType: 'application/pdf',
-            data: b64, size: f.size
-          });
+          pendingAttachments.push({ kind: 'pdf', name: f.name, mediaType: 'application/pdf', data: uint8ToBase64(new Uint8Array(ab)), size: f.size });
         } else if (ext === 'zip' || f.type === 'application/zip' || f.type === 'application/x-zip-compressed') {
           const ab = await f.arrayBuffer();
           const extracted = await readZipArchive(ab);
@@ -1834,30 +1756,19 @@ aside.drawer.open{transform:translateX(0)}
           for (const item of extracted) {
             manifest.push('- ' + item.name + ' (' + formatBytes(item.size) + ')');
             if (item.data && isLikelyText(item.name, '')) {
-              const txt = dec.decode(item.data);
               const vKey = zipVaultPrefix + item.name;
-              uploadedTextVault.set(vKey, { name: vKey, text: txt, source: f.name });
+              uploadedTextVault.set(vKey, { name: vKey, text: dec.decode(item.data), source: f.name });
             }
           }
-          pendingAttachments.push({
-            kind: 'zip', name: f.name, size: f.size,
-            fileCount: extracted.length,
-            manifest: manifest.join('\n'),
-            vaultPrefix: zipVaultPrefix
-          });
+          pendingAttachments.push({ kind: 'zip', name: f.name, size: f.size, fileCount: extracted.length, manifest: manifest.join('\n'), vaultPrefix: zipVaultPrefix });
         } else if (isLikelyText(f.name, f.type)) {
           const txt = await f.text();
           const vKey = 'upload:' + f.name;
           uploadedTextVault.set(vKey, { name: vKey, text: txt, source: f.name });
-          pendingAttachments.push({
-            kind: 'text', name: f.name, size: f.size, text: txt, vaultKey: vKey
-          });
+          pendingAttachments.push({ kind: 'text', name: f.name, size: f.size, text: txt, vaultKey: vKey });
         } else {
           const txt = f.size < 200000 ? await f.text() : '';
-          pendingAttachments.push({
-            kind: 'text', name: f.name, size: f.size,
-            text: txt || ('[Arquivo binário anexado: ' + f.name + ', ' + formatBytes(f.size) + ']')
-          });
+          pendingAttachments.push({ kind: 'text', name: f.name, size: f.size, text: txt || ('[Arquivo binário: ' + f.name + ', ' + formatBytes(f.size) + ']') });
         }
       } catch (err) {
         appendMessageEl({ role: 'error', content: 'Erro ao anexar ' + f.name + ': ' + err.message });
@@ -1897,6 +1808,8 @@ aside.drawer.open{transform:translateX(0)}
     $('authMode').value = cfg.authMode;
     $('streamMode').value = String(cfg.stream);
     $('browserAccess').checked = !!cfg.browserAccess;
+    $('universalAgentMode').checked = !!cfg.universalAgentMode;
+    $('ghAutoInject').checked = !!cfg.ghAutoInject;
     $('fileToolsEnabled').checked = !!cfg.fileToolsEnabled;
     $('stripBase64').checked = !!cfg.stripBase64;
     $('maxTokens').value = cfg.maxTokens;
@@ -1924,6 +1837,8 @@ aside.drawer.open{transform:translateX(0)}
     cfg.authMode = $('authMode').value;
     cfg.stream = $('streamMode').value === 'true';
     cfg.browserAccess = $('browserAccess').checked;
+    cfg.universalAgentMode = $('universalAgentMode').checked;
+    cfg.ghAutoInject = $('ghAutoInject').checked;
     cfg.fileToolsEnabled = $('fileToolsEnabled').checked;
     cfg.stripBase64 = $('stripBase64').checked;
     cfg.maxTokens = Math.max(256, Number($('maxTokens').value) || 16384);
@@ -1939,12 +1854,12 @@ aside.drawer.open{transform:translateX(0)}
     updateHeaderStatus();
   }
 
-  ['protocol','baseUrl','apiKey','persistKey','authMode','streamMode','browserAccess','fileToolsEnabled',
-   'stripBase64','maxTokens','temperature','maxToolRounds','linesPerRead','systemPrompt','ghFolder']
-    .forEach(id => $(id).addEventListener('change', saveCfgFromUI));
+  ['protocol','baseUrl','apiKey','persistKey','authMode','streamMode','browserAccess','universalAgentMode',
+   'ghAutoInject','fileToolsEnabled','stripBase64','maxTokens','temperature','maxToolRounds','linesPerRead',
+   'systemPrompt','ghFolder'].forEach(id => $(id).addEventListener('change', saveCfgFromUI));
 
   // =========================================================================
-  // GITHUB API + TEXT ANALYSIS HELPERS
+  // GITHUB API + DIAGNOSTICS + EXPLORER + AUTO-CONTEXT
   // =========================================================================
   function ghHeaders(extra = {}) {
     const h = { 'Accept': 'application/vnd.github+json', ...extra };
@@ -1960,6 +1875,72 @@ aside.drawer.open{transform:translateX(0)}
     });
   }
 
+  function explainGhError(status, message) {
+    const hasTok = !!getGhToken();
+    if (status === 401) return 'GitHub Token (PAT) inválido ou expirado. Gere um novo token no GitHub.';
+    if (status === 403 && /rate limit/i.test(message || '')) {
+      return 'Limite da API pública do GitHub atingido (60 req/h sem token). Cole um GitHub Token (PAT) no botão GitHub para liberar 5.000 req/h.';
+    }
+    if (status === 404 && !hasTok) {
+      return 'Repositório/branch não encontrado (404). Se o repositório for PRIVADO, cole seu GitHub Token (PAT) no botão GitHub para permitir o acesso.';
+    }
+    return (message || ('Erro GitHub HTTP ' + status));
+  }
+
+  async function ghVerifyAndResolveBranch(repo, preferredBranch) {
+    const res = await fetch('https://api.github.com/repos/' + repo, { headers: ghHeaders() });
+    const info = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(explainGhError(res.status, info.message));
+    const branch = preferredBranch || info.default_branch || 'main';
+    const bRes = await fetch('https://api.github.com/repos/' + repo + '/branches/' + encodeURIComponent(branch), { headers: ghHeaders() });
+    if (bRes.ok) return { branch, isPrivate: !!info.private, defaultBranch: info.default_branch };
+    // Fallback para default_branch do repositório
+    if (info.default_branch && info.default_branch !== branch) {
+      return { branch: info.default_branch, isPrivate: !!info.private, defaultBranch: info.default_branch };
+    }
+    const bData = await bRes.json().catch(() => ({}));
+    throw new Error(explainGhError(bRes.status, bData.message || ('Branch "' + branch + '" não encontrada')));
+  }
+
+  async function ghFetchTreeItems(repo, branch, forceRefresh = false) {
+    const key = repo + '@' + branch;
+    if (!forceRefresh && repoTreeCache.has(key)) return repoTreeCache.get(key);
+
+    const treeUrl = 'https://api.github.com/repos/' + repo + '/git/trees/' + encodeURIComponent(branch) + '?recursive=1';
+    const res = await fetch(treeUrl, { headers: ghHeaders() });
+    if (res.ok) {
+      const data = await res.json();
+      const items = (data.tree || []).filter(it => it.type === 'blob' || it.type === 'tree')
+        .map(it => ({ path: it.path, type: it.type, size: it.size || 0 }));
+      repoTreeCache.set(key, items);
+      return items;
+    }
+    const errJ = await res.json().catch(() => ({}));
+    // Fallback Contents API (raiz)
+    const cRes = await fetch('https://api.github.com/repos/' + repo + '/contents?ref=' + encodeURIComponent(branch), { headers: ghHeaders() });
+    if (cRes.ok) {
+      const arr = await cRes.json();
+      const items = (Array.isArray(arr) ? arr : []).map(it => ({
+        path: it.path, type: it.type === 'dir' ? 'tree' : 'blob', size: it.size || 0
+      }));
+      repoTreeCache.set(key, items);
+      return items;
+    }
+    throw new Error(explainGhError(res.status, errJ.message));
+  }
+
+  async function ghListTree(repo, branch, subPath = '') {
+    const cleanSub = String(subPath || '').replace(/^\/+|\/+$/g, '');
+    let items = await ghFetchTreeItems(repo, branch);
+    if (cleanSub) items = items.filter(it => it.path === cleanSub || it.path.startsWith(cleanSub + '/'));
+    const lines = items.slice(0, 400).map(it => {
+      const sizeStr = it.type === 'blob' ? ' (' + (it.size / 1024).toFixed(1) + ' KB)' : '';
+      return (it.type === 'tree' ? '[DIR]  ' : '[FILE] ') + it.path + sizeStr;
+    });
+    if (items.length > 400) lines.push('... (+' + (items.length - 400) + ' itens)');
+    return lines.join('\n') || '(Pasta vazia)';
+  }
+
   async function ghFetchFileRaw(repo, branch, path, forceRefresh = false) {
     const cleanPath = String(path || '').replace(/^\/+/, '');
     const cacheKey = repo + '@' + branch + ':' + cleanPath;
@@ -1968,7 +1949,6 @@ aside.drawer.open{transform:translateX(0)}
     const encodedPath = cleanPath.split('/').map(encodeURIComponent).join('/');
     const url = 'https://api.github.com/repos/' + repo + '/contents/' + encodedPath + '?ref=' + encodeURIComponent(branch);
     const res = await fetch(url, { headers: ghHeaders() });
-    if (res.status === 404) throw new Error('Arquivo não encontrado: ' + cleanPath);
 
     let data = null;
     if (res.ok) {
@@ -2001,40 +1981,21 @@ aside.drawer.open{transform:translateX(0)}
       }
     }
 
-    const rawUrl = 'https://raw.githubusercontent.com/' + repo + '/' + encodeURIComponent(branch) + '/' + encodedPath;
-    const rawRes = await fetch(rawUrl);
-    if (rawRes.ok) {
-      const text = await rawRes.text();
-      const entry = { text, sha: data?.sha || '', rawSize: text.length };
-      repoFileCache.set(cacheKey, entry);
-      return entry;
+    // Fallback para raw.githubusercontent.com (públicos, sem rate limit de API!)
+    if (!getGhToken() || res.status === 403) {
+      const rawUrl = 'https://raw.githubusercontent.com/' + repo + '/' + encodeURIComponent(branch) + '/' + encodedPath;
+      const rawRes = await fetch(rawUrl);
+      if (rawRes.ok) {
+        const text = await rawRes.text();
+        const entry = { text, sha: data?.sha || '', rawSize: text.length };
+        repoFileCache.set(cacheKey, entry);
+        return entry;
+      }
     }
 
-    let msg = 'Erro GitHub HTTP ' + res.status;
-    try { const errJ = await res.json(); if (errJ.message) msg = errJ.message; } catch {}
-    throw new Error(msg);
-  }
-
-  async function ghListTree(repo, branch, subPath = '') {
-    const cleanSub = String(subPath || '').replace(/^\/+|\/+$/g, '');
-    const treeUrl = 'https://api.github.com/repos/' + repo + '/git/trees/' + encodeURIComponent(branch) + '?recursive=1';
-    const res = await fetch(treeUrl, { headers: ghHeaders() });
-    if (!res.ok) {
-      const cUrl = 'https://api.github.com/repos/' + repo + '/contents/' + cleanSub + '?ref=' + encodeURIComponent(branch);
-      const cRes = await fetch(cUrl, { headers: ghHeaders() });
-      if (!cRes.ok) throw new Error('Falha ao listar arquivos (HTTP ' + cRes.status + ')');
-      const items = await cRes.json();
-      return items.map(it => it.type + '\t' + it.path + (it.size ? ' (' + (it.size / 1024).toFixed(1) + ' KB)' : '')).join('\n');
-    }
-    const data = await res.json();
-    let items = (data.tree || []).filter(it => it.type === 'blob' || it.type === 'tree');
-    if (cleanSub) items = items.filter(it => it.path.startsWith(cleanSub + '/'));
-    const lines = items.slice(0, 400).map(it => {
-      const sizeStr = it.type === 'blob' && typeof it.size === 'number' ? ' (' + (it.size / 1024).toFixed(1) + ' KB)' : '';
-      return (it.type === 'tree' ? '[DIR]  ' : '[FILE] ') + it.path + sizeStr;
-    });
-    if (items.length > 400) lines.push('... (+' + (items.length - 400) + ' itens)');
-    return lines.join('\n') || '(Pasta vazia)';
+    const errJ = await res.json().catch(() => ({}));
+    if (res.status === 404) throw new Error('Arquivo não encontrado: ' + cleanPath + (getGhToken() ? '' : ' (se o repo for privado, informe seu GitHub PAT)'));
+    throw new Error(explainGhError(res.status, errJ.message));
   }
 
   function buildFileOutline(rawText) {
@@ -2059,7 +2020,7 @@ aside.drawer.open{transform:translateX(0)}
       '- Tamanho sem Base64 gigante: ' + (cleaned.length / 1024).toFixed(1) + ' KB (blocos Base64 omitidos: ' + base64Count + ')',
       '- Marcadores encontrados (' + hits.length + '):',
       '',
-      hits.slice(0, 220).join('\n') || '(Nenhum marcador detectado; use read_file com start_line/end_line)'
+      hits.slice(0, 200).join('\n') || '(Nenhum marcador detectado; use read_file com start_line/end_line)'
     ].join('\n');
   }
 
@@ -2134,14 +2095,155 @@ aside.drawer.open{transform:translateX(0)}
       body: JSON.stringify(body)
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.message || ('Erro commit HTTP ' + res.status));
+    if (!res.ok) throw new Error(explainGhError(res.status, data.message));
 
     repoFileCache.set(repo + '@' + branch + ':' + cleanPath, { text: newContent, sha: data.content?.sha || '', rawSize: newContent.length });
     return 'Commit realizado com sucesso em ' + cleanPath + ' (SHA: ' + (data.commit?.sha || '').slice(0, 7) + ')';
   }
 
+  // Detecta arquivos do repositório citados na mensagem do usuário para auto-carregar no navegador
+  function findMentionedRepoFiles(promptText, treeItems) {
+    if (!promptText || !Array.isArray(treeItems) || !treeItems.length) return [];
+    const lowerPrompt = promptText.toLowerCase();
+    const blobs = treeItems.filter(it => it.type === 'blob');
+    const matched = [];
+
+    // 1) Correspondência por caminho exato (ex: www/jogar/index.html)
+    for (const item of blobs) {
+      const pLower = item.path.toLowerCase();
+      if (lowerPrompt.includes(pLower)) matched.push(item.path);
+    }
+
+    // 2) Correspondência por nome de arquivo com extensão (ex: index.html, style.css)
+    if (matched.length < 3) {
+      const tokens = promptText.match(/[a-zA-Z0-9_.\-\/]+\.[a-zA-Z0-9]{1,6}/g) || [];
+      for (const tok of tokens) {
+        const cleanTok = tok.replace(/^\/+/, '').toLowerCase();
+        const found = blobs.filter(b => {
+          const bp = b.path.toLowerCase();
+          return bp === cleanTok || bp.endsWith('/' + cleanTok);
+        });
+        for (const f of found.slice(0, 2)) {
+          if (!matched.includes(f.path)) matched.push(f.path);
+        }
+      }
+    }
+    return matched.slice(0, 3);
+  }
+
+  // Repo File Explorer Modal
+  function setExplorerStatus(text, cls = '') {
+    const el = $('explorerStatus');
+    el.textContent = text;
+    el.className = 'status-msg ' + cls;
+  }
+
+  function renderExplorerList() {
+    const listEl = $('explorerList');
+    const q = ($('explorerSearch').value || '').trim().toLowerCase();
+    const items = (repoTreeCache.get(cfg.ghRepo + '@' + cfg.ghBranch) || []).filter(it => it.type === 'blob');
+    const filtered = q ? items.filter(it => it.path.toLowerCase().includes(q)) : items;
+
+    listEl.innerHTML = '';
+    if (!filtered.length) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'padding:16px;text-align:center;color:var(--muted);font-size:13px';
+      empty.textContent = items.length ? 'Nenhum arquivo combina com o filtro.' : 'Nenhum arquivo carregado.';
+      listEl.appendChild(empty);
+      return;
+    }
+
+    for (const it of filtered.slice(0, 250)) {
+      const row = document.createElement('div');
+      row.className = 'exp-row';
+
+      const pathSpan = document.createElement('span');
+      pathSpan.className = 'exp-path';
+      pathSpan.textContent = it.path;
+
+      const sizeSpan = document.createElement('span');
+      sizeSpan.className = 'exp-size';
+      sizeSpan.textContent = formatBytes(it.size);
+
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'btn sm primary';
+      addBtn.textContent = '+ Anexar';
+      addBtn.addEventListener('click', async () => {
+        addBtn.disabled = true;
+        addBtn.textContent = '...';
+        try {
+          const f = await ghFetchFileRaw(cfg.ghRepo, cfg.ghBranch, it.path);
+          const rangeStr = ($('explorerRange').value || '').trim();
+          const rm = rangeStr.match(/^(\d+)\s*[-:]\s*(\d+)$/);
+          let payloadText;
+          let displayName = it.path;
+          if (rm) {
+            payloadText = buildFileSlice(f.text, Number(rm[1]), Number(rm[2]), cfg.stripBase64);
+            displayName = it.path + ' (L' + rm[1] + '-' + rm[2] + ')';
+          } else {
+            payloadText = f.text;
+          }
+          const vKey = 'gh:' + it.path;
+          uploadedTextVault.set(vKey, { name: vKey, text: f.text, source: cfg.ghRepo });
+          pendingAttachments.push({
+            kind: 'gh_file', name: displayName, ghPath: it.path,
+            size: f.rawSize, text: payloadText, vaultKey: vKey, isSlice: !!rm
+          });
+          renderConnectorBar();
+          setExplorerStatus('Anexado na mensagem: ' + displayName, 'ok');
+          addBtn.textContent = '✓ Adicionado';
+        } catch (err) {
+          setExplorerStatus('Erro ao baixar ' + it.path + ': ' + err.message, 'err');
+          addBtn.textContent = '+ Anexar';
+          addBtn.disabled = false;
+        }
+      });
+
+      row.append(pathSpan, sizeSpan, addBtn);
+      listEl.appendChild(row);
+    }
+  }
+
+  async function openRepoExplorer() {
+    if (!cfg.ghConnected || !cfg.ghRepo) return $('openGhModalBtn').click();
+    $('explorerTitle').textContent = '📁 ' + cfg.ghRepo + '@' + cfg.ghBranch;
+    closeOverlays();
+    $('explorerModal').classList.add('open');
+    $('backdrop').classList.add('show');
+
+    if (!repoTreeCache.has(cfg.ghRepo + '@' + cfg.ghBranch)) {
+      setExplorerStatus('Carregando árvore de arquivos do GitHub...');
+      try {
+        const items = await ghFetchTreeItems(cfg.ghRepo, cfg.ghBranch, true);
+        setExplorerStatus(items.filter(x => x.type === 'blob').length + ' arquivos encontrados.', 'ok');
+        renderConnectorBar();
+      } catch (err) {
+        setExplorerStatus('Erro: ' + err.message, 'err');
+      }
+    } else {
+      const n = repoTreeCache.get(cfg.ghRepo + '@' + cfg.ghBranch).filter(x => x.type === 'blob').length;
+      setExplorerStatus(n + ' arquivos prontos para anexar.', 'ok');
+    }
+    renderExplorerList();
+  }
+
+  $('explorerSearch').addEventListener('input', renderExplorerList);
+  $('refreshTreeBtn').addEventListener('click', async () => {
+    setExplorerStatus('Atualizando lista do GitHub...');
+    try {
+      const items = await ghFetchTreeItems(cfg.ghRepo, cfg.ghBranch, true);
+      repoFileCache.clear();
+      setExplorerStatus(items.filter(x => x.type === 'blob').length + ' arquivos atualizados.', 'ok');
+      renderExplorerList();
+      renderConnectorBar();
+    } catch (err) {
+      setExplorerStatus('Erro: ' + err.message, 'err');
+    }
+  });
+
   // =========================================================================
-  // UNIFIED TOOL DEFINITIONS
+  // UNIVERSAL TOOL DEFINITIONS & TEXT-BASED TOOL PARSER ([[TOOL]]...[[/TOOL]])
   // =========================================================================
   function getCanonicalTools() {
     const tools = [];
@@ -2150,56 +2252,46 @@ aside.drawer.open{transform:translateX(0)}
       tools.push(
         {
           name: 'generate_file',
-          description: 'Gera um arquivo baixável no chat (.html, .css, .js, .svg, .json, .csv, .md, .txt, .py, .sql, .xml, etc.). Use sempre que o usuário pedir um arquivo pronto para download.',
+          description: 'Gera um arquivo baixável no chat (.html, .css, .js, .svg, .json, .csv, .md, .txt, .py, .sql, .xml, etc.).',
           schema: {
             type: 'object',
             properties: {
-              filename: { type: 'string', description: 'Nome do arquivo com extensão (ex: index.html, style.css, dados.csv)' },
-              content: { type: 'string', description: 'Conteúdo completo do arquivo (UTF-8 ou base64)' },
-              mime_type: { type: 'string', description: 'MIME type opcional' },
-              encoding: { type: 'string', enum: ['utf8', 'base64'] }
+              filename: { type: 'string' }, content: { type: 'string' },
+              mime_type: { type: 'string' }, encoding: { type: 'string', enum: ['utf8', 'base64'] }
             },
             required: ['filename', 'content']
           }
         },
         {
           name: 'generate_image',
-          description: 'Gera uma imagem real baixável em .png, .jpg ou .webp e exibe a prévia no chat. Forneça markup SVG em "svg" OU código Canvas 2D em "canvas_js" (ctx, width, height, canvas).',
+          description: 'Gera imagem real baixável em .png, .jpg ou .webp usando "svg" ou "canvas_js".',
           schema: {
             type: 'object',
             properties: {
-              filename: { type: 'string', description: 'Nome do arquivo (ex: banner.png, capa.jpg, sprite.webp)' },
-              format: { type: 'string', enum: ['png', 'jpg', 'webp'] },
-              width: { type: 'integer' },
-              height: { type: 'integer' },
-              svg: { type: 'string' },
-              canvas_js: { type: 'string' },
-              background: { type: 'string' },
-              quality: { type: 'number' }
+              filename: { type: 'string' }, format: { type: 'string', enum: ['png', 'jpg', 'webp'] },
+              width: { type: 'integer' }, height: { type: 'integer' },
+              svg: { type: 'string' }, canvas_js: { type: 'string' },
+              background: { type: 'string' }, quality: { type: 'number' }
             },
             required: ['filename']
           }
         },
         {
           name: 'generate_zip',
-          description: 'Empacota múltiplos arquivos (HTML, CSS, JS, JSON, TXT e até imagens via SVG/Canvas) em um arquivo .zip real baixável.',
+          description: 'Empacota múltiplos arquivos em um .zip real baixável.',
           schema: {
             type: 'object',
             properties: {
-              filename: { type: 'string', description: 'Nome do arquivo zip (ex: projeto.zip)' },
+              filename: { type: 'string' },
               files: {
                 type: 'array',
                 items: {
                   type: 'object',
                   properties: {
-                    path: { type: 'string' },
-                    content: { type: 'string' },
+                    path: { type: 'string' }, content: { type: 'string' },
                     encoding: { type: 'string', enum: ['utf8', 'base64'] },
-                    image_svg: { type: 'string' },
-                    canvas_js: { type: 'string' },
-                    width: { type: 'integer' },
-                    height: { type: 'integer' },
-                    background: { type: 'string' }
+                    image_svg: { type: 'string' }, canvas_js: { type: 'string' },
+                    width: { type: 'integer' }, height: { type: 'integer' }, background: { type: 'string' }
                   },
                   required: ['path']
                 }
@@ -2215,7 +2307,7 @@ aside.drawer.open{transform:translateX(0)}
       tools.push(
         {
           name: 'read_uploaded_file',
-          description: 'Lê por intervalo de linhas qualquer arquivo grande ou arquivo extraído de um .zip anexado nesta sessão.',
+          description: 'Lê por intervalo de linhas qualquer arquivo anexado ou extraído de ZIP.',
           schema: {
             type: 'object',
             properties: { key: { type: 'string' }, start_line: { type: 'integer' }, end_line: { type: 'integer' } },
@@ -2224,7 +2316,7 @@ aside.drawer.open{transform:translateX(0)}
         },
         {
           name: 'search_uploaded_file',
-          description: 'Busca um termo dentro de um arquivo grande ou dentro de um .zip anexado.',
+          description: 'Busca um termo dentro de um arquivo anexado ou extraído de ZIP.',
           schema: {
             type: 'object',
             properties: { key: { type: 'string' }, query: { type: 'string' } },
@@ -2243,7 +2335,7 @@ aside.drawer.open{transform:translateX(0)}
         },
         {
           name: 'get_file_outline',
-          description: 'Mostra o mapa estrutural de um arquivo do GitHub (linhas totais, tags HTML, funções, classes e seções).',
+          description: 'Mostra o mapa estrutural de um arquivo do GitHub (linhas, tags HTML, funções, classes).',
           schema: { type: 'object', properties: { path: { type: 'string' } }, required: ['path'] }
         },
         {
@@ -2307,6 +2399,31 @@ aside.drawer.open{transform:translateX(0)}
     }));
   }
 
+  // Extrai chamadas [[TOOL]]{"name":"...","input":{...}}[[/TOOL]] geradas por qualquer IA (Puter, :free, R1, etc.)
+  function extractUniversalToolCalls(text) {
+    if (!text || !text.includes('[[TOOL]]')) return { calls: [], cleanedText: text || '' };
+    const re = /\[\[TOOL\]\]\s*([\s\S]*?)\s*\[\[\/TOOL\]\]/g;
+    const calls = [];
+    let match;
+    while ((match = re.exec(text)) !== null) {
+      let body = match[1].trim();
+      // Remove eventuais cercas de código que o modelo tenha colocado dentro da tag
+      body = body.replace(/^\x60{3}[a-zA-Z]*\s*/, '').replace(/\s*\x60{3}$/, '').trim();
+      try {
+        const parsed = JSON.parse(body);
+        if (parsed && typeof parsed.name === 'string') {
+          calls.push({
+            id: 'ut_' + uid(),
+            name: parsed.name,
+            input: parsed.input || parsed.arguments || parsed.params || {}
+          });
+        }
+      } catch {}
+    }
+    const cleanedText = text.replace(re, '').replace(/\n{3,}/g, '\n\n').trim();
+    return { calls, cleanedText };
+  }
+
   async function executeTool(name, input, botMsg) {
     if (name === 'generate_file') {
       const filename = String(input.filename || 'arquivo.txt').trim();
@@ -2322,7 +2439,7 @@ aside.drawer.open{transform:translateX(0)}
         inlineData: rawContent.length < 180000 ? rawContent : undefined,
         inlineEncoding: encoding
       });
-      return 'Arquivo "' + filename + '" (' + formatBytes(reg.size) + ', ' + mime + ') gerado e disponibilizado para download no chat.';
+      return 'Arquivo "' + filename + '" (' + formatBytes(reg.size) + ', ' + mime + ') gerado e disponibilizado para download.';
     }
 
     if (name === 'generate_image') {
@@ -2457,7 +2574,7 @@ aside.drawer.open{transform:translateX(0)}
     try {
       const res = await fetch('https://api.github.com/user/repos?sort=updated&per_page=40', { headers: ghHeaders() });
       const repos = await res.json();
-      if (!res.ok) throw new Error(repos.message || ('Erro ' + res.status));
+      if (!res.ok) throw new Error(explainGhError(res.status, repos.message));
       const picker = $('repoPicker');
       picker.innerHTML = '';
       for (const r of repos) {
@@ -2473,43 +2590,45 @@ aside.drawer.open{transform:translateX(0)}
         picker.appendChild(div);
       }
       picker.classList.add('show');
-      setGhModalStatus(repos.length + ' repositórios carregados.', 'ok');
+      setGhModalStatus(repos.length + ' repositórios carregados. Clique em um para selecionar.', 'ok');
     } catch (err) {
       setGhModalStatus('Erro: ' + err.message, 'err');
     }
   });
 
-  $('testRepoBtn').addEventListener('click', async () => {
+  async function validateAndLoadRepo(saveAndClose = false) {
     setGhToken($('ghToken').value);
     const repo = cleanRepoSlug($('ghRepo').value);
-    const branch = $('ghBranch').value.trim() || 'main';
-    if (!repo.includes('/')) return setGhModalStatus('Informe no formato usuario/repo.', 'err');
-    setGhModalStatus('Testando ' + repo + '@' + branch + '...');
-    try {
-      const res = await fetch('https://api.github.com/repos/' + repo + '/branches/' + encodeURIComponent(branch), { headers: ghHeaders() });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || ('Erro ' + res.status));
-      setGhModalStatus('Conexão OK! Último commit: ' + (data.commit?.sha || '').slice(0, 7), 'ok');
-    } catch (err) {
-      setGhModalStatus('Falha: ' + err.message, 'err');
-    }
-  });
+    const prefBranch = $('ghBranch').value.trim();
+    if (!repo.includes('/')) return setGhModalStatus('Informe no formato usuario/repo (ex: AnotirBr/Idlegame).', 'err');
 
-  $('connectGhBtn').addEventListener('click', () => {
-    const repo = cleanRepoSlug($('ghRepo').value);
-    if (!repo.includes('/')) return setGhModalStatus('Informe no formato usuario/repo.', 'err');
-    setGhToken($('ghToken').value);
-    cfg.ghRepo = repo;
-    cfg.ghBranch = $('ghBranch').value.trim() || 'main';
-    cfg.ghToolsEnabled = $('ghToolsEnabled').checked;
-    cfg.ghAllowWrite = $('ghAllowWrite').checked;
-    cfg.ghConfirmWrite = $('ghConfirmWrite').checked;
-    cfg.ghConnected = true;
-    repoFileCache.clear();
-    saveJSON(STORE_CFG, cfg);
-    updateHeaderStatus();
-    closeOverlays();
-  });
+    setGhModalStatus('Validando acesso e carregando árvore de arquivos de ' + repo + '...');
+    try {
+      const verified = await ghVerifyAndResolveBranch(repo, prefBranch);
+      $('ghBranch').value = verified.branch;
+      const items = await ghFetchTreeItems(repo, verified.branch, true);
+      const fileCount = items.filter(x => x.type === 'blob').length;
+      setGhModalStatus('Conectado com sucesso! Branch: ' + verified.branch + ' • ' + fileCount + ' arquivos prontos para todas as IAs.', 'ok');
+
+      if (saveAndClose) {
+        cfg.ghRepo = repo;
+        cfg.ghBranch = verified.branch;
+        cfg.ghToolsEnabled = $('ghToolsEnabled').checked;
+        cfg.ghAllowWrite = $('ghAllowWrite').checked;
+        cfg.ghConfirmWrite = $('ghConfirmWrite').checked;
+        cfg.ghConnected = true;
+        repoFileCache.clear();
+        saveJSON(STORE_CFG, cfg);
+        updateHeaderStatus();
+        setTimeout(closeOverlays, 350);
+      }
+    } catch (err) {
+      setGhModalStatus('Falha ao acessar GitHub: ' + err.message, 'err');
+    }
+  }
+
+  $('testRepoBtn').addEventListener('click', () => validateAndLoadRepo(false));
+  $('connectGhBtn').addEventListener('click', () => validateAndLoadRepo(true));
 
   $('disconnectGhBtn').addEventListener('click', () => {
     cfg.ghConnected = false;
@@ -2559,15 +2678,12 @@ aside.drawer.open{transform:translateX(0)}
       title.textContent = c.title || 'Nova conversa';
       const del = document.createElement('button');
       del.className = 'chat-del';
-      del.type = 'button';
-      del.textContent = '×';
+      del.type = 'button'; del.textContent = '×';
       del.addEventListener('click', e => { e.stopPropagation(); deleteChat(c.id); });
       item.append(title, del);
       item.addEventListener('click', () => {
         activeChatId = c.id;
-        renderChatList();
-        renderMessages();
-        closeOverlays();
+        renderChatList(); renderMessages(); closeOverlays();
       });
       list.appendChild(item);
     }
@@ -2583,17 +2699,17 @@ aside.drawer.open{transform:translateX(0)}
       const empty = document.createElement('div');
       empty.className = 'empty';
       empty.innerHTML =
-        '<h2>Multi-IA Studio</h2>' +
-        '<p>Alterne entre sua API <strong>CloudNexaPro (Claude)</strong>, <strong>OpenRouter</strong> (DeepSeek, Llama Grátis, Gemini, Auto), <strong>DeepSeek Direto</strong>, <strong>GitHub Models</strong> e <strong>Puter.js</strong> no mesmo chat.</p>' +
+        '<h2>Multi-IA Studio + GitHub Universal</h2>' +
+        '<p>Conecte seu repositório uma vez e <strong>todas as IAs</strong> (CloudNexaPro, OpenRouter :free, DeepSeek, GitHub Models e Puter.js) conseguem ler arquivos, buscar bugs e gerar arquivos baixáveis.</p>' +
         '<div class="empty-grid">' +
-        '<div class="mini-card" data-jump="cloudnexa|claude-opus-5"><strong>CloudNexaPro</strong><span>Todos os modelos Claude (Opus/Sonnet/Haiku)</span></div>' +
+        '<div class="mini-card" data-jump="cloudnexa|claude-opus-5"><strong>CloudNexaPro</strong><span>Todos os modelos Claude</span></div>' +
         '<div class="mini-card" data-jump="openrouter|meta-llama/llama-3.3-70b-instruct:free"><strong>Llama 3.3 70B</strong><span>OpenRouter • Grátis (:free)</span></div>' +
-        '<div class="mini-card" data-jump="openrouter|deepseek/deepseek-r1"><strong>DeepSeek R1</strong><span>OpenRouter • Raciocínio</span></div>' +
-        '<div class="mini-card" data-jump="openrouter|google/gemini-2.5-flash"><strong>Gemini 2.5 Flash</strong><span>OpenRouter • Rápido + Visão</span></div>' +
+        '<div class="mini-card" data-jump="github_models|DeepSeek-V3-0324"><strong>DeepSeek V3</strong><span>GitHub Models • Grátis</span></div>' +
+        '<div class="mini-card" data-jump="puter|deepseek-chat"><strong>Puter.js</strong><span>Sem Key + GitHub Universal</span></div>' +
         '</div>' +
         '<div class="empty-actions">' +
-        '<button class="btn primary" type="button" id="emptyCfgBtn">⚙ Colar API Key</button>' +
-        '<button class="btn" type="button" id="emptyGhBtn">Conectar GitHub</button>' +
+        '<button class="btn primary" type="button" id="emptyGhBtn">🔗 Conectar GitHub</button>' +
+        '<button class="btn" type="button" id="emptyCfgBtn">⚙ API Key / Config</button>' +
         '</div>';
       box.appendChild(empty);
       empty.querySelectorAll('.mini-card').forEach(card => {
@@ -2608,8 +2724,7 @@ aside.drawer.open{transform:translateX(0)}
     }
 
     chat.messages.forEach((m, idx) => {
-      const isLastBot = m.role === 'assistant' && idx === chat.messages.length - 1;
-      appendMessageEl(m, isLastBot);
+      appendMessageEl(m, m.role === 'assistant' && idx === chat.messages.length - 1);
     });
     box.scrollTop = box.scrollHeight;
   }
@@ -2642,22 +2757,19 @@ aside.drawer.open{transform:translateX(0)}
       if (resolved) {
         if (gf.kind !== 'zip') {
           const prevBtn = document.createElement('button');
-          prevBtn.type = 'button';
-          prevBtn.className = 'btn sm';
+          prevBtn.type = 'button'; prevBtn.className = 'btn sm';
           prevBtn.textContent = gf.kind === 'html' ? '👁 Testar HTML' : '👁 Visualizar';
           prevBtn.addEventListener('click', () => openPreview(resolved));
           actions.appendChild(prevBtn);
         }
         const dlBtn = document.createElement('button');
-        dlBtn.type = 'button';
-        dlBtn.className = 'btn sm primary';
+        dlBtn.type = 'button'; dlBtn.className = 'btn sm primary';
         dlBtn.textContent = '⬇ Baixar .' + getExt(gf.filename);
         dlBtn.addEventListener('click', () => triggerDownload(resolved.url, resolved.filename));
         actions.appendChild(dlBtn);
       } else {
         const exp = document.createElement('span');
-        exp.className = 'hint';
-        exp.textContent = '(Arquivo grande: regenere para baixar novamente)';
+        exp.className = 'hint'; exp.textContent = '(Arquivo grande: regenere para baixar novamente)';
         actions.appendChild(exp);
       }
 
@@ -2668,12 +2780,9 @@ aside.drawer.open{transform:translateX(0)}
         const prev = document.createElement('div');
         prev.className = 'gen-img-preview';
         const img = document.createElement('img');
-        img.src = resolved.url;
-        img.alt = gf.filename;
-        img.style.cursor = 'pointer';
+        img.src = resolved.url; img.alt = gf.filename; img.style.cursor = 'pointer';
         img.addEventListener('click', () => openPreview(resolved));
-        prev.appendChild(img);
-        card.appendChild(prev);
+        prev.appendChild(img); card.appendChild(prev);
       }
 
       if (gf.kind === 'zip' && Array.isArray(gf.zipEntries) && gf.zipEntries.length) {
@@ -2682,7 +2791,6 @@ aside.drawer.open{transform:translateX(0)}
         list.textContent = 'Conteúdo do ZIP (' + gf.zipEntries.length + '):\n' + gf.zipEntries.join('\n');
         card.appendChild(list);
       }
-
       wrap.appendChild(card);
     }
     container.appendChild(wrap);
@@ -2706,8 +2814,10 @@ aside.drawer.open{transform:translateX(0)}
       }
       html += '</div>';
     }
+    // Esconde tags [[TOOL]] incompletas durante streaming
+    const displayContent = (m.content || '').replace(/\[\[TOOL\]\][\s\S]*?(\[\[\/TOOL\]\]|$)/g, '').trim();
     const placeholder = (m.toolLogs?.length || m.generatedFiles?.length || m.thinking) ? '' : 'Gerando...';
-    html += '<div class="md">' + renderMarkdown(m.content || placeholder) + '</div>';
+    html += '<div class="md">' + renderMarkdown(displayContent || placeholder) + '</div>';
     bubble.innerHTML = html;
     renderGeneratedFilesSection(bubble, m.generatedFiles);
   }
@@ -2743,7 +2853,7 @@ aside.drawer.open{transform:translateX(0)}
           } else {
             const sp = document.createElement('span');
             sp.className = 'attach-chip';
-            const ic = a.kind === 'image' ? '🖼️ ' : a.kind === 'pdf' ? '📕 ' : a.kind === 'zip' ? '🗜️ ' : '📄 ';
+            const ic = a.kind === 'image' ? '🖼️ ' : a.kind === 'pdf' ? '📕 ' : a.kind === 'zip' ? '🗜️ ' : a.kind === 'gh_file' ? '🐙 ' : '📄 ';
             sp.textContent = ic + a.name + (a.size ? ' (' + formatBytes(a.size) + ')' : '');
             attBox.appendChild(sp);
           }
@@ -2764,23 +2874,15 @@ aside.drawer.open{transform:translateX(0)}
       meta.className = 'msg-meta';
 
       const copyBtn = document.createElement('button');
-      copyBtn.className = 'meta-btn';
-      copyBtn.type = 'button';
-      copyBtn.textContent = 'Copiar';
+      copyBtn.className = 'meta-btn'; copyBtn.type = 'button'; copyBtn.textContent = 'Copiar';
       copyBtn.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(m.content || '');
-          copyBtn.textContent = 'Copiado!';
-          setTimeout(() => copyBtn.textContent = 'Copiar', 1400);
-        } catch {}
+        try { await navigator.clipboard.writeText(m.content || ''); copyBtn.textContent = 'Copiado!'; setTimeout(() => copyBtn.textContent = 'Copiar', 1400); } catch {}
       });
       meta.appendChild(copyBtn);
 
       if (isLastBot) {
         const regenBtn = document.createElement('button');
-        regenBtn.className = 'meta-btn';
-        regenBtn.type = 'button';
-        regenBtn.textContent = 'Regenerar';
+        regenBtn.className = 'meta-btn'; regenBtn.type = 'button'; regenBtn.textContent = 'Regenerar';
         regenBtn.addEventListener('click', regenerateLast);
         meta.appendChild(regenBtn);
       }
@@ -2817,8 +2919,7 @@ aside.drawer.open{transform:translateX(0)}
       const blk = dlBtn.closest('.code-block');
       const ext = LANG_TO_EXT[(blk?.dataset.lang || 'txt').toLowerCase()] || 'txt';
       const code = blk?.querySelector('code')?.textContent || '';
-      const fname = 'arquivo.' + ext;
-      triggerDownload(new Blob([code], { type: guessMime(fname) }), fname);
+      triggerDownload(new Blob([code], { type: guessMime('arquivo.' + ext) }), 'arquivo.' + ext);
       return;
     }
     const prevBtn = e.target.closest('.preview-code');
@@ -2833,40 +2934,83 @@ aside.drawer.open{transform:translateX(0)}
   });
 
   // =========================================================================
-  // MESSAGE SERIALIZERS
+  // SYSTEM PROMPT + AUTO-INJECTED GITHUB CONTEXT + MESSAGE SERIALIZERS
   // =========================================================================
-  function buildSystemPrompt() {
+  function buildSystemPrompt(repoSummaryText, forceUniversalInstructions) {
     const parts = [];
-    if (cfg.fileToolsEnabled && cfg.protocol !== 'puter') {
+    const hasGh = cfg.ghConnected && cfg.ghRepo && cfg.ghToolsEnabled;
+    const hasFiles = cfg.fileToolsEnabled;
+    const useUniversal = cfg.universalAgentMode && (forceUniversalInstructions || cfg.protocol === 'puter');
+
+    if (hasGh) {
       parts.push(
-        'Você tem ferramentas reais para entregar arquivos baixáveis na tela do usuário:\n' +
-        '- generate_file: cria qualquer arquivo de texto/código/dados (.html, .css, .js, .svg, .json, .csv, .md, .txt, .py, etc.).\n' +
-        '- generate_image: cria imagens reais em .png, .jpg ou .webp renderizando seu SVG ("svg") ou código Canvas 2D ("canvas_js").\n' +
-        '- generate_zip: cria pacotes .zip reais com múltiplos arquivos (incluindo HTML/CSS/JS e imagens geradas).\n' +
-        'Quando o usuário pedir um arquivo pronto (.html, .png, .jpg, .zip etc.), chame a ferramenta correspondente.'
-      );
-    }
-    if (cfg.ghConnected && cfg.ghRepo && cfg.ghToolsEnabled && cfg.protocol !== 'puter') {
-      parts.push(
-        'Você está conectado ao repositório GitHub "' + cfg.ghRepo + '" (branch "' + cfg.ghBranch + '") com ferramentas reais:\n' +
-        '- list_files, get_file_outline, search_file e read_file (paginação por start_line/end_line e omissão de Base64 gigante para arquivos de 600 KB+).\n' +
+        'ACESSO AO GITHUB AUTORIZADO E ATIVO!\n' +
+        'Você ESTÁ conectado diretamente ao repositório GitHub "' + cfg.ghRepo + '" (branch "' + cfg.ghBranch + '") através do navegador do usuário.\n' +
+        'NUNCA diga "não consigo acessar o GitHub", "não tenho acesso à internet" ou "cole o código aqui" — use as ferramentas reais abaixo para ler qualquer arquivo do repositório.\n' +
+        'Ferramentas GitHub disponíveis:\n' +
+        '- list_files(path?): lista arquivos e tamanhos.\n' +
+        '- get_file_outline(path): mapa estrutural de arquivos grandes (linhas, tags, funções).\n' +
+        '- search_file(path, query): encontra números de linha de termos/funções.\n' +
+        '- read_file(path, start_line, end_line): lê faixas de linhas sem truncar código (blocos Base64 gigantes são omitidos automaticamente).' +
         (cfg.ghAllowWrite
-          ? '- write_file_patch e create_or_update_file estão ativas para aplicar patches e commits.'
-          : '- Modo somente leitura ativo no GitHub.')
+          ? '\n- write_file_patch(path, old_string, new_string, commit_message) e create_or_update_file(path, content, commit_message): commit direto no GitHub.'
+          : '\n(Modo leitura ativo; sugira o código corrigido ou gere o arquivo para download.)')
+      );
+      if (repoSummaryText) {
+        parts.push('MAPA ATUAL DE ARQUIVOS DO REPOSITÓRIO "' + cfg.ghRepo + '@' + cfg.ghBranch + '":\n' + repoSummaryText);
+      }
+    }
+
+    if (hasFiles) {
+      parts.push(
+        'GERAÇÃO DE ARQUIVOS BAIXÁVEIS ATIVA:\n' +
+        '- generate_file(filename, content): gera .html, .css, .js, .svg, .json, .csv, .md, .txt, .py etc.\n' +
+        '- generate_image(filename, format, width, height, svg ou canvas_js): gera .png, .jpg ou .webp reais.\n' +
+        '- generate_zip(filename, files): cria .zip real com vários arquivos.'
       );
     }
+
+    if ((hasGh || hasFiles) && (useUniversal || cfg.universalAgentMode)) {
+      parts.push(
+        'PROTOCOLO UNIVERSAL DE EXECUÇÃO:\n' +
+        (useUniversal
+          ? 'Para chamar qualquer ferramenta acima, escreva EXATAMENTE um bloco neste formato na sua resposta (e pare para aguardar o resultado real que o aplicativo vai devolver automaticamente):\n'
+          : 'Se as ferramentas nativas da API não estiverem disponíveis neste modelo, você também pode invocar qualquer ferramenta escrevendo exatamente:\n') +
+        '[[TOOL]]{"name":"read_file","input":{"path":"caminho/arquivo.html","start_line":1,"end_line":350}}[[/TOOL]]\n' +
+        'Você pode emitir vários blocos [[TOOL]]...[[/TOOL]] seguidos se precisar ler várias partes. O navegador executará cada comando no GitHub/sistema e enviará a saída de volta para você continuar.'
+      );
+    }
+
     if (cfg.systemPrompt.trim()) parts.push(cfg.systemPrompt.trim());
     return parts.join('\n\n');
   }
 
-  function buildOpenAIMessages(chat) {
+  function formatAttachmentAsText(a) {
+    if (a.kind === 'zip') {
+      return '[Arquivo ZIP anexado: ' + a.name + ' (' + formatBytes(a.size) + ', ' + a.fileCount + ' arquivos)]\n' +
+             'Use read_uploaded_file ou search_uploaded_file com chave "' + a.vaultPrefix + '<caminho>".\n' +
+             'Arquivos:\n' + a.manifest;
+    }
+    if (a.kind === 'text' || a.kind === 'gh_file') {
+      const label = a.kind === 'gh_file' ? ('[Arquivo do GitHub (' + cfg.ghRepo + '): ' + a.name + ']') : ('[Arquivo anexado: ' + a.name + ']');
+      if (a.isSlice) return label + '\n' + (a.text || '');
+      const cleaned = cfg.stripBase64 ? stripHugeBase64(a.text || '') : (a.text || '');
+      if (cleaned.length <= 45000) return label + '\n' + cleaned;
+      return label + ' (' + formatBytes(a.size) + ')\n' +
+             'Arquivo grande — chave local: "' + (a.vaultKey || ('upload:' + a.name)) + '". ' +
+             'Use ' + (a.kind === 'gh_file' ? 'read_file/search_file' : 'read_uploaded_file/search_uploaded_file') + ' para ler outras seções.\n\n' +
+             buildFileOutline(a.text || '') + '\n\n' + buildFileSlice(a.text || '', 1, 180, cfg.stripBase64);
+    }
+    return '';
+  }
+
+  function buildOpenAIMessages(chat, sysPrompt, autoPreloadedContext) {
     const out = [];
-    const sys = buildSystemPrompt();
-    if (sys) out.push({ role: 'system', content: sys });
+    if (sysPrompt) out.push({ role: 'system', content: sysPrompt });
+    const textOnlyModel = cfg.provider === 'deepseek' || cfg.protocol === 'puter' || /deepseek-chat|deepseek-r1|deepseek-reasoner|llama-3\.3/i.test(cfg.model);
 
-    const textOnlyModel = cfg.provider === 'deepseek' || /deepseek-chat|deepseek-r1|deepseek-reasoner|llama-3\.3/i.test(cfg.model);
-
-    for (const m of chat.messages) {
+    chat.messages.forEach((m, idx) => {
+      const isLastUser = m.role === 'user' && idx === chat.messages.length - 1;
       if (m.role === 'user') {
         const parts = [];
         let hasRich = false;
@@ -2875,7 +3019,7 @@ aside.drawer.open{transform:translateX(0)}
           for (const a of m.attachments) {
             if (a.kind === 'image' && a.data) {
               if (textOnlyModel) {
-                parts.push({ type: 'text', text: '[Imagem anexada: ' + a.name + ' — Nota: o modelo selecionado (' + cfg.model + ') é somente texto; para analisar imagens, selecione CloudNexaPro (Claude) ou OpenRouter com Gemini 2.5 Flash / Claude Sonnet 4 / GPT-4o.]' });
+                parts.push({ type: 'text', text: '[Imagem anexada: ' + a.name + ' — modelo somente texto; troque para CloudNexaPro/Claude ou OpenRouter Gemini/GPT-4o para visão.]' });
               } else {
                 hasRich = true;
                 parts.push({ type: 'image_url', image_url: { url: 'data:' + a.mediaType + ';base64,' + a.data } });
@@ -2885,29 +3029,16 @@ aside.drawer.open{transform:translateX(0)}
                 hasRich = true;
                 parts.push({ type: 'file', file: { filename: a.name, file_data: 'data:application/pdf;base64,' + a.data } });
               } else {
-                parts.push({ type: 'text', text: '[PDF anexado: ' + a.name + ' (' + formatBytes(a.size) + ') — leitura nativa de PDF disponível via OpenRouter ou CloudNexaPro/Anthropic.]' });
+                parts.push({ type: 'text', text: '[PDF anexado: ' + a.name + ' (' + formatBytes(a.size) + ')]' });
               }
-            } else if (a.kind === 'zip') {
-              parts.push({
-                type: 'text',
-                text: '[Arquivo ZIP anexado: ' + a.name + ' (' + formatBytes(a.size) + ', ' + a.fileCount + ' arquivos)]\n' +
-                      'Use read_uploaded_file ou search_uploaded_file com chave "' + a.vaultPrefix + '<caminho>".\n' +
-                      'Arquivos:\n' + a.manifest
-              });
-            } else if (a.kind === 'text') {
-              const cleaned = cfg.stripBase64 ? stripHugeBase64(a.text || '') : (a.text || '');
-              if (cleaned.length <= 45000) {
-                parts.push({ type: 'text', text: '[Arquivo anexado: ' + a.name + ']\n' + cleaned });
-              } else {
-                parts.push({
-                  type: 'text',
-                  text: '[Arquivo grande anexado: ' + a.name + ' (' + formatBytes(a.size) + ')]\n' +
-                        'Chave local: "' + (a.vaultKey || ('upload:' + a.name)) + '". Use read_uploaded_file / search_uploaded_file.\n\n' +
-                        buildFileOutline(a.text || '')
-                });
-              }
+            } else {
+              const txt = formatAttachmentAsText(a);
+              if (txt) parts.push({ type: 'text', text: txt });
             }
           }
+        }
+        if (isLastUser && autoPreloadedContext) {
+          parts.push({ type: 'text', text: autoPreloadedContext });
         }
         parts.push({ type: 'text', text: m.content });
         if (!hasRich) out.push({ role: 'user', content: parts.map(p => p.text).join('\n\n') });
@@ -2915,13 +3046,14 @@ aside.drawer.open{transform:translateX(0)}
       } else if (m.role === 'assistant' && m.content) {
         out.push({ role: 'assistant', content: m.content });
       }
-    }
+    });
     return out;
   }
 
-  function buildAnthropicMessages(chat) {
+  function buildAnthropicMessages(chat, autoPreloadedContext) {
     const out = [];
-    for (const m of chat.messages) {
+    chat.messages.forEach((m, idx) => {
+      const isLastUser = m.role === 'user' && idx === chat.messages.length - 1;
       if (m.role === 'user') {
         const parts = [];
         if (Array.isArray(m.attachments)) {
@@ -2930,34 +3062,19 @@ aside.drawer.open{transform:translateX(0)}
               parts.push({ type: 'image', source: { type: 'base64', media_type: a.mediaType, data: a.data } });
             } else if (a.kind === 'pdf' && a.data) {
               parts.push({ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: a.data } });
-            } else if (a.kind === 'zip') {
-              parts.push({
-                type: 'text',
-                text: '[Arquivo ZIP anexado: ' + a.name + ' (' + formatBytes(a.size) + ', ' + a.fileCount + ' arquivos)]\n' +
-                      'Use read_uploaded_file ou search_uploaded_file com chave "' + a.vaultPrefix + '<caminho>".\n' +
-                      'Arquivos:\n' + a.manifest
-              });
-            } else if (a.kind === 'text') {
-              const cleaned = cfg.stripBase64 ? stripHugeBase64(a.text || '') : (a.text || '');
-              if (cleaned.length <= 45000) {
-                parts.push({ type: 'text', text: '[Arquivo anexado: ' + a.name + ']\n' + cleaned });
-              } else {
-                parts.push({
-                  type: 'text',
-                  text: '[Arquivo grande anexado: ' + a.name + ' (' + formatBytes(a.size) + ')]\n' +
-                        'Chave local: "' + (a.vaultKey || ('upload:' + a.name)) + '". Use read_uploaded_file / search_uploaded_file.\n\n' +
-                        buildFileOutline(a.text || '')
-                });
-              }
+            } else {
+              const txt = formatAttachmentAsText(a);
+              if (txt) parts.push({ type: 'text', text: txt });
             }
           }
         }
+        if (isLastUser && autoPreloadedContext) parts.push({ type: 'text', text: autoPreloadedContext });
         parts.push({ type: 'text', text: m.content });
         out.push({ role: 'user', content: parts.length === 1 && parts[0].type === 'text' ? m.content : parts });
       } else if (m.role === 'assistant' && m.content) {
         out.push({ role: 'assistant', content: m.content });
       }
-    }
+    });
     return out;
   }
 
@@ -2970,12 +3087,12 @@ aside.drawer.open{transform:translateX(0)}
   $('stopBtn').addEventListener('click', () => { if (controller) controller.abort(); });
 
   // =========================================================================
-  // API CALLERS (OPENAI/OPENROUTER/DEEPSEEK/GITHUB MODELS + ANTHROPIC + PUTER)
+  // API CALLERS (OPENAI / ANTHROPIC / PUTER — ALL WITH TOOL SUPPORT)
   // =========================================================================
   async function callOpenAITurn(messages, tools, botMsg, bubble, disableToolsRetry = false) {
     const key = getActiveApiKey();
     const endpoint = resolveEndpoint(cfg.baseUrl, 'openai');
-    const isReasoner = /deepseek-reasoner/i.test(cfg.model);
+    const isReasoner = /deepseek-reasoner|deepseek-r1/i.test(cfg.model);
 
     const payload = {
       model: cfg.model,
@@ -2984,12 +3101,9 @@ aside.drawer.open{transform:translateX(0)}
       stream: cfg.stream
     };
     if (!isReasoner) payload.temperature = cfg.temperature;
-    if (tools.length && !disableToolsRetry) payload.tools = tools;
+    if (tools.length && !disableToolsRetry && !isReasoner) payload.tools = tools;
 
-    const headers = {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + key
-    };
+    const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key };
     if (cfg.provider === 'openrouter') {
       headers['HTTP-Referer'] = window.location.href || 'https://localhost';
       headers['X-Title'] = 'Multi-IA Studio';
@@ -3006,12 +3120,12 @@ aside.drawer.open{transform:translateX(0)}
         const txt = await res.text().catch(() => ''); if (txt) errDetail += ': ' + txt.slice(0, 260);
       }
       if (tools.length && !disableToolsRetry && /tool|function.?call|not support/i.test(errDetail) && (res.status === 400 || res.status === 404 || res.status === 422)) {
-        botMsg.toolLogs.push({ label: 'Fallback sem ferramentas', status: 'err', detail: 'Este modelo não suporta tool calling (' + errDetail + '). Reenviando como chat direto.' });
+        botMsg.toolLogs.push({ label: 'Modo Universal ativado', status: 'ok', detail: 'Modelo sem tool calling nativo (' + errDetail + '). Usando protocolo universal [[TOOL]] para manter acesso ao GitHub.' });
         renderBotContent(bubble, botMsg);
         return await callOpenAITurn(messages, [], botMsg, bubble, true);
       }
       if (cfg.provider === 'openrouter' && /data policy|privacy|no endpoints/i.test(errDetail)) {
-        errDetail += '\n\nDica OpenRouter (:free): acesse https://openrouter.ai/settings/privacy e habilite "Free model publication" para liberar modelos gratuitos.';
+        errDetail += '\n\nDica OpenRouter (:free): acesse https://openrouter.ai/settings/privacy e habilite "Free model publication".';
       }
       throw new Error(errDetail);
     }
@@ -3038,17 +3152,11 @@ aside.drawer.open{transform:translateX(0)}
           if (!line.startsWith('data:')) continue;
           const dataStr = line.slice(5).trim();
           if (!dataStr || dataStr === '[DONE]') continue;
-
           try {
             const ev = JSON.parse(dataStr);
-            if (ev.usage) {
-              inTok = ev.usage.prompt_tokens ?? inTok;
-              outTok = ev.usage.completion_tokens ?? outTok;
-            }
-            const choice = ev.choices?.[0];
-            if (!choice) continue;
-            const delta = choice.delta || {};
-
+            if (ev.usage) { inTok = ev.usage.prompt_tokens ?? inTok; outTok = ev.usage.completion_tokens ?? outTok; }
+            const delta = ev.choices?.[0]?.delta;
+            if (!delta) continue;
             const rChunk = delta.reasoning_content || delta.reasoning || '';
             if (rChunk) {
               reasoningAcc += rChunk;
@@ -3079,10 +3187,7 @@ aside.drawer.open{transform:translateX(0)}
       }
     } else {
       const data = await res.json();
-      if (data.usage) {
-        inTok = data.usage.prompt_tokens ?? 0;
-        outTok = data.usage.completion_tokens ?? 0;
-      }
+      if (data.usage) { inTok = data.usage.prompt_tokens ?? 0; outTok = data.usage.completion_tokens ?? 0; }
       const msg = data.choices?.[0]?.message || {};
       const rTxt = msg.reasoning_content || msg.reasoning || '';
       if (rTxt) { reasoningAcc = rTxt; botMsg.thinking = (botMsg.thinking || '') + rTxt; }
@@ -3109,10 +3214,10 @@ aside.drawer.open{transform:translateX(0)}
     if (rawToolCalls.length) assistantMsgObj.tool_calls = rawToolCalls;
     if (reasoningAcc && cfg.provider === 'deepseek') assistantMsgObj.reasoning_content = reasoningAcc;
 
-    return { assistantMsgObj, toolUses, inTok, outTok };
+    return { textAcc, assistantMsgObj, toolUses, inTok, outTok };
   }
 
-  async function callAnthropicTurn(messages, tools, botMsg, bubble) {
+  async function callAnthropicTurn(messages, sysPrompt, tools, botMsg, bubble) {
     const key = getActiveApiKey();
     const payload = {
       model: cfg.model,
@@ -3121,8 +3226,7 @@ aside.drawer.open{transform:translateX(0)}
       messages,
       stream: cfg.stream
     };
-    const sys = buildSystemPrompt();
-    if (sys) payload.system = sys;
+    if (sysPrompt) payload.system = sysPrompt;
     if (tools.length) payload.tools = tools;
 
     const headers = { 'content-type': 'application/json', 'anthropic-version': '2023-06-01' };
@@ -3144,6 +3248,7 @@ aside.drawer.open{transform:translateX(0)}
     }
 
     const blocks = [];
+    let textAcc = '';
     let inTok = 0, outTok = 0;
 
     if (cfg.stream && contentType.includes('text/event-stream') && res.body) {
@@ -3176,6 +3281,7 @@ aside.drawer.open{transform:translateX(0)}
               const blk = activeBlocks.get(ev.index);
               if (ev.delta?.type === 'text_delta') {
                 const chunk = ev.delta.text || '';
+                textAcc += chunk;
                 if (blk) blk.text += chunk;
                 botMsg.content += chunk;
                 renderBotContent(bubble, botMsg);
@@ -3216,7 +3322,7 @@ aside.drawer.open{transform:translateX(0)}
       if (data.usage) { inTok = data.usage.input_tokens || 0; outTok = data.usage.output_tokens || 0; }
       if (Array.isArray(data.content)) {
         for (const c of data.content) {
-          if (c.type === 'text') { blocks.push({ type: 'text', text: c.text }); botMsg.content += (botMsg.content ? '\n' : '') + c.text; }
+          if (c.type === 'text') { textAcc += c.text; blocks.push({ type: 'text', text: c.text }); botMsg.content += (botMsg.content ? '\n' : '') + c.text; }
           else if (c.type === 'tool_use') blocks.push({ type: 'tool_use', id: c.id, name: c.name, input: c.input || {} });
           else if (c.type === 'thinking') botMsg.thinking = (botMsg.thinking || '') + (c.thinking || '');
         }
@@ -3225,37 +3331,38 @@ aside.drawer.open{transform:translateX(0)}
     }
 
     const toolUses = blocks.filter(b => b.type === 'tool_use');
-    return { blocks, toolUses, inTok, outTok };
+    return { textAcc, blocks, toolUses, inTok, outTok };
   }
 
-  async function callPuterTurn(chat, botMsg, bubble) {
+  async function callPuterSingleTurn(messages, botMsg, bubble) {
     if (typeof window.puter === 'undefined' || !window.puter.ai?.chat) {
       throw new Error('Puter.js SDK não carregou. Abra a página direto no Chrome (fora de iframe).');
     }
-    const msgs = buildOpenAIMessages(chat);
+    let textAcc = '';
     try {
       if (cfg.stream) {
-        const resp = await window.puter.ai.chat(msgs, { model: cfg.model, stream: true });
+        const resp = await window.puter.ai.chat(messages, { model: cfg.model, stream: true });
         if (resp && typeof resp[Symbol.asyncIterator] === 'function') {
           for await (const part of resp) {
             if (controller?.signal?.aborted) break;
             if (part?.reasoning) botMsg.thinking = (botMsg.thinking || '') + part.reasoning;
-            if (part?.text) botMsg.content += part.text;
+            if (part?.text) { textAcc += part.text; botMsg.content += part.text; }
             renderBotContent(bubble, botMsg);
             $('msgs').scrollTop = $('msgs').scrollHeight;
           }
-          if (botMsg.content) return;
+          if (textAcc) return textAcc;
         }
       }
     } catch {}
-    // Fallback sem streaming
-    const resp = await window.puter.ai.chat(msgs, { model: cfg.model, stream: false });
+    const resp = await window.puter.ai.chat(messages, { model: cfg.model, stream: false });
     const txt = typeof resp === 'string'
       ? resp
       : (resp?.message?.content?.[0]?.text || resp?.message?.content || resp?.text || JSON.stringify(resp));
-    botMsg.content = String(txt || '');
+    textAcc = String(txt || '');
+    botMsg.content += textAcc;
     renderBotContent(bubble, botMsg);
     updatePuterBar();
+    return textAcc;
   }
 
   function formatToolLabel(name, input) {
@@ -3289,25 +3396,106 @@ aside.drawer.open{transform:translateX(0)}
     controller = new AbortController();
 
     try {
-      if (protocol === 'puter') {
-        await callPuterTurn(chat, botMsg, bubble);
-      } else {
-        const apiMessages = protocol === 'anthropic' ? buildAnthropicMessages(chat) : buildOpenAIMessages(chat);
-        const tools = formatToolsForProtocol(getCanonicalTools(), protocol);
-        let round = 0;
-        const maxRounds = cfg.maxToolRounds || 15;
+      // 1) Auto-carrega árvore do repositório e arquivos citados no navegador antes de chamar qualquer IA
+      let repoSummaryText = '';
+      let autoPreloadedContext = '';
+      if (cfg.ghConnected && cfg.ghRepo && cfg.ghToolsEnabled && cfg.ghAutoInject) {
+        try {
+          const treeItems = await ghFetchTreeItems(cfg.ghRepo, cfg.ghBranch);
+          renderConnectorBar();
+          const blobs = treeItems.filter(it => it.type === 'blob');
+          repoSummaryText = blobs.slice(0, 120)
+            .map(b => '- ' + b.path + ' (' + (b.size / 1024).toFixed(1) + ' KB)')
+            .join('\n') + (blobs.length > 120 ? ('\n... (+' + (blobs.length - 120) + ' arquivos; use list_files)') : '');
 
-        while (round < maxRounds) {
-          round++;
+          const lastUserMsg = chat.messages[chat.messages.length - 2];
+          if (lastUserMsg && lastUserMsg.role === 'user') {
+            const mentioned = findMentionedRepoFiles(lastUserMsg.content, treeItems);
+            const alreadyAttached = new Set((lastUserMsg.attachments || []).map(a => a.ghPath).filter(Boolean));
+            const preloadedBlocks = [];
+
+            for (const path of mentioned) {
+              if (alreadyAttached.has(path)) continue;
+              const logItem = { label: 'auto_read ' + path, status: 'run', detail: 'Baixando do GitHub...' };
+              botMsg.toolLogs.push(logItem);
+              renderBotContent(bubble, botMsg);
+
+              try {
+                const f = await ghFetchFileRaw(cfg.ghRepo, cfg.ghBranch, path);
+                const cleaned = cfg.stripBase64 ? stripHugeBase64(f.text) : f.text;
+                if (cleaned.length <= 32000) {
+                  const numbered = buildFileSlice(f.text, 1, 9999, cfg.stripBase64);
+                  preloadedBlocks.push('[CONTEÚDO REAL DO GITHUB — ' + cfg.ghRepo + '/' + path + ']\n' + numbered);
+                  logItem.status = 'ok';
+                  logItem.detail = 'Arquivo completo pré-carregado (' + formatBytes(f.rawSize) + ') e entregue à IA.';
+                } else {
+                  const outline = buildFileOutline(f.text);
+                  const head = buildFileSlice(f.text, 1, 180, cfg.stripBase64);
+                  preloadedBlocks.push(
+                    '[ARQUIVO GRANDE DO GITHUB PRÉ-MAPEADO — ' + cfg.ghRepo + '/' + path + ']\n' +
+                    outline + '\n\n' + head + '\n\n(Use read_file ou search_file para ler qualquer outra faixa de linhas.)'
+                  );
+                  logItem.status = 'ok';
+                  logItem.detail = 'Arquivo grande (' + formatBytes(f.rawSize) + '): mapa estrutural + linhas 1-180 entregues à IA.';
+                }
+              } catch (ghErr) {
+                logItem.status = 'err';
+                logItem.detail = ghErr.message;
+              }
+              renderBotContent(bubble, botMsg);
+            }
+            if (preloadedBlocks.length) autoPreloadedContext = preloadedBlocks.join('\n\n---\n\n');
+          }
+        } catch (treeErr) {
+          botMsg.toolLogs.push({ label: 'Acesso GitHub (' + cfg.ghRepo + ')', status: 'err', detail: treeErr.message });
+          renderBotContent(bubble, botMsg);
+        }
+      }
+
+      const forceUniversal = protocol === 'puter' || /deepseek-reasoner|deepseek-r1/i.test(cfg.model);
+      const sysPrompt = buildSystemPrompt(repoSummaryText, forceUniversal);
+      const canonicalTools = getCanonicalTools();
+      const nativeTools = formatToolsForProtocol(canonicalTools, protocol);
+      const apiMessages = protocol === 'anthropic'
+        ? buildAnthropicMessages(chat, autoPreloadedContext)
+        : buildOpenAIMessages(chat, sysPrompt, autoPreloadedContext);
+
+      let round = 0;
+      const maxRounds = cfg.maxToolRounds || 15;
+
+      while (round < maxRounds) {
+        round++;
+        if (controller?.signal?.aborted) break;
+
+        let nativeToolUses = [];
+        let turnText = '';
+        let assistantObjForHistory = null;
+
+        if (protocol === 'puter') {
+          turnText = await callPuterSingleTurn(apiMessages, botMsg, bubble);
+          assistantObjForHistory = { role: 'assistant', content: turnText };
+        } else if (protocol === 'anthropic') {
+          const turn = await callAnthropicTurn(apiMessages, sysPrompt, nativeTools, botMsg, bubble);
+          botMsg.usage.input += turn.inTok || 0;
+          botMsg.usage.output += turn.outTok || 0;
+          nativeToolUses = turn.toolUses;
+          turnText = turn.textAcc;
+          assistantObjForHistory = { role: 'assistant', content: turn.blocks };
+        } else {
+          const turn = await callOpenAITurn(apiMessages, nativeTools, botMsg, bubble);
+          botMsg.usage.input += turn.inTok || 0;
+          botMsg.usage.output += turn.outTok || 0;
+          nativeToolUses = turn.toolUses;
+          turnText = turn.textAcc;
+          assistantObjForHistory = turn.assistantMsgObj;
+        }
+
+        // Caso 1: Modelo usou ferramentas NATIVAS da API
+        if (nativeToolUses.length) {
+          apiMessages.push(assistantObjForHistory);
           if (protocol === 'anthropic') {
-            const turn = await callAnthropicTurn(apiMessages, tools, botMsg, bubble);
-            botMsg.usage.input += turn.inTok || 0;
-            botMsg.usage.output += turn.outTok || 0;
-            if (!turn.toolUses.length) break;
-
-            apiMessages.push({ role: 'assistant', content: turn.blocks });
             const toolResults = [];
-            for (const tu of turn.toolUses) {
+            for (const tu of nativeToolUses) {
               const logItem = { label: formatToolLabel(tu.name, tu.input), status: 'run', detail: 'Executando...' };
               botMsg.toolLogs.push(logItem);
               renderBotContent(bubble, botMsg);
@@ -3326,13 +3514,7 @@ aside.drawer.open{transform:translateX(0)}
             }
             apiMessages.push({ role: 'user', content: toolResults });
           } else {
-            const turn = await callOpenAITurn(apiMessages, tools, botMsg, bubble);
-            botMsg.usage.input += turn.inTok || 0;
-            botMsg.usage.output += turn.outTok || 0;
-            if (!turn.toolUses.length) break;
-
-            apiMessages.push(turn.assistantMsgObj);
-            for (const tu of turn.toolUses) {
+            for (const tu of nativeToolUses) {
               const logItem = { label: formatToolLabel(tu.name, tu.input), status: 'run', detail: 'Executando...' };
               botMsg.toolLogs.push(logItem);
               renderBotContent(bubble, botMsg);
@@ -3351,18 +3533,57 @@ aside.drawer.open{transform:translateX(0)}
             }
           }
           if (botMsg.content && !botMsg.content.endsWith('\n\n')) botMsg.content += '\n\n';
+          continue;
         }
+
+        // Caso 2: Protocolo UNIVERSAL [[TOOL]]...[[/TOOL]] (funciona no Puter.js, :free, DeepSeek R1, etc.)
+        if (cfg.universalAgentMode) {
+          const parsed = extractUniversalToolCalls(turnText);
+          if (parsed.calls.length) {
+            // Remove o bloco técnico [[TOOL]] da exibição visível
+            botMsg.content = botMsg.content.replace(/\[\[TOOL\]\][\s\S]*?\[\[\/TOOL\]\]/g, '').trim();
+            renderBotContent(bubble, botMsg);
+
+            apiMessages.push({ role: 'assistant', content: turnText });
+            const outputs = [];
+            for (const tu of parsed.calls) {
+              const logItem = { label: '[Universal] ' + formatToolLabel(tu.name, tu.input), status: 'run', detail: 'Executando...' };
+              botMsg.toolLogs.push(logItem);
+              renderBotContent(bubble, botMsg);
+              $('msgs').scrollTop = $('msgs').scrollHeight;
+              try {
+                const output = await executeTool(tu.name, tu.input, botMsg);
+                logItem.status = 'ok';
+                logItem.detail = output.length > 2500 ? (output.slice(0, 2500) + '\n... [prévia reduzida]') : output;
+                outputs.push('[RESULTADO DE ' + tu.name + ']\n' + output);
+              } catch (toolErr) {
+                logItem.status = 'err';
+                logItem.detail = 'Erro: ' + toolErr.message;
+                outputs.push('[ERRO EM ' + tu.name + ']\n' + toolErr.message);
+              }
+              renderBotContent(bubble, botMsg);
+            }
+            apiMessages.push({
+              role: 'user',
+              content: outputs.join('\n\n') + '\n\nContinue sua resposta usando estes dados reais (ou chame outra ferramenta [[TOOL]] se precisar ler mais linhas).'
+            });
+            if (botMsg.content && !botMsg.content.endsWith('\n\n')) botMsg.content += '\n\n';
+            continue;
+          }
+        }
+
+        break;
       }
 
-      if (!botMsg.content.trim() && !botMsg.generatedFiles.length) botMsg.content = '(Resposta vazia recebida da API)';
+      botMsg.content = botMsg.content.replace(/\[\[TOOL\]\][\s\S]*?\[\[\/TOOL\]\]/g, '').trim();
+      if (!botMsg.content && !botMsg.generatedFiles.length) botMsg.content = '(Resposta vazia recebida da API)';
       saveChatsSafe();
       renderMessages();
     } catch (err) {
       if (err.name === 'AbortError') {
         if (!botMsg.content && !botMsg.toolLogs.length && !botMsg.generatedFiles.length) chat.messages.pop();
         else botMsg.content += '\n\n*(Geração interrompida)*';
-        saveChatsSafe();
-        renderMessages();
+        saveChatsSafe(); renderMessages();
       } else {
         chat.messages.pop();
         let msg = 'Não foi possível enviar: ' + (err?.msg || err?.message || String(err));
@@ -3383,8 +3604,7 @@ aside.drawer.open{transform:translateX(0)}
     const chat = getActiveChat();
     if (chat.messages[chat.messages.length - 1]?.role === 'assistant') {
       chat.messages.pop();
-      saveChatsSafe();
-      renderMessages();
+      saveChatsSafe(); renderMessages();
       await requestAssistant();
     }
   }
@@ -3397,8 +3617,7 @@ aside.drawer.open{transform:translateX(0)}
   });
   promptEl.addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(hover:hover)').matches) {
-      e.preventDefault();
-      $('composerForm').requestSubmit();
+      e.preventDefault(); $('composerForm').requestSubmit();
     }
   });
   $('composerForm').addEventListener('submit', async e => {
@@ -3464,11 +3683,8 @@ aside.drawer.open{transform:translateX(0)}
     const chat = getActiveChat();
     if (!chat.messages.length) return;
     if (!confirm('Limpar todas as mensagens desta conversa?')) return;
-    chat.messages = [];
-    chat.title = 'Nova conversa';
-    saveChatsSafe();
-    renderChatList();
-    renderMessages();
+    chat.messages = []; chat.title = 'Nova conversa';
+    saveChatsSafe(); renderChatList(); renderMessages();
   });
 
   $('newChatBtn').addEventListener('click', createNewChat);
@@ -3485,9 +3701,7 @@ aside.drawer.open{transform:translateX(0)}
     try {
       const msg = await ghCommitFile(repo, cfg.ghBranch || 'main', path, buildChatMarkdown(), 'Salvar conversa: ' + chat.title);
       setExportStatus(msg, 'ok');
-    } catch (err) {
-      setExportStatus('Erro: ' + err.message, 'err');
-    }
+    } catch (err) { setExportStatus('Erro: ' + err.message, 'err'); }
   });
 
   $('saveGhGistBtn').addEventListener('click', async () => {
@@ -3508,11 +3722,9 @@ aside.drawer.open{transform:translateX(0)}
         })
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || ('Erro ' + res.status));
+      if (!res.ok) throw new Error(explainGhError(res.status, data.message));
       setExportStatus('Gist criado: ' + data.html_url, 'ok');
-    } catch (err) {
-      setExportStatus('Erro: ' + err.message, 'err');
-    }
+    } catch (err) { setExportStatus('Erro: ' + err.message, 'err'); }
   });
 
   // Init
@@ -3520,7 +3732,12 @@ aside.drawer.open{transform:translateX(0)}
   getActiveChat();
   renderChatList();
   renderMessages();
-  window.addEventListener('load', updatePuterBar);
+  window.addEventListener('load', () => {
+    updatePuterBar();
+    if (cfg.ghConnected && cfg.ghRepo) {
+      ghFetchTreeItems(cfg.ghRepo, cfg.ghBranch).then(() => renderConnectorBar()).catch(() => {});
+    }
+  });
 })();
 </script>
 </body>
