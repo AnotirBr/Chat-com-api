@@ -1323,6 +1323,484 @@ aside.drawer.open{transform:translateX(0)}
   background:var(--ok-bg);border-color:var(--ok);color:var(--ok);
   box-shadow:var(--px-shadow),0 0 12px rgba(74,222,128,.35);
 }
+
+/* =========================================================================
+   V9: MODE SWITCHER (CHAT / CODE), CODE BAR, MINIMIZED LOG & DIFF APPROVAL
+   ========================================================================= */
+.mode-switch{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;
+  padding:10px 10px 0;
+  background:var(--side-top-bg);
+}
+.mode-tab{
+  border:2px solid var(--line);
+  background:var(--surface-2);
+  color:var(--muted);
+  padding:8px 6px;
+  font:700 11px/1.2 var(--font-pixel);
+  letter-spacing:.04em;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  box-shadow:var(--px-shadow);
+  transition:border-color .12s,background .12s,transform .08s;
+}
+.mode-tab:hover{border-color:var(--accent-hover);color:var(--ink)}
+.mode-tab.active{
+  background:var(--accent-grad);
+  border-color:var(--highlight);
+  color:var(--accent-ink);
+  text-shadow:1px 1px 0 rgba(0,0,0,.45);
+  box-shadow:var(--px-shadow),0 0 12px var(--glow-color);
+}
+.side-mode-label{
+  padding:6px 12px 2px;
+  font:700 9.5px/1.2 var(--font-pixel);
+  color:var(--muted);
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+
+/* Code Mode Workspace Control Bar */
+.code-bar{
+  display:none;
+  padding:8px 14px;
+  background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,.12)),var(--surface-2);
+  border-bottom:2px solid var(--line-bright);
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  box-shadow:0 3px 14px var(--glow-color);
+}
+.code-bar.show{display:flex}
+.code-bar-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.code-badge{
+  font:700 10px/1.2 var(--font-pixel);
+  padding:4px 8px;
+  background:var(--accent-grad);
+  color:var(--accent-ink);
+  border:2px solid var(--highlight);
+  box-shadow:2px 2px 0 var(--shadow-ink);
+}
+.perm-switch{
+  display:inline-flex;border:2px solid var(--line);background:var(--input-bg);
+  box-shadow:var(--px-shadow);
+}
+.perm-btn{
+  border:0;border-right:1px solid var(--line);background:transparent;color:var(--muted);
+  padding:5px 9px;font:700 9.5px/1.2 var(--font-pixel);
+  transition:background .12s,color .12s;
+}
+.perm-btn:last-child{border-right:0}
+.perm-btn:hover{color:var(--ink);background:var(--surface-2)}
+.perm-btn.active.ask{background:var(--warn-bg);color:var(--warn)}
+.perm-btn.active.auto{background:var(--ok-bg);color:var(--ok)}
+.perm-btn.active.readonly{background:var(--accent-soft);color:var(--accent-hover)}
+
+.cap-strip{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.cap-pill{
+  font:600 10.5px/1.1 var(--font-mono);
+  padding:3px 7px;
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--muted);
+}
+.cap-pill.on{border-color:var(--accent-hover);color:var(--ink);background:var(--accent-soft)}
+
+/* Minimized Command Log BELOW AI main message */
+.cmd-live-ticker{
+  margin-top:10px;
+  padding:7px 10px;
+  border:2px solid var(--warn);
+  background:var(--warn-bg);
+  color:var(--warn);
+  font:600 12px/1.35 var(--font-mono);
+  display:flex;align-items:center;gap:8px;
+}
+details.cmd-log-drawer{
+  margin-top:12px;
+  border:2px solid var(--line);
+  background:var(--code-bg);
+  box-shadow:var(--px-shadow);
+}
+details.cmd-log-drawer > summary{
+  padding:8px 11px;
+  cursor:pointer;
+  list-style:none;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  background:var(--surface-2);
+  font:700 10px/1.35 var(--font-pixel);
+  color:var(--accent-hover);
+  user-select:none;
+}
+details.cmd-log-drawer > summary::-webkit-details-marker{display:none}
+details.cmd-log-drawer[open] > summary{border-bottom:2px solid var(--line)}
+.cmd-log-sum-left{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.cmd-log-sum-right{font:600 11px var(--font-mono);color:var(--muted)}
+.cmd-log-body{padding:8px;display:flex;flex-direction:column;gap:6px}
+
+.code-process-done{
+  margin-top:10px;
+  padding:8px 11px;
+  border:2px solid var(--ok);
+  border-left:4px solid var(--ok);
+  background:var(--ok-bg);
+  color:var(--ok);
+  font:600 12px/1.4 var(--font-mono);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+
+/* Visual Diff inside Permission Approval Modal */
+.diff-meta{
+  display:flex;flex-direction:column;gap:4px;padding:10px 12px;
+  border:2px solid var(--line-bright);background:var(--surface-2);
+  font:600 12.5px/1.4 var(--font-mono);
+}
+.diff-box{
+  border:2px solid var(--line);
+  background:var(--code-bg);
+  max-height:42dvh;
+  overflow:auto;
+  font:12.5px/1.45 var(--font-mono);
+}
+.diff-line{padding:1px 10px;white-space:pre-wrap;word-break:break-word}
+.diff-del{background:rgba(225,29,72,.22);color:#fda4af}
+.diff-add{background:rgba(16,185,129,.22);color:#6ee7b7}
+.diff-ctx{color:var(--muted)}
+
+/* GitHub Auth & Device Flow Boxes */
+.gh-auth-card{
+  border:2px solid var(--line-bright);
+  background:var(--surface-2);
+  padding:11px 12px;
+  display:flex;flex-direction:column;gap:8px;
+  box-shadow:var(--px-shadow);
+}
+.gh-auth-user{
+  display:none;align-items:center;justify-content:space-between;gap:8px;
+  padding:7px 10px;border:2px solid var(--ok);background:var(--ok-bg);color:var(--ok);
+  font:700 12px var(--font-mono);
+}
+.gh-auth-user.show{display:flex}
+.device-code-box{
+  display:none;flex-direction:column;gap:6px;align-items:center;text-align:center;
+  padding:12px;border:2px dashed var(--accent-hover);background:var(--input-bg);
+}
+.device-code-box.show{display:flex}
+.device-code-val{
+  font:700 20px/1.2 var(--font-pixel);
+  letter-spacing:.12em;
+  color:var(--highlight);
+  padding:6px 14px;
+  border:2px solid var(--line-bright);
+  background:var(--surface-2);
+}
+
+/* Code mode prompt override */
+body.code-mode .msg-wrap.user .bubble::before{content:"PS C:\\Code\\Task> _"}
+body.code-mode .msg-wrap.bot .bubble::before{content:"PS C:\\Code\\Agent> Execute-Plan -AutoLog"}
+body.code-mode .composer-inner::before{content:"PS C:\\Code\\Agent> _"}
+
+/* =========================================================================
+   V10: UNIFIED CHAT-STYLE COMPOSER ICONS & FULL SMARTPHONE RESPONSIVENESS
+   ========================================================================= */
+button,a,select,input,textarea{touch-action:manipulation}
+.app,main.main{overflow-x:hidden}
+#msgs,aside.drawer .drawer-body,.chat-list,.modal-body{
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+
+/* Unified Chat-Style Composer Card (matches pixel/PowerShell luxury skins) */
+form.composer{display:block;width:100%}
+.composer-box{
+  display:flex;flex-direction:column;
+  background:var(--input-bg);
+  border:2px solid var(--line);
+  border-radius:0;
+  box-shadow:inset 2px 2px 0 rgba(0,0,0,.32),var(--px-shadow);
+  transition:border-color .15s,box-shadow .15s;
+}
+.composer-box:focus-within{
+  border-color:var(--highlight-soft);
+  box-shadow:inset 2px 2px 0 rgba(0,0,0,.32),var(--px-shadow),0 0 16px var(--glow-color);
+}
+form.composer .composer-box textarea{
+  width:100%;
+  min-height:44px;
+  max-height:175px;
+  padding:11px 13px 6px;
+  border:0;
+  background:transparent;
+  color:var(--ink);
+  box-shadow:none;
+  resize:none;
+  outline:none;
+  font:500 15.5px/1.45 var(--font-ui);
+}
+form.composer .composer-box textarea:focus{
+  border:0;
+  box-shadow:none;
+  outline:none;
+}
+.composer-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:5px 8px 7px;
+  border-top:1px solid rgba(255,255,255,.07);
+}
+[data-theme="light"] .composer-toolbar{
+  border-top:1px solid rgba(46,16,101,.1);
+}
+.composer-tools-left,.composer-tools-right{
+  display:flex;align-items:center;gap:6px;
+}
+
+/* Integrated Chat Attachment Icon Buttons (Crisp SVGs, no raw emojis) */
+.composer-icon-btn{
+  border:1px solid transparent;
+  background:transparent;
+  color:var(--muted);
+  border-radius:0;
+  height:34px;
+  padding:0 9px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font:700 10px/1 var(--font-pixel);
+  letter-spacing:.03em;
+  transition:color .14s,background .14s,border-color .14s,transform .08s;
+}
+.composer-icon-btn svg{
+  flex-shrink:0;
+  display:block;
+}
+.composer-icon-btn:hover{
+  color:var(--ink);
+  background:var(--surface-2);
+  border-color:var(--line);
+  box-shadow:2px 2px 0 var(--shadow-ink);
+}
+.composer-icon-btn:active{
+  transform:translate(1px,1px);
+  box-shadow:none;
+}
+.composer-icon-btn:focus-visible{
+  border-color:var(--accent-hover);
+}
+
+/* Integrated Chat Send / Stop Button */
+.composer-send-btn{
+  height:34px;
+  padding:0 13px;
+  border-radius:0;
+  border:2px solid var(--highlight);
+  background:var(--accent-grad);
+  color:var(--accent-ink);
+  font:700 10.5px/1 var(--font-pixel);
+  letter-spacing:.03em;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.22),2px 2px 0 var(--shadow-ink);
+  text-shadow:1px 1px 0 rgba(0,0,0,.4);
+  transition:filter .14s,transform .08s,box-shadow .12s;
+}
+.composer-send-btn:hover{
+  background:var(--accent-grad-hover);
+  filter:brightness(1.08);
+  box-shadow:2px 2px 0 var(--shadow-ink),0 0 12px var(--glow-color);
+}
+.composer-send-btn:active{
+  transform:translate(2px,2px);
+  box-shadow:none;
+}
+.composer-send-btn.danger{
+  background:var(--err-bg);
+  border-color:var(--err);
+  color:var(--err);
+  text-shadow:none;
+}
+.composer-send-btn.danger:hover{
+  background:var(--err);
+  color:#ffffff;
+}
+.composer-send-btn:disabled{
+  opacity:.45;cursor:not-allowed;transform:none;filter:none;
+}
+
+/* Mobile-only quick tools in Sidebar */
+.side-mobile-tools{
+  display:none;
+  padding:8px 10px 4px;
+  border-top:2px solid var(--line);
+  gap:6px;
+  background:rgba(0,0,0,.14);
+}
+.side-mobile-tools .btn{flex:1;padding:6px 5px;font-size:9.5px}
+
+/* =========================================================================
+   SMARTPHONE & TABLET RESPONSIVENESS
+   ========================================================================= */
+@media (max-width:720px){
+  body{font-size:15px}
+
+  /* Compact 2-row Topbar with safe-area top support */
+  header.topbar{
+    padding:calc(7px + env(safe-area-inset-top,0px)) 10px 8px;
+    gap:6px;
+  }
+  #openSideBtn{order:1;min-width:34px;height:34px;padding:0 8px}
+  .brand{order:2;flex:1 1 0;min-width:0;gap:8px}
+  .logo{width:30px;height:30px}
+  .brand-text h1{font-size:12px}
+  .status-pill{font-size:10.5px}
+
+  .top-actions{order:3;flex-shrink:0;gap:4px;flex-wrap:nowrap}
+  .top-actions .btn{padding:6px 8px;font-size:9.5px;min-height:34px}
+  /* Move secondary buttons to Sidebar on phones so Topbar stays crisp */
+  #skinSelect,#pwaInstallBtn,#themeBtn{display:none !important}
+  .side-mobile-tools{display:flex}
+
+  /* Row 2: Provider + Model side-by-side full width */
+  .quick-provider{
+    order:4;
+    flex:1 1 40%;
+    max-width:none;
+    min-width:0;
+    padding:6px 7px;
+    font-size:12px;
+    height:34px;
+  }
+  .quick-model{
+    order:5;
+    flex:1.45 1 55%;
+    max-width:none;
+    min-width:0;
+    padding:6px 7px;
+    font-size:12px;
+    height:34px;
+  }
+
+  /* Compact Code Bar with smooth horizontal scroll */
+  .code-bar{
+    padding:6px 10px;
+    gap:6px;
+  }
+  .code-bar-group{
+    width:100%;
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    scrollbar-width:none;
+    padding-bottom:2px;
+  }
+  .code-bar-group::-webkit-scrollbar{display:none}
+  .code-badge{display:none}
+  .perm-btn{padding:5px 7px;font-size:9px;white-space:nowrap}
+  .cap-pill{white-space:nowrap;font-size:10px}
+
+  /* Puter Bar compact */
+  .puter-bar{padding:6px 10px;gap:6px}
+  .puter-status{font-size:11.5px}
+  .puter-actions{width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .puter-actions::-webkit-scrollbar{display:none}
+
+  /* Messages Area optimized for mobile screens */
+  #msgs{
+    padding:12px 10px;
+    gap:13px;
+  }
+  .empty{
+    padding:0 14px 16px;
+    margin:10px auto;
+  }
+  .empty::before{
+    margin:0 -14px 14px;
+    padding:7px 10px;
+    font-size:9px;
+  }
+  .empty h2{font-size:13.5px}
+  .empty p{font-size:13.5px;margin-bottom:12px}
+  .empty-grid{grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}
+  .mini-card{padding:8px 9px}
+  .mini-card strong{font-size:9.5px}
+  .mini-card span{font-size:11.5px}
+
+  .msg-wrap{max-width:100%}
+  .msg-wrap.user{max-width:94%}
+  .msg-wrap.bot{max-width:100%}
+  .msg-wrap.user .bubble{min-width:0}
+  .bubble{padding:0 11px 11px}
+  .bubble::before{
+    margin:0 -11px 8px;
+    padding:5px 9px;
+    font-size:8.5px;
+  }
+  .md{font-size:14.5px;line-height:1.52}
+  .code-block pre{padding:9px;font-size:12px}
+  .code-head{padding:5px 8px;font-size:9.5px}
+  .user-img-thumb{max-width:155px;max-height:130px}
+  .gen-card-head{padding:8px 10px;gap:8px}
+  .gen-icon{width:34px;height:34px;font-size:9px}
+  .gen-name{font-size:12.5px}
+  .cmd-log-drawer > summary{padding:7px 9px;font-size:9px}
+  .code-process-done{padding:7px 9px;font-size:11px}
+
+  /* Composer + Scrollable Connector Pills on Mobile */
+  .composer-wrap{
+    padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px));
+  }
+  .composer-inner{gap:6px}
+  .composer-inner::before{font-size:8.5px}
+  .connector-bar{
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    scrollbar-width:none;
+    padding-bottom:2px;
+  }
+  .connector-bar::-webkit-scrollbar{display:none}
+  .connector-bar > *{flex-shrink:0}
+  .pill{font-size:11px;padding:3px 7px}
+
+  form.composer .composer-box textarea{
+    padding:9px 11px 5px;
+    font-size:16px; /* evita zoom automático no foco em celulares */
+    min-height:40px;
+    max-height:135px;
+  }
+  .composer-toolbar{padding:4px 6px 6px}
+  .composer-icon-btn{height:36px;padding:0 8px}
+  .composer-send-btn{height:36px;padding:0 12px}
+
+  /* Modals & Drawers full-screen friendly on phones */
+  aside.sidebar{width:min(290px,86vw)}
+  aside.drawer{width:100vw;border-left:0}
+  .modal{padding:8px}
+  .modal-card,.modal-card.wide{
+    width:100%;
+    max-width:100%;
+    max-height:92dvh;
+    height:auto;
+  }
+  .modal-card.wide{min-height:70dvh}
+  .modal-head{padding:10px 12px}
+  .modal-head h2{font-size:11px}
+  .modal-body{padding:11px 12px;gap:10px}
+  .modal-foot{padding:10px 12px;gap:6px}
+  .modal-foot .btn{flex:1 1 auto;min-height:38px}
+  .pwa-hero{flex-direction:column;text-align:center;gap:10px}
+  .field input,.field select,.field textarea{font-size:16px}
+  .skin-grid{grid-template-columns:1fr 1fr;gap:7px}
+}
+
+/* Extra-narrow smartphones (<= 430px) */
+@media (max-width:430px){
+  .status-pill{display:none}
+  .brand-text h1{font-size:11px}
+  .top-actions .btn{padding:5px 7px;font-size:9px}
+  .composer-icon-btn .cbtn-label{display:none}
+  .composer-icon-btn{width:36px;padding:0}
+  .composer-send-btn .send-label{display:none}
+  .composer-send-btn{width:38px;padding:0}
+  .empty-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -1337,11 +1815,21 @@ aside.drawer.open{transform:translateX(0)}
 
   <!-- Sidebar Histórico -->
   <aside class="sidebar" id="sidebar" aria-label="Conversas">
+    <div class="mode-switch" id="modeSwitch" role="tablist" aria-label="Alternar modo Chat ou Code">
+      <button class="mode-tab active" id="tabModeChat" data-mode="chat" type="button" role="tab" aria-selected="true">💬 Chat</button>
+      <button class="mode-tab" id="tabModeCode" data-mode="code" type="button" role="tab" aria-selected="false">&lt;/&gt; Code</button>
+    </div>
+    <div class="side-mode-label" id="sideModeLabel">CONVERSAS • CHAT</div>
     <div class="side-top">
       <button class="btn primary" id="newChatBtn" style="flex:1" type="button">+ Nova conversa</button>
       <button class="btn icon only-mobile" id="closeSideBtn" type="button" aria-label="Fechar">✕</button>
     </div>
     <div class="chat-list" id="chatList"></div>
+    <div class="side-mobile-tools" id="sideMobileTools">
+      <button class="btn sm" id="sidePwaBtn" type="button">📲 App PWA</button>
+      <button class="btn sm" id="sideThemeBtn" type="button">◐ Tema</button>
+      <button class="btn sm" id="sideSkinsBtn" type="button">🎨 Skins</button>
+    </div>
     <div class="side-foot">
       <button class="btn sm" id="exportMdBtn" style="flex:1" type="button">Baixar .md</button>
       <button class="btn sm danger" id="clearChatBtn" type="button">Limpar</button>
@@ -1366,6 +1854,8 @@ aside.drawer.open{transform:translateX(0)}
         <option value="deepseek">DeepSeek Direto</option>
         <option value="github_models">GitHub Models (Grátis)</option>
         <option value="puter">Puter.js (Sem Key)</option>
+        <option value="google_gemini">Google Gemini (Grátis)</option>
+        <option value="groq">Groq (Ultra-rápido Grátis)</option>
         <option value="anthropic">Anthropic Oficial</option>
         <option value="custom">Personalizado / Local</option>
       </select>
@@ -1381,12 +1871,31 @@ aside.drawer.open{transform:translateX(0)}
           <option value="crimson-ops">🔴 Crimson Hacker</option>
           <option value="synthwave">🌆 Synthwave 84</option>
         </select>
+        <button class="btn" id="topCodeToggleBtn" type="button" title="Alternar entre Chat e Modo Code">&lt;/&gt; Code</button>
         <button class="btn" id="pwaInstallBtn" type="button" title="Instalar como App (PWA)" aria-label="Instalar App PWA">📲 App</button>
         <button class="btn" id="openGhModalBtn" type="button">GitHub</button>
         <button class="btn icon" id="themeBtn" type="button" title="Alternar claro/escuro" aria-label="Alternar tema">◐</button>
         <button class="btn" id="openCfgBtn" type="button">⚙ Config</button>
       </div>
     </header>
+
+
+    <!-- Barra de Controle do Modo CODE -->
+    <div class="code-bar" id="codeBar">
+      <div class="code-bar-group">
+        <span class="code-badge">&lt;/&gt; CODE AGENT</span>
+        <button class="btn sm" id="codeGhBtn" type="button">🐙 Autorizar GitHub</button>
+        <button class="btn sm" id="codePcBtn" type="button">💻 Conectar PC</button>
+      </div>
+      <div class="code-bar-group">
+        <div class="perm-switch" id="permSwitch" role="group" aria-label="Permissões do Modo Code">
+          <button class="perm-btn ask active" data-perm="ask" type="button" title="Sempre pede sua permissão com Diff visual antes de alterar/executar">🛡️ Pedir</button>
+          <button class="perm-btn auto" data-perm="auto" type="button" title="A IA decide, corrige, aplica patches e prossegue sozinha automaticamente">⚡ Automático</button>
+          <button class="perm-btn readonly" data-perm="readonly" type="button" title="Apenas leitura e diagnóstico, sem editar arquivos">👁 Leitura</button>
+        </div>
+        <div class="cap-strip" id="capStrip"></div>
+      </div>
+    </div>
 
     <!-- Barra Puter -->
     <div class="puter-bar" id="puterBar">
@@ -1409,11 +1918,42 @@ aside.drawer.open{transform:translateX(0)}
         <form class="composer" id="composerForm">
           <input type="file" id="imageAttachInput" multiple accept="image/*" style="display:none">
           <input type="file" id="fileAttachInput" multiple style="display:none">
-          <button class="btn icon" id="attachImgBtn" type="button" title="Enviar imagem (PNG, JPG, WEBP, GIF)" aria-label="Enviar imagem">🖼️</button>
-          <button class="btn icon" id="attachFileBtn" type="button" title="Enviar arquivos (HTML, ZIP, PDF, JS, JSON, etc.)" aria-label="Enviar arquivo">📎</button>
-          <textarea id="promptInput" rows="1" placeholder="Digite sua mensagem, mencione um arquivo do GitHub ou peça arquivos (.html, .png, .jpg, .zip)..." aria-label="Mensagem"></textarea>
-          <button class="btn primary send-btn" id="sendBtn" type="submit">Enviar</button>
-          <button class="btn danger send-btn" id="stopBtn" type="button" style="display:none">Parar</button>
+          <div class="composer-box">
+            <textarea id="promptInput" rows="1" placeholder="Digite sua mensagem, mencione um arquivo do GitHub ou peça arquivos (.html, .png, .jpg, .zip)..." aria-label="Mensagem"></textarea>
+            <div class="composer-toolbar">
+              <div class="composer-tools-left">
+                <button class="composer-icon-btn" id="attachFileBtn" type="button" title="Anexar arquivo (HTML, ZIP, PDF, JS, JSON, etc.)" aria-label="Anexar arquivo">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                    <path d="M16.5 6.5v10a4.5 4.5 0 0 1-9 0V6a3 3 0 0 1 6 0v9.5a1.5 1.5 0 0 1-3 0V7"/>
+                  </svg>
+                  <span class="cbtn-label">Arquivo</span>
+                </button>
+                <button class="composer-icon-btn" id="attachImgBtn" type="button" title="Anexar imagem (PNG, JPG, WEBP, GIF)" aria-label="Anexar imagem">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="16"/>
+                    <rect x="7.2" y="8" width="2.4" height="2.4" fill="currentColor" stroke="none"/>
+                    <polyline points="4 17 10 11 14 15 17 12 20 16"/>
+                  </svg>
+                  <span class="cbtn-label">Imagem</span>
+                </button>
+              </div>
+              <div class="composer-tools-right">
+                <button class="composer-send-btn primary" id="sendBtn" type="submit" aria-label="Enviar mensagem" title="Enviar">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                    <line x1="12" y1="19" x2="12" y2="5"/>
+                    <polyline points="6 11 12 5 18 11"/>
+                  </svg>
+                  <span class="send-label">Enviar</span>
+                </button>
+                <button class="composer-send-btn danger" id="stopBtn" type="button" style="display:none" aria-label="Parar geração" title="Parar">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+                    <rect x="5" y="5" width="14" height="14"/>
+                  </svg>
+                  <span class="send-label">Parar</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </form>
       </div>
     </div>
@@ -1473,6 +2013,8 @@ aside.drawer.open{transform:translateX(0)}
             <option value="deepseek">DeepSeek Direto (api.deepseek.com)</option>
             <option value="github_models">GitHub Models (Grátis com PAT)</option>
             <option value="puter">Puter.js (Sem API Key)</option>
+            <option value="google_gemini">Google AI Studio — Gemini Direto (Grátis c/ Key, Visão + Tools)</option>
+            <option value="groq">Groq — Llama 4 / Llama 3.3 / DeepSeek (Grátis Ultra-rápido)</option>
             <option value="anthropic">Anthropic Oficial</option>
             <option value="custom">Endpoint Personalizado / Localhost</option>
           </select>
@@ -1558,6 +2100,10 @@ aside.drawer.open{transform:translateX(0)}
           <input id="stripBase64" type="checkbox" checked>
           Omitir blocos Base64 gigantes ao ler arquivos grandes (evita truncar código)
         </label>
+        <label class="check">
+          <input id="claudeThinkingEnabled" type="checkbox">
+          Ativar Extended Thinking no Claude (3.7 / 4 / 4.5 / 5 — raciocínio profundo)
+        </label>
         <div class="row">
           <div class="field">
             <label for="maxTokens">Max Tokens</label>
@@ -1571,11 +2117,11 @@ aside.drawer.open{transform:translateX(0)}
         <div class="row">
           <div class="field">
             <label for="maxToolRounds">Máx. rodadas de ferramentas</label>
-            <input id="maxToolRounds" type="number" min="1" max="30" value="15">
+            <input id="maxToolRounds" type="number" min="1" max="40" value="25">
           </div>
           <div class="field">
             <label for="linesPerRead">Linhas por leitura</label>
-            <input id="linesPerRead" type="number" min="100" max="800" step="50" value="350">
+            <input id="linesPerRead" type="number" min="100" max="1200" step="50" value="450">
           </div>
         </div>
         <div class="field">
@@ -1607,13 +2153,56 @@ aside.drawer.open{transform:translateX(0)}
         <button class="btn icon" id="closeGhModalBtn" type="button" aria-label="Fechar">✕</button>
       </div>
       <div class="modal-body">
-        <p class="hint">Agora funciona com <strong>TODAS as IAs</strong> (CloudNexaPro, OpenRouter :free, DeepSeek, GitHub Models e Puter.js). O próprio navegador busca o repositório, envia o mapa de arquivos, lê arquivos mencionados e executa comandos <code>read_file</code> / <code>search_file</code> automaticamente.</p>
-        <div class="field">
-          <label for="ghToken">GitHub Token (PAT) — obrigatório para repositórios PRIVADOS ou commits; recomendado para públicos</label>
-          <input id="ghToken" type="password" autocomplete="off" placeholder="ghp_... ou github_pat_...">
+        <div class="gh-auth-user" id="ghAuthUserBanner">
+          <span id="ghAuthUserText">✅ Autorizado no GitHub</span>
+          <button class="btn sm" id="ghReloadReposQuickBtn" type="button">📂 Meus Repos</button>
+        </div>
+
+        <div class="gh-auth-card">
+          <strong style="font:700 11px var(--font-pixel);color:var(--accent-hover)">&gt;&gt; AUTORIZAR CONEXÃO NO GITHUB (1 CLIQUE)</strong>
+          <p class="hint">Clique abaixo para ir direto à tela oficial do GitHub com as permissões <code>repo</code> + <code>gist</code> já marcadas. Toque em <strong>Generate token</strong> (Autorizar), copie e volte clicando em <strong>Colar &amp; Autorizar</strong>.</p>
           <div class="row">
-            <button class="btn sm" id="loadReposBtn" type="button">Listar meus repositórios</button>
-            <button class="btn sm" id="testRepoBtn" type="button">Testar e carregar arquivos</button>
+            <button class="btn primary" id="ghOpenAuthorizeBtn" type="button">🔗 Ir para tela do GitHub</button>
+            <button class="btn ok" id="ghPasteAuthorizeBtn" type="button">📋 Colar &amp; Autorizar</button>
+          </div>
+        </div>
+
+        <details class="tool-card">
+          <summary>🔐 OAuth Device Flow (Autorizar com código sem copiar token — opcional)</summary>
+          <div class="modal-body" style="padding:10px;background:var(--surface)">
+            <p class="hint">Para login 100% OAuth igual ao Claude Code, informe o Client ID de um GitHub OAuth App (Device Flow ativado) e a URL do seu Cloudflare Worker gratuito.</p>
+            <div class="row">
+              <div class="field">
+                <label for="ghOauthClientId">GitHub Client ID</label>
+                <input id="ghOauthClientId" type="text" placeholder="Ov23li...">
+              </div>
+              <div class="field">
+                <label for="ghOauthWorkerUrl">Worker CORS URL</label>
+                <input id="ghOauthWorkerUrl" type="url" placeholder="https://seu-worker.workers.dev">
+              </div>
+            </div>
+            <div class="row">
+              <button class="btn sm primary" id="ghStartDeviceFlowBtn" type="button">🚀 Autorizar via Device Flow</button>
+              <button class="btn sm" id="ghDlWorkerBtn" type="button">⬇ Baixar gh-oauth-worker.js</button>
+            </div>
+            <div class="device-code-box" id="ghDeviceCodeBox">
+              <span class="hint">Digite este código na tela do GitHub e clique em <strong>Authorize</strong>:</span>
+              <div class="device-code-val" id="ghDeviceCodeVal">----</div>
+              <div class="row">
+                <button class="btn sm primary" id="ghOpenDeviceUrlBtn" type="button">🔗 Abrir github.com/login/device</button>
+                <button class="btn sm" id="ghCopyDeviceCodeBtn" type="button">📋 Copiar código</button>
+              </div>
+              <span class="hint" id="ghDevicePollStatus">Aguardando sua autorização no GitHub...</span>
+            </div>
+          </div>
+        </details>
+
+        <div class="field">
+          <label for="ghToken">Token autorizado do GitHub (PAT ou OAuth)</label>
+          <input id="ghToken" type="password" autocomplete="off" placeholder="ghp_..., gho_... ou github_pat_...">
+          <div class="row">
+            <button class="btn sm" id="loadReposBtn" type="button">📂 Listar meus repositórios</button>
+            <button class="btn sm" id="testRepoBtn" type="button">✓ Testar e carregar arquivos</button>
           </div>
         </div>
         <div class="repo-picker" id="repoPicker"></div>
@@ -1670,6 +2259,67 @@ aside.drawer.open{transform:translateX(0)}
     </div>
   </div>
 
+
+
+  <!-- Modal Conectar Computador / Outro Dispositivo (Code Bridge) -->
+  <div class="modal" id="pcModal" role="dialog" aria-modal="true" aria-labelledby="pcModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="pcModalTitle">💻 Conectar Computador / Outro Dispositivo</h2>
+        <button class="btn icon" id="closePcModalBtn" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="hint">Conecte seu PC, Notebook ou Termux de outro aparelho para que a IA no <strong>Modo Code</strong> leia projetos locais, aplique patches cirúrgicos e execute comandos de terminal/PowerShell reais.</p>
+        <div class="gh-auth-card">
+          <strong style="font:700 10.5px var(--font-pixel);color:var(--accent-hover)">&gt;&gt; PASSO 1: INICIE O AGENTE NO COMPUTADOR OU TERMUX</strong>
+          <p class="hint">Baixe o script zero-dependências abaixo e rode na pasta do projeto:<br>
+          <code>node bridge-agent.js</code><br>
+          Para conectar via HTTPS (do GitHub Pages), abra também em outro terminal:<br>
+          <code>cloudflared tunnel --url http://127.0.0.1:8787</code></p>
+          <div class="row">
+            <button class="btn sm primary" id="dlBridgeAgentBtn" type="button">⬇ Baixar bridge-agent.js</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="pcBridgeUrl">URL do Computador / Túnel</label>
+          <input id="pcBridgeUrl" type="url" placeholder="https://seu-tunel.trycloudflare.com ou http://192.168.0.15:8787">
+        </div>
+        <div class="field">
+          <label for="pcBridgeToken">Token de Pareamento (exibido no terminal do bridge-agent.js)</label>
+          <input id="pcBridgeToken" type="password" autocomplete="off" placeholder="mia_...">
+        </div>
+        <div class="status-msg" id="pcModalStatus"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn danger" id="disconnectPcBtn" type="button">Desconectar</button>
+        <button class="btn" id="testPcBtn" type="button">Testar</button>
+        <button class="btn primary" id="connectPcBtn" type="button">Conectar Computador</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Permissão & Diff Visual (Modo Code) -->
+  <div class="modal" id="permModal" role="dialog" aria-modal="true" aria-labelledby="permModalTitle">
+    <div class="modal-card wide" style="height:auto;max-height:88dvh">
+      <div class="modal-head">
+        <h2 id="permModalTitle">🛡️ Solicitação de Permissão — Modo Code</h2>
+        <button class="btn icon" id="permDenyXBtn" type="button" aria-label="Recusar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="diff-meta" id="permMeta"></div>
+        <div class="diff-box" id="permDiffBox"></div>
+        <div class="field">
+          <label for="permDenyReason">Motivo / instrução se recusar (opcional)</label>
+          <input id="permDenyReason" type="text" placeholder="Ex: Não apague essa função, apenas ajuste a cor...">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn danger" id="permDenyBtn" type="button">❌ Recusar</button>
+        <button class="btn ok" id="permAutoAllBtn" type="button">⚡ Permitir tudo (Automático)</button>
+        <button class="btn primary" id="permAllowBtn" type="button">✅ Permitir esta ação</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Instalar PWA & Ícone -->
   <div class="modal" id="pwaModal" role="dialog" aria-modal="true" aria-labelledby="pwaModalTitle">
@@ -1773,7 +2423,15 @@ aside.drawer.open{transform:translateX(0)}
     'DeepSeek-V3-0324': 'DeepSeek V3 0324 (GitHub Grátis)',
     'gpt-4.1-mini': 'GPT-4.1 Mini (GitHub Grátis)',
     'gpt-4o': 'GPT-4o (GitHub Grátis)',
-    'Llama-3.3-70B-Instruct': 'Llama 3.3 70B (GitHub Grátis)'
+    'Llama-3.3-70B-Instruct': 'Llama 3.3 70B (GitHub Grátis)',
+    'gemini-2.5-pro': 'Gemini 2.5 Pro (Visão + Tools + 1M)',
+    'gemini-2.5-flash': 'Gemini 2.5 Flash (Grátis • Visão + Tools)',
+    'gemini-2.5-flash-lite': 'Gemini 2.5 Flash-Lite (Ultra-rápido)',
+    'gemini-2.0-flash': 'Gemini 2.0 Flash (Multimodal)',
+    'llama-3.3-70b-versatile': 'Llama 3.3 70B (Groq Grátis)',
+    'meta-llama/llama-4-scout-17b-16e-instruct': 'Llama 4 Scout (Groq • Visão + Tools)',
+    'deepseek-r1-distill-llama-70b': 'DeepSeek R1 70B (Groq Raciocínio)',
+    'qwen-qwq-32b': 'Qwen QwQ 32B (Groq Raciocínio)'
   };
 
   const PROVIDER_PRESETS = {
@@ -1849,6 +2507,31 @@ aside.drawer.open{transform:translateX(0)}
         'claude-3-5-sonnet','claude-sonnet-4-5','gpt-4o','gpt-4.1-mini','google/gemini-2.5-flash'
       ]
     },
+    google_gemini: {
+      label: 'Google Gemini',
+      protocol: 'openai',
+      baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+      modelsUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/models',
+      authMode: 'bearer',
+      browserAccess: false,
+      defaultModel: 'gemini-2.5-flash',
+      models: ['gemini-2.5-flash','gemini-2.5-pro','gemini-2.5-flash-lite','gemini-2.0-flash']
+    },
+    groq: {
+      label: 'Groq',
+      protocol: 'openai',
+      baseUrl: 'https://api.groq.com/openai/v1/chat/completions',
+      modelsUrl: 'https://api.groq.com/openai/v1/models',
+      authMode: 'bearer',
+      browserAccess: false,
+      defaultModel: 'meta-llama/llama-4-scout-17b-16e-instruct',
+      models: [
+        'meta-llama/llama-4-scout-17b-16e-instruct',
+        'llama-3.3-70b-versatile',
+        'deepseek-r1-distill-llama-70b',
+        'qwen-qwq-32b'
+      ]
+    },
     anthropic: {
       label: 'Anthropic Oficial',
       protocol: 'anthropic',
@@ -1898,8 +2581,11 @@ aside.drawer.open{transform:translateX(0)}
     modelsByProvider: makeDefaultModelsMap(),
     maxTokens: 16384,
     temperature: 0.5,
-    maxToolRounds: 15,
-    linesPerRead: 350,
+    appMode: 'chat',
+    codePermMode: 'ask',
+    claudeThinkingEnabled: false,
+    maxToolRounds: 25,
+    linesPerRead: 450,
     universalAgentMode: true,
     ghAutoInject: true,
     fileToolsEnabled: true,
@@ -1909,10 +2595,16 @@ aside.drawer.open{transform:translateX(0)}
     ghRepo: '',
     ghBranch: 'main',
     ghConnected: false,
+    ghUserLogin: '',
     ghToolsEnabled: true,
-    ghAllowWrite: false,
+    ghAllowWrite: true,
     ghConfirmWrite: true,
-    ghFolder: 'conversas'
+    ghFolder: 'conversas',
+    ghOauthClientId: '',
+    ghOauthWorkerUrl: '',
+    pcBridgeUrl: '',
+    pcConnected: false,
+    pcInfo: null
   };
 
   const savedCfg = loadJSON(STORE_CFG, null)
@@ -1992,6 +2684,21 @@ aside.drawer.open{transform:translateX(0)}
       sessionStorage.setItem(STORE_GH_TOKEN, v);
       if (cfg.persistKey) localStorage.setItem(STORE_GH_TOKEN, v);
       else localStorage.removeItem(STORE_GH_TOKEN);
+    } catch {}
+  }
+  const STORE_PC_TOKEN = 'multi_ia_studio_pc_token_v9';
+  function getPcToken() {
+    try {
+      return ((cfg.persistKey ? localStorage.getItem(STORE_PC_TOKEN) : sessionStorage.getItem(STORE_PC_TOKEN))
+        || sessionStorage.getItem(STORE_PC_TOKEN) || localStorage.getItem(STORE_PC_TOKEN) || '').trim();
+    } catch { return ''; }
+  }
+  function setPcToken(val) {
+    const v = (val || '').trim();
+    try {
+      sessionStorage.setItem(STORE_PC_TOKEN, v);
+      if (cfg.persistKey) localStorage.setItem(STORE_PC_TOKEN, v);
+      else localStorage.removeItem(STORE_PC_TOKEN);
     } catch {}
   }
 
@@ -2435,6 +3142,7 @@ aside.drawer.open{transform:translateX(0)}
     $('explorerModal').classList.remove('open');
     $('previewModal').classList.remove('open');
     $('pwaModal').classList.remove('open');
+    $('pcModal').classList.remove('open');
     $('backdrop').classList.remove('show');
   }
   $('openSideBtn').addEventListener('click', () => { closeOverlays(); $('sidebar').classList.add('open'); $('backdrop').classList.add('show'); });
@@ -2722,11 +3430,90 @@ aside.drawer.open{transform:translateX(0)}
   $('fetchModelsBtn').addEventListener('click', () => fetchModelsFromApi(false));
   $('fetchFreeBtn').addEventListener('click', () => fetchModelsFromApi(true));
 
+  // Real Capability Matrix per Provider/Model (100% real capabilities, no artificial blocks)
+  function getModelCapabilities(provider, model) {
+    const m = String(model || '').toLowerCase();
+    const isAnthropic = provider === 'anthropic' || provider === 'cloudnexa' || m.includes('claude');
+    const isGemini = provider === 'google_gemini' || m.includes('gemini');
+    const isGptVision = /gpt-4o|gpt-4\.1|gpt-5|o3|o4|pixtral|llava|vision|llama-4-scout|llama-4-maverick|qwen-?2\.5-vl/.test(m);
+    const isTextOnly = (provider === 'deepseek') || /deepseek-chat|deepseek-r1|deepseek-reasoner|deepseek-v3|llama-3\.3|qwen-2\.5-coder|qwen-qwq/.test(m);
+    const vision = !isTextOnly && (isAnthropic || isGemini || isGptVision || provider === 'openrouter');
+    const pdf = isAnthropic || isGemini || (provider === 'openrouter' && !isTextOnly);
+    const reasoning = /reasoner|r1|qwq|o3|o4|claude-3-7|claude-sonnet-4|claude-opus-4|claude-.*5|gemini-2\.5/.test(m);
+    const nativeTools = provider !== 'puter' && !/deepseek-reasoner|deepseek-r1(?!-distill)/.test(m);
+    return { vision, pdf, reasoning, nativeTools, files: !!cfg.fileToolsEnabled };
+  }
+
+  function renderCodeBar() {
+    const isCode = cfg.appMode === 'code';
+    document.body.classList.toggle('code-mode', isCode);
+    $('codeBar').classList.toggle('show', isCode);
+    $('tabModeChat').classList.toggle('active', !isCode);
+    $('tabModeCode').classList.toggle('active', isCode);
+    $('tabModeChat').setAttribute('aria-selected', String(!isCode));
+    $('tabModeCode').setAttribute('aria-selected', String(isCode));
+    $('sideModeLabel').textContent = isCode ? 'TAREFAS • MODO CODE' : 'CONVERSAS • CHAT';
+    $('newChatBtn').textContent = isCode ? '+ Nova tarefa Code' : '+ Nova conversa';
+    $('topCodeToggleBtn').textContent = isCode ? '💬 Chat' : '</> Code';
+    $('topCodeToggleBtn').classList.toggle('primary', isCode);
+
+    $('promptInput').placeholder = isCode
+      ? 'Diga o que corrigir, criar ou executar no GitHub / Computador (ex: "Corrija o bug no index.html e faça commit")...'
+      : 'Digite sua mensagem, mencione um arquivo do GitHub ou peça arquivos (.html, .png, .jpg, .zip)...';
+
+    const ghBtn = $('codeGhBtn');
+    if (cfg.ghConnected && cfg.ghRepo) {
+      ghBtn.textContent = '🐙 ' + cfg.ghRepo + '@' + cfg.ghBranch;
+      ghBtn.classList.add('ok');
+    } else {
+      ghBtn.textContent = '🐙 Autorizar GitHub';
+      ghBtn.classList.remove('ok');
+    }
+
+    const pcBtn = $('codePcBtn');
+    if (cfg.pcConnected && cfg.pcBridgeUrl) {
+      const host = cfg.pcInfo?.hostname || 'PC Conectado';
+      pcBtn.textContent = '💻 ' + host;
+      pcBtn.classList.add('ok');
+    } else {
+      pcBtn.textContent = '💻 Conectar PC';
+      pcBtn.classList.remove('ok');
+    }
+
+    document.querySelectorAll('#permSwitch .perm-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.perm === (cfg.codePermMode || 'ask'));
+    });
+
+    const caps = getModelCapabilities(cfg.provider, cfg.model);
+    const strip = $('capStrip');
+    if (strip) {
+      strip.innerHTML =
+        '<span class="cap-pill ' + (caps.vision ? 'on' : '') + '">' + (caps.vision ? '👁 Visão' : 'Texto') + '</span>' +
+        (caps.pdf ? '<span class="cap-pill on">📄 PDF</span>' : '') +
+        '<span class="cap-pill on">' + (caps.nativeTools ? '🛠️ Tools' : '🛠️ Universal') + '</span>' +
+        (caps.reasoning ? '<span class="cap-pill on">🧠 Raciocínio</span>' : '');
+    }
+  }
+
+  function switchAppMode(mode) {
+    cfg.appMode = mode === 'code' ? 'code' : 'chat';
+    saveJSON(STORE_CFG, cfg);
+    const filtered = chats.filter(c => (c.mode || 'chat') === cfg.appMode);
+    activeChatId = filtered[0]?.id || null;
+    getActiveChat();
+    renderChatList();
+    renderMessages();
+    updateHeaderStatus();
+  }
+
   // Status & Connector Bar
+  let pwaInitializedOnce = false;
   function updateHeaderStatus() {
     const provLabel = PROVIDER_PRESETS[cfg.provider]?.label || cfg.provider;
-    const ghNote = (cfg.ghConnected && cfg.ghRepo) ? (' • GitHub: ' + cfg.ghRepo + '@' + cfg.ghBranch) : '';
-    $('statusPill').textContent = provLabel + ' • ' + cfg.model + ghNote;
+    const ghNote = (cfg.ghConnected && cfg.ghRepo) ? (' • GH: ' + cfg.ghRepo) : '';
+    const pcNote = (cfg.pcConnected && cfg.pcInfo?.hostname) ? (' • PC: ' + cfg.pcInfo.hostname) : '';
+    const modeTag = cfg.appMode === 'code' ? '[CODE] ' : '';
+    $('statusPill').textContent = modeTag + provLabel + ' • ' + cfg.model + ghNote + pcNote;
 
     const isPuter = cfg.protocol === 'puter';
     $('apiKeyField').style.display = isPuter ? 'none' : 'flex';
@@ -2736,8 +3523,9 @@ aside.drawer.open{transform:translateX(0)}
       ? 'GitHub PAT (ou usa o mesmo token do conector GitHub)'
       : ('API Key — ' + provLabel);
 
+    renderCodeBar();
     updatePuterBar();
-    initPwaSupport();
+    if (!pwaInitializedOnce) { pwaInitializedOnce = true; initPwaSupport(); }
     renderConnectorBar();
   }
 
@@ -2773,6 +3561,17 @@ aside.drawer.open{transform:translateX(0)}
       addGh.textContent = '+ Conectar GitHub';
       addGh.addEventListener('click', () => $('openGhModalBtn').click());
       bar.appendChild(addGh);
+    }
+
+    if (cfg.pcConnected && cfg.pcBridgeUrl) {
+      const pcPill = document.createElement('span');
+      pcPill.className = 'pill gh write';
+      pcPill.innerHTML = '<span>💻 ' + escapeHtml(cfg.pcInfo?.hostname || 'Computador') + ' (' + escapeHtml((cfg.pcInfo?.cwd || '').split(/[\/]/).slice(-1)[0] || 'local') + ')</span>';
+      const x = document.createElement('button');
+      x.type = 'button'; x.title = 'Desconectar Computador'; x.textContent = '×';
+      x.addEventListener('click', () => { cfg.pcConnected = false; saveJSON(STORE_CFG, cfg); updateHeaderStatus(); });
+      pcPill.appendChild(x);
+      bar.appendChild(pcPill);
     }
 
     if (cfg.fileToolsEnabled) {
@@ -2888,6 +3687,12 @@ aside.drawer.open{transform:translateX(0)}
     $('ghAutoInject').checked = !!cfg.ghAutoInject;
     $('fileToolsEnabled').checked = !!cfg.fileToolsEnabled;
     $('stripBase64').checked = !!cfg.stripBase64;
+    $('claudeThinkingEnabled').checked = !!cfg.claudeThinkingEnabled;
+    $('ghOauthClientId').value = cfg.ghOauthClientId || '';
+    $('ghOauthWorkerUrl').value = cfg.ghOauthWorkerUrl || '';
+    $('pcBridgeUrl').value = cfg.pcBridgeUrl || '';
+    $('pcBridgeToken').value = getPcToken();
+    updateGhAuthBanner();
     $('maxTokens').value = cfg.maxTokens;
     $('temperature').value = cfg.temperature;
     $('maxToolRounds').value = cfg.maxToolRounds;
@@ -2917,10 +3722,13 @@ aside.drawer.open{transform:translateX(0)}
     cfg.ghAutoInject = $('ghAutoInject').checked;
     cfg.fileToolsEnabled = $('fileToolsEnabled').checked;
     cfg.stripBase64 = $('stripBase64').checked;
+    cfg.claudeThinkingEnabled = $('claudeThinkingEnabled').checked;
+    cfg.ghOauthClientId = $('ghOauthClientId').value.trim();
+    cfg.ghOauthWorkerUrl = $('ghOauthWorkerUrl').value.trim().replace(/\/+$/, '');
     cfg.maxTokens = Math.max(256, Number($('maxTokens').value) || 16384);
     cfg.temperature = Math.min(1.5, Math.max(0, Number($('temperature').value)));
-    cfg.maxToolRounds = Math.min(30, Math.max(1, Number($('maxToolRounds').value) || 15));
-    cfg.linesPerRead = Math.min(800, Math.max(100, Number($('linesPerRead').value) || 350));
+    cfg.maxToolRounds = Math.min(40, Math.max(1, Number($('maxToolRounds').value) || 25));
+    cfg.linesPerRead = Math.min(1200, Math.max(100, Number($('linesPerRead').value) || 450));
     cfg.systemPrompt = $('systemPrompt').value;
     cfg.ghFolder = $('ghFolder').value.trim().replace(/^\/+|\/+$/g, '');
 
@@ -2931,7 +3739,7 @@ aside.drawer.open{transform:translateX(0)}
   }
 
   ['protocol','baseUrl','apiKey','persistKey','authMode','streamMode','browserAccess','universalAgentMode',
-   'ghAutoInject','fileToolsEnabled','stripBase64','maxTokens','temperature','maxToolRounds','linesPerRead',
+   'ghAutoInject','fileToolsEnabled','stripBase64','claudeThinkingEnabled','maxTokens','temperature','maxToolRounds','linesPerRead',
    'systemPrompt','ghFolder'].forEach(id => $(id).addEventListener('change', saveCfgFromUI));
 
   // =========================================================================
@@ -3107,11 +3915,11 @@ aside.drawer.open{transform:translateX(0)}
     const step = cfg.linesPerRead || 350;
     const start = Math.max(1, Number(startLine) || 1);
     const requestedEnd = Number(endLine) ? Math.min(total, Number(endLine)) : Math.min(total, start + step - 1);
-    const hardEnd = Math.min(requestedEnd, start + 600);
+    const hardEnd = Math.min(requestedEnd, start + 1200);
 
     const out = [];
     let chars = 0;
-    const MAX_CHARS = 36000;
+    const MAX_CHARS = 64000;
     let actualEnd = start - 1;
 
     for (let i = start - 1; i < hardEnd; i++) {
@@ -3318,6 +4126,137 @@ aside.drawer.open{transform:translateX(0)}
     }
   });
 
+
+  const BRIDGE_AGENT_JS_SRC = "#!/usr/bin/env node\n/**\n * Multi-IA Studio \u2014 Local / Remote Computer Bridge Agent (Zero Dependencies)\n * Rode no seu PC, Notebook ou Termux com:\n *   node bridge-agent.js\n *\n * Opcionalmente defina porta, pasta de trabalho e token:\n *   PORT=8787 WORKDIR=/caminho/do/projeto TOKEN=seu-token node bridge-agent.js\n *\n * Para acessar de outro dispositivo fora do Wi-Fi local, use Cloudflare Tunnel:\n *   cloudflared tunnel --url http://127.0.0.1:8787\n */\nconst http = require('http');\nconst fs = require('fs');\nconst path = require('path');\nconst os = require('os');\nconst crypto = require('crypto');\nconst { exec } = require('child_process');\n\nconst PORT = Number(process.env.PORT) || 8787;\nconst HOST = process.env.HOST || '0.0.0.0';\nconst ROOT_DIR = path.resolve(process.env.WORKDIR || process.cwd());\nconst TOKEN = (process.env.TOKEN || ('mia_' + crypto.randomBytes(12).toString('hex'))).trim();\n\nconst IGNORED_DIRS = new Set(['.git', 'node_modules', '.next', 'dist', 'build', '__pycache__', '.venv', 'venv']);\n\nfunction safeResolve(relPath = '') {\n  const clean = String(relPath || '').replace(/^[/\\\\]+/, '');\n  const full = path.resolve(ROOT_DIR, clean);\n  if (full !== ROOT_DIR && !full.startsWith(ROOT_DIR + path.sep)) {\n    throw new Error('Acesso negado fora da pasta autorizada: ' + ROOT_DIR);\n  }\n  return full;\n}\n\nfunction walkDir(dir, base = '', out = [], limit = 600) {\n  if (out.length >= limit) return out;\n  let entries;\n  try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return out; }\n  for (const ent of entries) {\n    if (out.length >= limit) break;\n    if (IGNORED_DIRS.has(ent.name)) continue;\n    const rel = base ? (base + '/' + ent.name) : ent.name;\n    const full = path.join(dir, ent.name);\n    if (ent.isDirectory()) {\n      out.push({ path: rel, type: 'tree', size: 0 });\n      walkDir(full, rel, out, limit);\n    } else if (ent.isFile()) {\n      let size = 0;\n      try { size = fs.statSync(full).size; } catch {}\n      out.push({ path: rel, type: 'blob', size });\n    }\n  }\n  return out;\n}\n\nfunction readJsonBody(req) {\n  return new Promise((resolve, reject) => {\n    let data = '';\n    req.on('data', chunk => {\n      data += chunk;\n      if (data.length > 12 * 1024 * 1024) {\n        req.destroy();\n        reject(new Error('Corpo da requisi\u00e7\u00e3o excedeu 12 MB.'));\n      }\n    });\n    req.on('end', () => {\n      if (!data.trim()) return resolve({});\n      try { resolve(JSON.parse(data)); } catch { reject(new Error('JSON inv\u00e1lido.')); }\n    });\n    req.on('error', reject);\n  });\n}\n\nfunction sendJson(res, status, obj) {\n  const body = JSON.stringify(obj);\n  res.writeHead(status, {\n    'Content-Type': 'application/json; charset=utf-8',\n    'Access-Control-Allow-Origin': '*',\n    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',\n    'Access-Control-Allow-Headers': 'Content-Type, Authorization'\n  });\n  res.end(body);\n}\n\nconst server = http.createServer(async (req, res) => {\n  if (req.method === 'OPTIONS') {\n    res.writeHead(204, {\n      'Access-Control-Allow-Origin': '*',\n      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',\n      'Access-Control-Allow-Headers': 'Content-Type, Authorization'\n    });\n    return res.end();\n  }\n\n  const auth = req.headers['authorization'] || '';\n  if (auth !== 'Bearer ' + TOKEN) {\n    return sendJson(res, 401, { error: 'Token de pareamento inv\u00e1lido.' });\n  }\n\n  const urlObj = new URL(req.url, 'http://localhost');\n  const route = urlObj.pathname;\n\n  try {\n    if (route === '/health' && req.method === 'GET') {\n      return sendJson(res, 200, {\n        ok: true,\n        hostname: os.hostname(),\n        platform: os.platform() + ' ' + os.arch(),\n        cwd: ROOT_DIR,\n        node: process.version\n      });\n    }\n\n    const body = req.method === 'POST' ? await readJsonBody(req) : {};\n\n    if (route === '/list') {\n      const target = safeResolve(body.path || '');\n      const items = walkDir(target, String(body.path || '').replace(/^[/\\\\]+|[/\\\\]+$/g, ''));\n      return sendJson(res, 200, { ok: true, cwd: ROOT_DIR, items });\n    }\n\n    if (route === '/read') {\n      const target = safeResolve(body.path);\n      const text = fs.readFileSync(target, 'utf8');\n      return sendJson(res, 200, { ok: true, path: body.path, text, size: Buffer.byteLength(text, 'utf8') });\n    }\n\n    if (route === '/search') {\n      const q = String(body.query || '');\n      if (!q) return sendJson(res, 400, { error: 'query obrigat\u00f3ria' });\n      const targetPath = body.path ? safeResolve(body.path) : ROOT_DIR;\n      const caseSensitive = !!body.case_sensitive;\n      const needle = caseSensitive ? q : q.toLowerCase();\n      const hits = [];\n\n      const scanFile = (full, rel) => {\n        if (hits.length >= 100) return;\n        let stat;\n        try { stat = fs.statSync(full); } catch { return; }\n        if (stat.size > 2.5 * 1024 * 1024) return;\n        let text;\n        try { text = fs.readFileSync(full, 'utf8'); } catch { return; }\n        if (text.includes('\\u0000')) return;\n        const lines = text.split('\\n');\n        for (let i = 0; i < lines.length; i++) {\n          const hay = caseSensitive ? lines[i] : lines[i].toLowerCase();\n          if (hay.includes(needle)) {\n            hits.push(rel + ':' + (i + 1) + ': ' + lines[i].trim().slice(0, 160));\n            if (hits.length >= 100) break;\n          }\n        }\n      };\n\n      const st = fs.statSync(targetPath);\n      if (st.isFile()) {\n        scanFile(targetPath, body.path);\n      } else {\n        const items = walkDir(targetPath, String(body.path || '').replace(/^[/\\\\]+|[/\\\\]+$/g, ''), [], 800);\n        for (const it of items) {\n          if (it.type === 'blob') scanFile(safeResolve(it.path), it.path);\n        }\n      }\n      return sendJson(res, 200, { ok: true, count: hits.length, hits });\n    }\n\n    if (route === '/patch') {\n      const target = safeResolve(body.path);\n      const current = fs.readFileSync(target, 'utf8');\n      const oldStr = String(body.old_string || '');\n      const newStr = String(body.new_string ?? '');\n      if (!oldStr) return sendJson(res, 400, { error: 'old_string vazio' });\n      const idx = current.indexOf(oldStr);\n      if (idx === -1) return sendJson(res, 400, { error: 'old_string n\u00e3o encontrado exatamente em ' + body.path });\n      if (current.indexOf(oldStr, idx + 1) !== -1) {\n        return sendJson(res, 400, { error: 'old_string aparece mais de uma vez; envie mais linhas de contexto.' });\n      }\n      const updated = current.slice(0, idx) + newStr + current.slice(idx + oldStr.length);\n      fs.writeFileSync(target, updated, 'utf8');\n      return sendJson(res, 200, { ok: true, message: 'Patch aplicado em ' + body.path + ' (' + Buffer.byteLength(updated, 'utf8') + ' bytes)' });\n    }\n\n    if (route === '/write') {\n      const target = safeResolve(body.path);\n      fs.mkdirSync(path.dirname(target), { recursive: true });\n      const content = String(body.content ?? '');\n      fs.writeFileSync(target, content, 'utf8');\n      return sendJson(res, 200, { ok: true, message: 'Arquivo salvo em ' + body.path + ' (' + Buffer.byteLength(content, 'utf8') + ' bytes)' });\n    }\n\n    if (route === '/delete') {\n      const target = safeResolve(body.path);\n      if (target === ROOT_DIR) return sendJson(res, 400, { error: 'N\u00e3o \u00e9 permitido apagar a raiz.' });\n      fs.unlinkSync(target);\n      return sendJson(res, 200, { ok: true, message: 'Arquivo removido: ' + body.path });\n    }\n\n    if (route === '/exec') {\n      const cmd = String(body.command || '').trim();\n      if (!cmd) return sendJson(res, 400, { error: 'command vazio' });\n      const cwd = body.cwd ? safeResolve(body.cwd) : ROOT_DIR;\n      const timeout = Math.min(120000, Math.max(3000, Number(body.timeout_ms) || 30000));\n\n      return exec(cmd, { cwd, timeout, maxBuffer: 4 * 1024 * 1024 }, (err, stdout, stderr) => {\n        sendJson(res, 200, {\n          ok: !err,\n          exitCode: err ? (err.code ?? 1) : 0,\n          stdout: String(stdout || '').slice(0, 40000),\n          stderr: String(stderr || '').slice(0, 20000),\n          error: err ? err.message : null\n        });\n      });\n    }\n\n    sendJson(res, 404, { error: 'Rota n\u00e3o encontrada: ' + route });\n  } catch (err) {\n    sendJson(res, 500, { error: err.message });\n  }\n});\n\nserver.listen(PORT, HOST, () => {\n  const ips = [];\n  const nets = os.networkInterfaces();\n  for (const name of Object.keys(nets)) {\n    for (const ni of nets[name] || []) {\n      if (ni.family === 'IPv4' && !ni.internal) ips.push(ni.address);\n    }\n  }\n  console.log('\\n======================================================');\n  console.log(' Multi-IA Studio \u2014 Computer Bridge Agent ATIVO');\n  console.log('======================================================');\n  console.log(' Pasta autorizada : ' + ROOT_DIR);\n  console.log(' URL Local        : http://127.0.0.1:' + PORT);\n  ips.forEach(ip => console.log(' URL Rede Wi-Fi   : http://' + ip + ':' + PORT));\n  console.log(' Token pareamento : ' + TOKEN);\n  console.log('======================================================');\n  console.log(' Dica para HTTPS (GitHub Pages):');\n  console.log('   cloudflared tunnel --url http://127.0.0.1:' + PORT);\n  console.log('======================================================\\n');\n});\n";
+  const GH_OAUTH_WORKER_SRC = "/**\n * Cloudflare Worker (Gr\u00e1tis) \u2014 Proxy CORS para GitHub OAuth Device Flow\n * Permite login 1-clique \"Autorizar no GitHub\" direto do GitHub Pages.\n * Fa\u00e7a deploy em https://dash.cloudflare.com -> Workers -> Create Worker\n */\nexport default {\n  async fetch(request) {\n    if (request.method === 'OPTIONS') {\n      return new Response(null, {\n        status: 204,\n        headers: {\n          'Access-Control-Allow-Origin': '*',\n          'Access-Control-Allow-Methods': 'POST, OPTIONS',\n          'Access-Control-Allow-Headers': 'Content-Type, Accept'\n        }\n      });\n    }\n    const url = new URL(request.url);\n    const target = url.pathname === '/token'\n      ? 'https://github.com/login/oauth/access_token'\n      : 'https://github.com/login/device/code';\n\n    const body = await request.text();\n    const ghRes = await fetch(target, {\n      method: 'POST',\n      headers: {\n        'Content-Type': 'application/json',\n        'Accept': 'application/json'\n      },\n      body\n    });\n    const text = await ghRes.text();\n    return new Response(text, {\n      status: ghRes.status,\n      headers: {\n        'Content-Type': 'application/json; charset=utf-8',\n        'Access-Control-Allow-Origin': '*'\n      }\n    });\n  }\n};\n";
+
+  async function ghDeleteFile(repo, branch, path, message) {
+    const tok = getGhToken();
+    if (!tok) throw new Error('GitHub Token é obrigatório para apagar arquivos.');
+    const cleanPath = String(path || '').replace(/^\/+/, '');
+    const encodedPath = cleanPath.split('/').map(encodeURIComponent).join('/');
+    const url = 'https://api.github.com/repos/' + repo + '/contents/' + encodedPath;
+    const check = await fetch(url + '?ref=' + encodeURIComponent(branch), { headers: ghHeaders() });
+    if (!check.ok) throw new Error('Arquivo não encontrado para exclusão: ' + cleanPath);
+    const meta = await check.json();
+    const res = await fetch(url, {
+      method: 'DELETE',
+      headers: ghHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ message: message || ('Remover ' + cleanPath), sha: meta.sha, branch })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(explainGhError(res.status, data.message));
+    repoFileCache.delete(repo + '@' + branch + ':' + cleanPath);
+    repoTreeCache.delete(repo + '@' + branch);
+    return 'Arquivo removido do GitHub: ' + cleanPath;
+  }
+
+  async function ghSearchRepo(repo, branch, query, maxFiles = 25) {
+    const items = (await ghFetchTreeItems(repo, branch)).filter(it => it.type === 'blob' && isLikelyText(it.path, '') && it.size < 1200000);
+    const q = String(query || '').toLowerCase();
+    const hits = [];
+    for (const it of items.slice(0, maxFiles)) {
+      try {
+        const f = await ghFetchFileRaw(repo, branch, it.path);
+        const cleaned = cfg.stripBase64 ? stripHugeBase64(f.text) : f.text;
+        const lines = cleaned.split('\n');
+        for (let i = 0; i < lines.length; i++) {
+          if (lines[i].toLowerCase().includes(q)) {
+            hits.push(it.path + ':' + (i + 1) + ': ' + lines[i].trim().slice(0, 140));
+            if (hits.length >= 80) break;
+          }
+        }
+        if (hits.length >= 80) break;
+      } catch {}
+    }
+    return hits.length
+      ? ('Encontradas ' + hits.length + ' ocorrências no repositório para "' + query + '":\n' + hits.join('\n'))
+      : ('Nenhuma ocorrência encontrada nos primeiros ' + Math.min(items.length, maxFiles) + ' arquivos texto para "' + query + '".');
+  }
+
+  async function pcBridgeCall(route, payload = null) {
+    const base = (cfg.pcBridgeUrl || '').trim().replace(/\/+$/, '');
+    const tok = getPcToken();
+    if (!base) throw new Error('Nenhum computador conectado. Clique em 💻 Conectar PC.');
+    if (!tok) throw new Error('Token de pareamento do computador não informado.');
+    const res = await fetch(base + route, {
+      method: payload === null ? 'GET' : 'POST',
+      headers: { 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json' },
+      body: payload === null ? undefined : JSON.stringify(payload)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || ('Erro Bridge HTTP ' + res.status));
+    return data;
+  }
+
+  let pendingPermResolver = null;
+  function buildVisualDiffHtml(oldStr, newStr, previewText) {
+    if (typeof oldStr === 'string' && typeof newStr === 'string') {
+      const delLines = oldStr.split('\n').slice(0, 120).map(l => '<div class="diff-line diff-del">- ' + escapeHtml(l) + '</div>');
+      const addLines = newStr.split('\n').slice(0, 120).map(l => '<div class="diff-line diff-add">+ ' + escapeHtml(l) + '</div>');
+      return delLines.join('') + addLines.join('');
+    }
+    return '<div class="diff-line diff-ctx">' + escapeHtml(String(previewText || '').slice(0, 6000)) + '</div>';
+  }
+
+  function isWritePermittedByPolicy() {
+    if (cfg.appMode === 'code') return cfg.codePermMode !== 'readonly';
+    return !!cfg.ghAllowWrite || !!cfg.pcConnected;
+  }
+
+  async function requestToolApproval(info) {
+    if (cfg.appMode === 'code') {
+      if (cfg.codePermMode === 'readonly') {
+        return { allowed: false, reason: 'Modo Somente Leitura ativo na aba Code. Peça ao usuário para mudar para "Pedir permissão" ou "Automático".' };
+      }
+      if (cfg.codePermMode === 'auto') {
+        return { allowed: true };
+      }
+    } else {
+      if (!cfg.ghConfirmWrite && info.target === 'GitHub') return { allowed: true };
+    }
+
+    return await new Promise(resolve => {
+      pendingPermResolver = resolve;
+      $('permModalTitle').textContent = '🛡️ Permitir ' + info.tool + ' (' + info.target + ')?';
+      $('permMeta').innerHTML =
+        '<div><strong>Ferramenta:</strong> ' + escapeHtml(info.tool) + ' • <strong>Destino:</strong> ' + escapeHtml(info.target) + '</div>' +
+        (info.path ? ('<div><strong>Arquivo:</strong> ' + escapeHtml(info.path) + '</div>') : '') +
+        (info.command ? ('<div><strong>Comando:</strong> ' + escapeHtml(info.command) + '</div>') : '') +
+        (info.commitMessage ? ('<div><strong>Commit:</strong> ' + escapeHtml(info.commitMessage) + '</div>') : '');
+      $('permDiffBox').innerHTML = buildVisualDiffHtml(info.oldStr, info.newStr, info.preview);
+      $('permDenyReason').value = '';
+      $('permModal').classList.add('open');
+      $('backdrop').classList.add('show');
+    });
+  }
+
+  function finishPermModal(choice) {
+    const r = pendingPermResolver;
+    pendingPermResolver = null;
+    $('permModal').classList.remove('open');
+    $('backdrop').classList.remove('show');
+    if (choice === 'auto') {
+      cfg.codePermMode = 'auto';
+      cfg.ghConfirmWrite = false;
+      saveJSON(STORE_CFG, cfg);
+      renderCodeBar();
+      if (r) r({ allowed: true });
+      return;
+    }
+    if (choice === 'allow') {
+      if (r) r({ allowed: true });
+      return;
+    }
+    const reason = ($('permDenyReason').value || '').trim() || 'Usuário recusou esta operação.';
+    if (r) r({ allowed: false, reason });
+  }
+
+  $('permAllowBtn').addEventListener('click', () => finishPermModal('allow'));
+  $('permAutoAllBtn').addEventListener('click', () => finishPermModal('auto'));
+  $('permDenyBtn').addEventListener('click', () => finishPermModal('deny'));
+  $('permDenyXBtn').addEventListener('click', () => finishPermModal('deny'));
+
   // =========================================================================
   // UNIVERSAL TOOL DEFINITIONS & TEXT-BASED TOOL PARSER ([[TOOL]]...[[/TOOL]])
   // =========================================================================
@@ -3402,6 +4341,10 @@ aside.drawer.open{transform:translateX(0)}
       );
     }
 
+    const allowEditsNow = cfg.appMode === 'code'
+      ? (cfg.codePermMode !== 'readonly')
+      : !!cfg.ghAllowWrite;
+
     if (cfg.ghConnected && cfg.ghRepo && cfg.ghToolsEnabled) {
       tools.push(
         {
@@ -3416,7 +4359,7 @@ aside.drawer.open{transform:translateX(0)}
         },
         {
           name: 'search_file',
-          description: 'Busca um termo em um arquivo do GitHub e retorna os números de linha exatos.',
+          description: 'Busca um termo em um arquivo específico do GitHub e retorna os números de linha exatos.',
           schema: {
             type: 'object',
             properties: { path: { type: 'string' }, query: { type: 'string' }, case_sensitive: { type: 'boolean' } },
@@ -3424,21 +4367,33 @@ aside.drawer.open{transform:translateX(0)}
           }
         },
         {
-          name: 'read_file',
-          description: 'Lê um intervalo de linhas de um arquivo do GitHub (omite Base64 gigante; pagina com start_line/end_line).',
+          name: 'search_repo',
+          description: 'Busca um termo/função/erro em vários arquivos de texto do repositório GitHub conectado.',
           schema: {
             type: 'object',
-            properties: { path: { type: 'string' }, start_line: { type: 'integer' }, end_line: { type: 'integer' } },
+            properties: { query: { type: 'string' } },
+            required: ['query']
+          }
+        },
+        {
+          name: 'read_file',
+          description: 'Lê um intervalo de linhas de um arquivo do GitHub (até 64 KB por chamada; pagina com start_line/end_line).',
+          schema: {
+            type: 'object',
+            properties: {
+              path: { type: 'string' }, start_line: { type: 'integer' },
+              end_line: { type: 'integer' }, include_base64: { type: 'boolean' }
+            },
             required: ['path']
           }
         }
       );
 
-      if (cfg.ghAllowWrite) {
+      if (allowEditsNow && getGhToken()) {
         tools.push(
           {
             name: 'write_file_patch',
-            description: 'Aplica substituição cirúrgica (old_string -> new_string) em um arquivo do GitHub e faz commit.',
+            description: 'Aplica substituição cirúrgica (old_string -> new_string) em um arquivo do GitHub e faz commit preservando o restante.',
             schema: {
               type: 'object',
               properties: {
@@ -3450,11 +4405,84 @@ aside.drawer.open{transform:translateX(0)}
           },
           {
             name: 'create_or_update_file',
-            description: 'Cria ou substitui um arquivo inteiro no GitHub e faz commit.',
+            description: 'Cria um novo arquivo ou substitui um arquivo completo no GitHub e faz commit.',
             schema: {
               type: 'object',
               properties: { path: { type: 'string' }, content: { type: 'string' }, commit_message: { type: 'string' } },
               required: ['path', 'content']
+            }
+          },
+          {
+            name: 'delete_file',
+            description: 'Remove um arquivo do repositório GitHub e faz commit.',
+            schema: {
+              type: 'object',
+              properties: { path: { type: 'string' }, commit_message: { type: 'string' } },
+              required: ['path']
+            }
+          }
+        );
+      }
+    }
+
+    if (cfg.pcConnected && cfg.pcBridgeUrl) {
+      tools.push(
+        {
+          name: 'pc_list_files',
+          description: 'Lista arquivos e pastas do computador/dispositivo conectado via Bridge.',
+          schema: { type: 'object', properties: { path: { type: 'string' } } }
+        },
+        {
+          name: 'pc_read_file',
+          description: 'Lê um arquivo (por linhas) diretamente do computador conectado.',
+          schema: {
+            type: 'object',
+            properties: { path: { type: 'string' }, start_line: { type: 'integer' }, end_line: { type: 'integer' } },
+            required: ['path']
+          }
+        },
+        {
+          name: 'pc_search_files',
+          description: 'Busca um termo nos arquivos do computador conectado (ou em um arquivo específico).',
+          schema: {
+            type: 'object',
+            properties: { query: { type: 'string' }, path: { type: 'string' } },
+            required: ['query']
+          }
+        }
+      );
+      if (allowEditsNow) {
+        tools.push(
+          {
+            name: 'pc_write_patch',
+            description: 'Aplica substituição cirúrgica (old_string -> new_string) em um arquivo no computador conectado.',
+            schema: {
+              type: 'object',
+              properties: { path: { type: 'string' }, old_string: { type: 'string' }, new_string: { type: 'string' } },
+              required: ['path', 'old_string', 'new_string']
+            }
+          },
+          {
+            name: 'pc_write_file',
+            description: 'Cria ou sobrescreve um arquivo no computador conectado.',
+            schema: {
+              type: 'object',
+              properties: { path: { type: 'string' }, content: { type: 'string' } },
+              required: ['path', 'content']
+            }
+          },
+          {
+            name: 'pc_delete_file',
+            description: 'Apaga um arquivo no computador conectado.',
+            schema: { type: 'object', properties: { path: { type: 'string' } }, required: ['path'] }
+          },
+          {
+            name: 'pc_run_command',
+            description: 'Executa um comando real no terminal/PowerShell/Bash do computador conectado e devolve stdout/stderr.',
+            schema: {
+              type: 'object',
+              properties: { command: { type: 'string' }, cwd: { type: 'string' } },
+              required: ['command']
             }
           }
         );
@@ -3589,6 +4617,60 @@ aside.drawer.open{transform:translateX(0)}
       return searchInsideText(entry.text, String(input.query || ''), false);
     }
 
+    // --- PC / Remote Computer Bridge Tools ---
+    if (name === 'pc_list_files') {
+      const d = await pcBridgeCall('/list', { path: input?.path || '' });
+      return (d.items || []).slice(0, 400).map(it => (it.type === 'tree' ? '[DIR]  ' : '[FILE] ') + it.path + (it.type === 'blob' ? (' (' + (it.size / 1024).toFixed(1) + ' KB)') : '')).join('\n') || '(Pasta vazia)';
+    }
+    if (name === 'pc_read_file') {
+      const d = await pcBridgeCall('/read', { path: input.path });
+      return buildFileSlice(d.text || '', input.start_line, input.end_line, cfg.stripBase64);
+    }
+    if (name === 'pc_search_files') {
+      const d = await pcBridgeCall('/search', { query: input.query, path: input.path || '' });
+      return d.hits?.length ? ('Encontradas ' + d.hits.length + ' ocorrências no PC:\n' + d.hits.join('\n')) : ('Nenhuma ocorrência encontrada no PC para "' + input.query + '".');
+    }
+    if (name === 'pc_write_patch') {
+      const appr = await requestToolApproval({
+        tool: 'pc_write_patch', target: 'Computador', path: input.path,
+        oldStr: String(input.old_string || ''), newStr: String(input.new_string ?? '')
+      });
+      if (!appr.allowed) return 'Ação negada pelo usuário: ' + appr.reason;
+      const d = await pcBridgeCall('/patch', { path: input.path, old_string: input.old_string, new_string: input.new_string });
+      botMsg.changedFiles = Array.from(new Set([...(botMsg.changedFiles || []), 'PC:' + input.path]));
+      return d.message || 'Patch aplicado no computador.';
+    }
+    if (name === 'pc_write_file') {
+      const appr = await requestToolApproval({
+        tool: 'pc_write_file', target: 'Computador', path: input.path,
+        preview: String(input.content ?? '')
+      });
+      if (!appr.allowed) return 'Ação negada pelo usuário: ' + appr.reason;
+      const d = await pcBridgeCall('/write', { path: input.path, content: input.content });
+      botMsg.changedFiles = Array.from(new Set([...(botMsg.changedFiles || []), 'PC:' + input.path]));
+      return d.message || 'Arquivo gravado no computador.';
+    }
+    if (name === 'pc_delete_file') {
+      const appr = await requestToolApproval({
+        tool: 'pc_delete_file', target: 'Computador', path: input.path,
+        preview: 'ATENÇÃO: Este arquivo será removido do computador conectado: ' + input.path
+      });
+      if (!appr.allowed) return 'Ação negada pelo usuário: ' + appr.reason;
+      const d = await pcBridgeCall('/delete', { path: input.path });
+      botMsg.changedFiles = Array.from(new Set([...(botMsg.changedFiles || []), 'PC(del):' + input.path]));
+      return d.message || 'Arquivo removido.';
+    }
+    if (name === 'pc_run_command') {
+      const appr = await requestToolApproval({
+        tool: 'pc_run_command', target: 'Computador', command: input.command,
+        preview: 'Diretório: ' + (input.cwd || cfg.pcInfo?.cwd || '(raiz)') + '\nComando: ' + input.command
+      });
+      if (!appr.allowed) return 'Comando negado pelo usuário: ' + appr.reason;
+      const d = await pcBridgeCall('/exec', { command: input.command, cwd: input.cwd || '' });
+      return 'Exit code: ' + d.exitCode + '\n' + (d.stdout ? ('STDOUT:\n' + d.stdout + '\n') : '') + (d.stderr ? ('STDERR:\n' + d.stderr) : '');
+    }
+
+    // --- GitHub Tools ---
     const repo = cfg.ghRepo;
     const branch = cfg.ghBranch || 'main';
     if (!repo) throw new Error('Nenhum repositório GitHub conectado.');
@@ -3602,12 +4684,15 @@ aside.drawer.open{transform:translateX(0)}
       const f = await ghFetchFileRaw(repo, branch, input.path);
       return searchInsideText(f.text, String(input.query || ''), !!input.case_sensitive);
     }
+    if (name === 'search_repo') {
+      return await ghSearchRepo(repo, branch, String(input.query || ''));
+    }
     if (name === 'read_file') {
       const f = await ghFetchFileRaw(repo, branch, input.path);
-      return buildFileSlice(f.text, input.start_line, input.end_line, cfg.stripBase64);
+      return buildFileSlice(f.text, input.start_line, input.end_line, input.include_base64 ? false : cfg.stripBase64);
     }
     if (name === 'write_file_patch') {
-      if (!cfg.ghAllowWrite) throw new Error('Modo escrita desativado no conector GitHub.');
+      if (!isWritePermittedByPolicy()) throw new Error('Modo somente leitura ativo.');
       const f = await ghFetchFileRaw(repo, branch, input.path, true);
       const oldStr = String(input.old_string || '');
       const newStr = String(input.new_string ?? '');
@@ -3615,22 +4700,40 @@ aside.drawer.open{transform:translateX(0)}
       const firstIdx = f.text.indexOf(oldStr);
       if (firstIdx === -1) throw new Error('old_string não encontrado exatamente em ' + input.path);
       if (f.text.indexOf(oldStr, firstIdx + 1) !== -1) throw new Error('old_string aparece mais de uma vez; inclua mais contexto.');
-      if (cfg.ghConfirmWrite) {
-        if (!confirm('Confirmar patch e commit em ' + repo + '/' + input.path + '?\n\n' + (input.commit_message || ''))) {
-          return 'Commit cancelado pelo usuário.';
-        }
-      }
+      const appr = await requestToolApproval({
+        tool: 'write_file_patch', target: 'GitHub (' + repo + ')', path: input.path,
+        commitMessage: input.commit_message || ('Patch em ' + input.path),
+        oldStr, newStr
+      });
+      if (!appr.allowed) return 'Commit recusado pelo usuário: ' + appr.reason;
       const updated = f.text.slice(0, firstIdx) + newStr + f.text.slice(firstIdx + oldStr.length);
-      return await ghCommitFile(repo, branch, input.path, updated, input.commit_message || ('Patch em ' + input.path), f.sha);
+      const out = await ghCommitFile(repo, branch, input.path, updated, input.commit_message || ('Patch em ' + input.path), f.sha);
+      botMsg.changedFiles = Array.from(new Set([...(botMsg.changedFiles || []), input.path]));
+      return out;
     }
     if (name === 'create_or_update_file') {
-      if (!cfg.ghAllowWrite) throw new Error('Modo escrita desativado no conector GitHub.');
-      if (cfg.ghConfirmWrite) {
-        if (!confirm('Confirmar gravação completa e commit em ' + repo + '/' + input.path + '?\n\n' + (input.commit_message || ''))) {
-          return 'Commit cancelado pelo usuário.';
-        }
-      }
-      return await ghCommitFile(repo, branch, input.path, String(input.content ?? ''), input.commit_message || ('Atualizar ' + input.path));
+      if (!isWritePermittedByPolicy()) throw new Error('Modo somente leitura ativo.');
+      const appr = await requestToolApproval({
+        tool: 'create_or_update_file', target: 'GitHub (' + repo + ')', path: input.path,
+        commitMessage: input.commit_message || ('Atualizar ' + input.path),
+        preview: String(input.content ?? '')
+      });
+      if (!appr.allowed) return 'Commit recusado pelo usuário: ' + appr.reason;
+      const out = await ghCommitFile(repo, branch, input.path, String(input.content ?? ''), input.commit_message || ('Atualizar ' + input.path));
+      botMsg.changedFiles = Array.from(new Set([...(botMsg.changedFiles || []), input.path]));
+      return out;
+    }
+    if (name === 'delete_file') {
+      if (!isWritePermittedByPolicy()) throw new Error('Modo somente leitura ativo.');
+      const appr = await requestToolApproval({
+        tool: 'delete_file', target: 'GitHub (' + repo + ')', path: input.path,
+        commitMessage: input.commit_message || ('Remover ' + input.path),
+        preview: 'ATENÇÃO: Este arquivo será apagado do repositório GitHub: ' + input.path
+      });
+      if (!appr.allowed) return 'Exclusão recusada pelo usuário: ' + appr.reason;
+      const out = await ghDeleteFile(repo, branch, input.path, input.commit_message || ('Remover ' + input.path));
+      botMsg.changedFiles = Array.from(new Set([...(botMsg.changedFiles || []), '(del) ' + input.path]));
+      return out;
     }
     throw new Error('Ferramenta desconhecida: ' + name);
   }
@@ -3713,19 +4816,235 @@ aside.drawer.open{transform:translateX(0)}
     closeOverlays();
   });
 
-  // Chats Management
+
+  function updateGhAuthBanner() {
+    const banner = $('ghAuthUserBanner');
+    const txt = $('ghAuthUserText');
+    if (!banner || !txt) return;
+    if (getGhToken() && cfg.ghUserLogin) {
+      banner.classList.add('show');
+      txt.textContent = '✅ Autorizado no GitHub como @' + cfg.ghUserLogin;
+    } else if (getGhToken()) {
+      banner.classList.add('show');
+      txt.textContent = '✅ Token GitHub ativo';
+    } else {
+      banner.classList.remove('show');
+    }
+  }
+
+  async function verifyGhUserAndLoadRepos() {
+    const tok = getGhToken();
+    if (!tok) return setGhModalStatus('Cole seu token autorizado do GitHub primeiro.', 'err');
+    setGhModalStatus('Validando autorização no GitHub...');
+    try {
+      const uRes = await fetch('https://api.github.com/user', { headers: ghHeaders() });
+      const uData = await uRes.json();
+      if (!uRes.ok) throw new Error(explainGhError(uRes.status, uData.message));
+      cfg.ghUserLogin = uData.login || '';
+      saveJSON(STORE_CFG, cfg);
+      updateGhAuthBanner();
+      $('loadReposBtn').click();
+    } catch (err) {
+      setGhModalStatus('Erro ao validar token: ' + err.message, 'err');
+    }
+  }
+
+  $('ghOpenAuthorizeBtn').addEventListener('click', () => {
+    const authUrl = 'https://github.com/settings/tokens/new?description=Multi-IA+Studio+Code&scopes=repo,gist,read:user';
+    window.open(authUrl, '_blank', 'noopener,noreferrer');
+    setGhModalStatus('Tela do GitHub aberta! Clique em "Generate token", copie o token gerado e volte clicando em "📋 Colar & Autorizar".', 'ok');
+  });
+
+  $('ghPasteAuthorizeBtn').addEventListener('click', async () => {
+    let tok = $('ghToken').value.trim();
+    if (!tok && navigator.clipboard?.readText) {
+      try {
+        const clip = (await navigator.clipboard.readText()).trim();
+        if (clip && /^(ghp_|gho_|github_pat_)/i.test(clip)) {
+          tok = clip;
+          $('ghToken').value = tok;
+        }
+      } catch {}
+    }
+    if (!tok) return setGhModalStatus('Cole o token copiado do GitHub no campo "Token autorizado do GitHub" abaixo e clique novamente.', 'err');
+    setGhToken(tok);
+    await verifyGhUserAndLoadRepos();
+  });
+
+  $('ghReloadReposQuickBtn').addEventListener('click', () => $('loadReposBtn').click());
+
+  $('ghDlWorkerBtn').addEventListener('click', () => {
+    triggerDownload(new Blob([GH_OAUTH_WORKER_SRC], { type: 'application/javascript;charset=utf-8' }), 'gh-oauth-worker.js');
+  });
+
+  let deviceFlowTimer = null;
+  let activeDeviceUrl = 'https://github.com/login/device';
+
+  $('ghOpenDeviceUrlBtn').addEventListener('click', () => {
+    window.open(activeDeviceUrl, '_blank', 'noopener,noreferrer');
+  });
+  $('ghCopyDeviceCodeBtn').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('ghDeviceCodeVal').textContent.trim()); $('ghCopyDeviceCodeBtn').textContent = '✓ Copiado'; setTimeout(() => $('ghCopyDeviceCodeBtn').textContent = '📋 Copiar código', 1400); } catch {}
+  });
+
+  $('ghStartDeviceFlowBtn').addEventListener('click', async () => {
+    saveCfgFromUI();
+    const clientId = $('ghOauthClientId').value.trim();
+    const workerUrl = $('ghOauthWorkerUrl').value.trim().replace(/\/+$/, '');
+    if (!clientId || !workerUrl) {
+      return setGhModalStatus('Informe o GitHub Client ID e a URL do seu Cloudflare Worker para usar OAuth Device Flow (ou use o botão 1-Clique acima).', 'err');
+    }
+    if (deviceFlowTimer) { clearInterval(deviceFlowTimer); deviceFlowTimer = null; }
+    setGhModalStatus('Solicitando código de autorização ao GitHub...');
+    try {
+      const res = await fetch(workerUrl + '/device', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ client_id: clientId, scope: 'repo gist read:user' })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.device_code) throw new Error(data.error_description || data.error || ('HTTP ' + res.status));
+      activeDeviceUrl = data.verification_uri || 'https://github.com/login/device';
+      $('ghDeviceCodeVal').textContent = data.user_code;
+      $('ghDeviceCodeBox').classList.add('show');
+      $('ghDevicePollStatus').textContent = 'Aguardando você clicar em "Authorize" no GitHub...';
+      window.open(activeDeviceUrl, '_blank', 'noopener,noreferrer');
+
+      const intervalMs = Math.max(5000, (Number(data.interval) || 5) * 1000);
+      deviceFlowTimer = setInterval(async () => {
+        try {
+          const pRes = await fetch(workerUrl + '/token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+              client_id: clientId,
+              device_code: data.device_code,
+              grant_type: 'urn:ietf:params:oauth:grant-type:device_code'
+            })
+          });
+          const pData = await pRes.json();
+          if (pData.access_token) {
+            clearInterval(deviceFlowTimer); deviceFlowTimer = null;
+            $('ghToken').value = pData.access_token;
+            setGhToken(pData.access_token);
+            $('ghDeviceCodeBox').classList.remove('show');
+            setGhModalStatus('Autorizado com sucesso via GitHub OAuth!', 'ok');
+            await verifyGhUserAndLoadRepos();
+          } else if (pData.error && pData.error !== 'authorization_pending' && pData.error !== 'slow_down') {
+            clearInterval(deviceFlowTimer); deviceFlowTimer = null;
+            $('ghDevicePollStatus').textContent = 'Autorização encerrada: ' + (pData.error_description || pData.error);
+          }
+        } catch {}
+      }, intervalMs);
+    } catch (err) {
+      setGhModalStatus('Erro OAuth Device Flow: ' + err.message, 'err');
+    }
+  });
+
+  function setPcModalStatus(text, cls = '') {
+    const el = $('pcModalStatus');
+    el.textContent = text;
+    el.className = 'status-msg ' + cls;
+  }
+
+  $('codeGhBtn').addEventListener('click', () => $('openGhModalBtn').click());
+  $('codePcBtn').addEventListener('click', () => { closeOverlays(); $('pcModal').classList.add('open'); $('backdrop').classList.add('show'); });
+  $('closePcModalBtn').addEventListener('click', closeOverlays);
+
+  $('dlBridgeAgentBtn').addEventListener('click', () => {
+    triggerDownload(new Blob([BRIDGE_AGENT_JS_SRC], { type: 'application/javascript;charset=utf-8' }), 'bridge-agent.js');
+    setPcModalStatus('Baixado bridge-agent.js! Rode "node bridge-agent.js" no computador/Termux.', 'ok');
+  });
+
+  async function validatePcBridge(saveAndClose = false) {
+    const url = $('pcBridgeUrl').value.trim().replace(/\/+$/, '');
+    const tok = $('pcBridgeToken').value.trim();
+    if (!url || !tok) return setPcModalStatus('Informe a URL do computador/túnel e o Token de pareamento.', 'err');
+    cfg.pcBridgeUrl = url;
+    setPcToken(tok);
+    setPcModalStatus('Conectando a ' + url + '...');
+    try {
+      const info = await pcBridgeCall('/health', null);
+      cfg.pcInfo = info;
+      setPcModalStatus('Conectado! ' + info.hostname + ' (' + info.platform + ') • Pasta: ' + info.cwd, 'ok');
+      if (saveAndClose) {
+        cfg.pcConnected = true;
+        saveJSON(STORE_CFG, cfg);
+        updateHeaderStatus();
+        setTimeout(closeOverlays, 350);
+      }
+    } catch (err) {
+      let msg = err.message;
+      if (location.protocol === 'https:' && url.startsWith('http://') && !url.includes('localhost') && !url.includes('127.0.0.1')) {
+        msg += ' — Sites HTTPS (GitHub Pages) bloqueiam conexões HTTP externas; use cloudflared tunnel para obter URL https://.';
+      }
+      setPcModalStatus('Falha ao conectar: ' + msg, 'err');
+    }
+  }
+
+  $('testPcBtn').addEventListener('click', () => validatePcBridge(false));
+  $('connectPcBtn').addEventListener('click', () => validatePcBridge(true));
+  $('disconnectPcBtn').addEventListener('click', () => {
+    cfg.pcConnected = false;
+    cfg.pcInfo = null;
+    saveJSON(STORE_CFG, cfg);
+    updateHeaderStatus();
+    closeOverlays();
+  });
+
+  $('modeSwitch').addEventListener('click', e => {
+    const tab = e.target.closest('.mode-tab');
+    if (tab && tab.dataset.mode) switchAppMode(tab.dataset.mode);
+  });
+  $('topCodeToggleBtn').addEventListener('click', () => {
+    switchAppMode(cfg.appMode === 'code' ? 'chat' : 'code');
+  });
+  $('permSwitch').addEventListener('click', e => {
+    const btn = e.target.closest('.perm-btn');
+    if (!btn || !btn.dataset.perm) return;
+    cfg.codePermMode = btn.dataset.perm;
+    if (cfg.codePermMode === 'auto') cfg.ghConfirmWrite = false;
+    if (cfg.codePermMode === 'ask') cfg.ghConfirmWrite = true;
+    saveJSON(STORE_CFG, cfg);
+    renderCodeBar();
+  });
+
+  // Chats Management (separado por modo Chat / Code)
+  function getModeChats() {
+    const mode = cfg.appMode || 'chat';
+    return chats.filter(c => (c.mode || 'chat') === mode);
+  }
   function getActiveChat() {
-    let chat = chats.find(c => c.id === activeChatId);
+    const mode = cfg.appMode || 'chat';
+    let chat = chats.find(c => c.id === activeChatId && (c.mode || 'chat') === mode);
     if (!chat) {
-      chat = { id: uid(), title: 'Nova conversa', createdAt: Date.now(), messages: [] };
+      const pool = getModeChats();
+      chat = pool[0];
+    }
+    if (!chat) {
+      chat = {
+        id: uid(),
+        mode,
+        title: mode === 'code' ? 'Nova tarefa Code' : 'Nova conversa',
+        createdAt: Date.now(),
+        messages: []
+      };
       chats.unshift(chat);
       activeChatId = chat.id;
       saveChatsSafe();
     }
+    activeChatId = chat.id;
     return chat;
   }
   function createNewChat() {
-    const chat = { id: uid(), title: 'Nova conversa', createdAt: Date.now(), messages: [] };
+    const mode = cfg.appMode || 'chat';
+    const chat = {
+      id: uid(),
+      mode,
+      title: mode === 'code' ? 'Nova tarefa Code' : 'Nova conversa',
+      createdAt: Date.now(),
+      messages: []
+    };
     chats.unshift(chat);
     activeChatId = chat.id;
     saveChatsSafe();
@@ -3736,7 +5055,7 @@ aside.drawer.open{transform:translateX(0)}
   }
   function deleteChat(id) {
     chats = chats.filter(c => c.id !== id);
-    if (activeChatId === id) activeChatId = chats[0]?.id || null;
+    if (activeChatId === id) activeChatId = getModeChats()[0]?.id || null;
     saveChatsSafe();
     getActiveChat();
     renderChatList();
@@ -3746,7 +5065,7 @@ aside.drawer.open{transform:translateX(0)}
   function renderChatList() {
     const list = $('chatList');
     list.innerHTML = '';
-    for (const c of chats) {
+    for (const c of getModeChats()) {
       const item = document.createElement('div');
       item.className = 'chat-item' + (c.id === activeChatId ? ' active' : '');
       const title = document.createElement('span');
@@ -3774,28 +5093,64 @@ aside.drawer.open{transform:translateX(0)}
     if (!chat.messages.length) {
       const empty = document.createElement('div');
       empty.className = 'empty';
-      empty.innerHTML =
-        '<h2>Multi-IA Studio + GitHub Universal</h2>' +
-        '<p>Conecte seu repositório uma vez e <strong>todas as IAs</strong> (CloudNexaPro, OpenRouter :free, DeepSeek, GitHub Models e Puter.js) conseguem ler arquivos, buscar bugs e gerar arquivos baixáveis.</p>' +
-        '<div class="empty-grid">' +
-        '<div class="mini-card" data-jump="cloudnexa|claude-opus-5"><strong>CloudNexaPro</strong><span>Todos os modelos Claude</span></div>' +
-        '<div class="mini-card" data-jump="openrouter|meta-llama/llama-3.3-70b-instruct:free"><strong>Llama 3.3 70B</strong><span>OpenRouter • Grátis (:free)</span></div>' +
-        '<div class="mini-card" data-jump="github_models|DeepSeek-V3-0324"><strong>DeepSeek V3</strong><span>GitHub Models • Grátis</span></div>' +
-        '<div class="mini-card" data-jump="puter|deepseek-chat"><strong>Puter.js</strong><span>Sem Key + GitHub Universal</span></div>' +
-        '</div>' +
-        '<div class="empty-actions">' +
-        '<button class="btn primary" type="button" id="emptyGhBtn">🔗 Conectar GitHub</button>' +
-        '<button class="btn" type="button" id="emptyCfgBtn">⚙ API Key / Config</button>' +
-        '</div>';
-      box.appendChild(empty);
-      empty.querySelectorAll('.mini-card').forEach(card => {
-        card.addEventListener('click', () => {
-          const [prov, mod] = card.dataset.jump.split('|');
-          switchProvider(prov, mod);
+      if (cfg.appMode === 'code') {
+        empty.innerHTML =
+          '<h2>&lt;/&gt; Modo Code — Agente Autônomo</h2>' +
+          '<p>Conecte seu <strong>GitHub</strong> ou seu <strong>Computador / Termux</strong>, escolha <strong>🛡️ Pedir permissão</strong> (com Diff visual) ou <strong>⚡ Automático</strong> e comande correções reais no projeto.</p>' +
+          '<div class="empty-grid">' +
+          '<div class="mini-card" data-code-act="gh"><strong>Autorizar GitHub</strong><span>Conecta na tela do GitHub + lê e commita</span></div>' +
+          '<div class="mini-card" data-code-act="pc"><strong>Conectar Computador</strong><span>Edita arquivos e roda comandos no PC/Termux</span></div>' +
+          '<div class="mini-card" data-code-act="auto"><strong>Modo Automático</strong><span>IA corrige e prossegue sozinha até concluir</span></div>' +
+          '<div class="mini-card" data-code-act="ask"><strong>Pedir Permissão</strong><span>Mostra Diff verde/vermelho antes de gravar</span></div>' +
+          '</div>' +
+          '<div class="empty-actions">' +
+          '<button class="btn primary" type="button" id="emptyGhBtn">🐙 Autorizar GitHub</button>' +
+          '<button class="btn" type="button" id="emptyPcBtn">💻 Conectar PC</button>' +
+          '<button class="btn" type="button" id="emptyCfgBtn">⚙ API Key</button>' +
+          '</div>';
+        box.appendChild(empty);
+        empty.querySelectorAll('.mini-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const act = card.dataset.codeAct;
+            if (act === 'gh') $('openGhModalBtn').click();
+            else if (act === 'pc') $('codePcBtn').click();
+            else if (act === 'auto' || act === 'ask') {
+              cfg.codePermMode = act;
+              cfg.ghConfirmWrite = (act === 'ask');
+              saveJSON(STORE_CFG, cfg);
+              renderCodeBar();
+            }
+          });
         });
-      });
-      $('emptyCfgBtn').addEventListener('click', () => $('openCfgBtn').click());
-      $('emptyGhBtn').addEventListener('click', () => $('openGhModalBtn').click());
+        $('emptyGhBtn').addEventListener('click', () => $('openGhModalBtn').click());
+        $('emptyPcBtn').addEventListener('click', () => $('codePcBtn').click());
+        $('emptyCfgBtn').addEventListener('click', () => $('openCfgBtn').click());
+      } else {
+        empty.innerHTML =
+          '<h2>Multi-IA Studio + Modo Code</h2>' +
+          '<p>Use todas as IAs em <strong>100% da capacidade real</strong> (Visão, PDF, Raciocínio, Arquivos e GitHub) ou alterne para a aba <strong>&lt;/&gt; Code</strong> na lateral para programação autônoma.</p>' +
+          '<div class="empty-grid">' +
+          '<div class="mini-card" data-jump="cloudnexa|claude-opus-5"><strong>CloudNexaPro</strong><span>Claude Opus / Sonnet • 100%</span></div>' +
+          '<div class="mini-card" data-jump="google_gemini|gemini-2.5-flash"><strong>Gemini 2.5 Flash</strong><span>Google AI Studio • Grátis + Visão</span></div>' +
+          '<div class="mini-card" data-jump="groq|meta-llama/llama-4-scout-17b-16e-instruct"><strong>Llama 4 Scout</strong><span>Groq • Grátis + Visão</span></div>' +
+          '<div class="mini-card" data-jump="openrouter|meta-llama/llama-3.3-70b-instruct:free"><strong>OpenRouter :free</strong><span>Llama 3.3 / DeepSeek Grátis</span></div>' +
+          '</div>' +
+          '<div class="empty-actions">' +
+          '<button class="btn primary" type="button" id="emptyCodeBtn">&lt;/&gt; Abrir Modo Code</button>' +
+          '<button class="btn" type="button" id="emptyGhBtn">🔗 Conectar GitHub</button>' +
+          '<button class="btn" type="button" id="emptyCfgBtn">⚙ API Key / Config</button>' +
+          '</div>';
+        box.appendChild(empty);
+        empty.querySelectorAll('.mini-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const [prov, mod] = card.dataset.jump.split('|');
+            switchProvider(prov, mod);
+          });
+        });
+        $('emptyCodeBtn').addEventListener('click', () => switchAppMode('code'));
+        $('emptyCfgBtn').addEventListener('click', () => $('openCfgBtn').click());
+        $('emptyGhBtn').addEventListener('click', () => $('openGhModalBtn').click());
+      }
       return;
     }
 
@@ -3875,11 +5230,37 @@ aside.drawer.open{transform:translateX(0)}
   function renderBotContent(bubble, m) {
     let html = '';
     if (m.thinking) {
-      html += '<details class="thinking-card"><summary>Raciocínio do modelo</summary><div class="thinking-body">' +
+      html += '<details class="thinking-card"><summary>🧠 Raciocínio do modelo</summary><div class="thinking-body">' +
               escapeHtml(m.thinking) + '</div></details>';
     }
+
+    // 1) MENSAGEM PRINCIPAL DA IA (sempre em destaque no topo)
+    const displayContent = (m.content || '').replace(/\[\[TOOL\]\][\s\S]*?(\[\[\/TOOL\]\]|$)/g, '').trim();
+    const runningLog = Array.isArray(m.toolLogs) ? m.toolLogs.find(t => t.status === 'run') : null;
+    const placeholder = runningLog
+      ? ('*Executando ações no projeto... aguardando conclusão do log abaixo.*')
+      : ((m.toolLogs?.length || m.generatedFiles?.length || m.thinking) ? '' : 'Gerando...');
+    html += '<div class="md">' + renderMarkdown(displayContent || placeholder) + '</div>';
+
+    // 2) TICKER AO VIVO (somente enquanto algum comando está em execução)
+    if (runningLog) {
+      html += '<div class="cmd-live-ticker"><span>⚡</span><span>Executando: ' + escapeHtml(runningLog.label) + '</span></div>';
+    }
+
+    // 3) LOG DE COMANDOS MINIMIZADO ABAIXO DA MENSAGEM PRINCIPAL
     if (Array.isArray(m.toolLogs) && m.toolLogs.length) {
-      html += '<div class="tool-list">';
+      const total = m.toolLogs.length;
+      const okCount = m.toolLogs.filter(t => t.status === 'ok').length;
+      const errCount = m.toolLogs.filter(t => t.status === 'err').length;
+      const runCount = m.toolLogs.filter(t => t.status === 'run').length;
+      const statusLabel = runCount > 0
+        ? ('EM EXECUÇÃO (' + okCount + '/' + total + ')')
+        : (errCount > 0 ? (okCount + ' OK • ' + errCount + ' ERRO') : (okCount + '/' + total + ' OK'));
+
+      html += '<details class="cmd-log-drawer"><summary>' +
+              '<span class="cmd-log-sum-left"><span>▶ LOG DE COMANDOS</span><span class="tool-badge ' + (runCount ? 'run' : (errCount ? 'err' : 'ok')) + '">' + statusLabel + '</span></span>' +
+              '<span class="cmd-log-sum-right">' + total + (total === 1 ? ' comando' : ' comandos') + ' • clique para expandir</span>' +
+              '</summary><div class="cmd-log-body">';
       for (const tl of m.toolLogs) {
         const badgeCls = tl.status === 'ok' ? 'ok' : tl.status === 'err' ? 'err' : 'run';
         const badgeTxt = tl.status === 'ok' ? 'OK' : tl.status === 'err' ? 'ERRO' : '...';
@@ -3888,12 +5269,20 @@ aside.drawer.open{transform:translateX(0)}
                 '<span>' + escapeHtml(tl.label) + '</span></summary>' +
                 '<div class="tool-detail">' + escapeHtml(tl.detail || 'Executando...') + '</div></details>';
       }
-      html += '</div>';
+      html += '</div></details>';
     }
-    // Esconde tags [[TOOL]] incompletas durante streaming
-    const displayContent = (m.content || '').replace(/\[\[TOOL\]\][\s\S]*?(\[\[\/TOOL\]\]|$)/g, '').trim();
-    const placeholder = (m.toolLogs?.length || m.generatedFiles?.length || m.thinking) ? '' : 'Gerando...';
-    html += '<div class="md">' + renderMarkdown(displayContent || placeholder) + '</div>';
+
+    // 4) RESUMO PADRÃO DE PROCESSO CONCLUÍDO
+    if (m.processDone && Array.isArray(m.toolLogs) && m.toolLogs.length) {
+      const changed = Array.isArray(m.changedFiles) && m.changedFiles.length
+        ? (' • Alterados: ' + m.changedFiles.join(', '))
+        : '';
+      const modeInfo = m.permSnapshot ? (' • Permissão: ' + (m.permSnapshot === 'auto' ? 'Automático' : m.permSnapshot === 'ask' ? 'Pedir' : 'Leitura')) : '';
+      html += '<div class="code-process-done">' +
+              '<span>✅ PROCESSO CONCLUÍDO • ' + m.toolLogs.length + ' comando(s) no log' + escapeHtml(changed) + escapeHtml(modeInfo) + '</span>' +
+              '</div>';
+    }
+
     bubble.innerHTML = html;
     renderGeneratedFilesSection(bubble, m.generatedFiles);
   }
@@ -4014,27 +5403,56 @@ aside.drawer.open{transform:translateX(0)}
   // =========================================================================
   function buildSystemPrompt(repoSummaryText, forceUniversalInstructions) {
     const parts = [];
+    const isCode = cfg.appMode === 'code';
     const hasGh = cfg.ghConnected && cfg.ghRepo && cfg.ghToolsEnabled;
+    const hasPc = cfg.pcConnected && cfg.pcBridgeUrl;
     const hasFiles = cfg.fileToolsEnabled;
+    const allowEdits = isCode ? (cfg.codePermMode !== 'readonly') : !!cfg.ghAllowWrite;
     const useUniversal = cfg.universalAgentMode && (forceUniversalInstructions || cfg.protocol === 'puter');
+
+    if (isCode) {
+      const permDesc = cfg.codePermMode === 'auto'
+        ? 'PERMISSÃO AUTOMÁTICA ATIVA: você tem autorização total do usuário para investigar, tomar decisões técnicas, corrigir bugs, aplicar patches, criar arquivos, fazer commits e executar comandos em sequência até finalizar 100% da tarefa sem precisar parar para perguntar.'
+        : (cfg.codePermMode === 'ask'
+          ? 'MODO PEDIR PERMISSÃO ATIVO: execute as leituras/buscas normalmente e, ao propor alterações ou comandos, chame a ferramenta diretamente — a interface exibirá o Diff visual ao usuário para aprovação antes de aplicar.'
+          : 'MODO SOMENTE LEITURA ATIVO: inspecione o código, diagnostique e entregue o plano exato de correção sem tentar gravar.');
+      parts.push(
+        'VOCÊ ESTÁ NO MODO CODE (AGENTE DE ENGENHARIA DE SOFTWARE AUTÔNOMO — ESTILO CLAUDE CODE).\n' +
+        permDesc + '\n' +
+        'Diretrizes obrigatórias do Modo Code:\n' +
+        '1. Inspecione o código real antes de alterar (use list_files, get_file_outline, search_repo, search_file, read_file).\n' +
+        '2. Prefira edições cirúrgicas (write_file_patch / pc_write_patch) para não quebrar o resto do arquivo.\n' +
+        '3. Ao finalizar TODAS as ações no log de comandos, entregue SEMPRE uma mensagem final clara no formato padrão de relatório de conclusão:\n' +
+        '   ### Resumo do Processo Concluído\n' +
+        '   - **O que foi feito:** lista objetiva das correções/melhorias\n' +
+        '   - **Arquivos alterados/criados:** nomes exatos\n' +
+        '   - **Comandos/Commits executados:** resultado resumido\n' +
+        '   - **Verificação / Próximo passo:** observações importantes se houver.'
+      );
+    }
 
     if (hasGh) {
       parts.push(
         'ACESSO AO GITHUB AUTORIZADO E ATIVO!\n' +
         'Você ESTÁ conectado diretamente ao repositório GitHub "' + cfg.ghRepo + '" (branch "' + cfg.ghBranch + '") através do navegador do usuário.\n' +
-        'NUNCA diga "não consigo acessar o GitHub", "não tenho acesso à internet" ou "cole o código aqui" — use as ferramentas reais abaixo para ler qualquer arquivo do repositório.\n' +
-        'Ferramentas GitHub disponíveis:\n' +
-        '- list_files(path?): lista arquivos e tamanhos.\n' +
-        '- get_file_outline(path): mapa estrutural de arquivos grandes (linhas, tags, funções).\n' +
-        '- search_file(path, query): encontra números de linha de termos/funções.\n' +
-        '- read_file(path, start_line, end_line): lê faixas de linhas sem truncar código (blocos Base64 gigantes são omitidos automaticamente).' +
-        (cfg.ghAllowWrite
-          ? '\n- write_file_patch(path, old_string, new_string, commit_message) e create_or_update_file(path, content, commit_message): commit direto no GitHub.'
-          : '\n(Modo leitura ativo; sugira o código corrigido ou gere o arquivo para download.)')
+        'NUNCA diga "não consigo acessar o GitHub" ou "cole o código aqui" — use as ferramentas reais:\n' +
+        '- list_files(path?), get_file_outline(path), search_repo(query), search_file(path, query), read_file(path, start_line, end_line, include_base64?).' +
+        (allowEdits && getGhToken()
+          ? '\n- write_file_patch(path, old_string, new_string, commit_message), create_or_update_file(path, content, commit_message) e delete_file(path, commit_message): edição e commit direto no GitHub.'
+          : '\n(Sem permissão de escrita ativa no momento; leia e proponha o código ou gere arquivo para download.)')
       );
       if (repoSummaryText) {
         parts.push('MAPA ATUAL DE ARQUIVOS DO REPOSITÓRIO "' + cfg.ghRepo + '@' + cfg.ghBranch + '":\n' + repoSummaryText);
       }
+    }
+
+    if (hasPc) {
+      parts.push(
+        'ACESSO AO COMPUTADOR / DISPOSITIVO REMOTO ATIVO!\n' +
+        'Host: ' + (cfg.pcInfo?.hostname || 'PC') + ' (' + (cfg.pcInfo?.platform || '') + ') • Pasta: ' + (cfg.pcInfo?.cwd || '') + '\n' +
+        'Ferramentas no computador: pc_list_files, pc_read_file, pc_search_files' +
+        (allowEdits ? ', pc_write_patch, pc_write_file, pc_delete_file e pc_run_command (executa terminal/PowerShell/Bash real).' : ' (somente leitura).')
+      );
     }
 
     if (hasFiles) {
@@ -4083,7 +5501,8 @@ aside.drawer.open{transform:translateX(0)}
   function buildOpenAIMessages(chat, sysPrompt, autoPreloadedContext) {
     const out = [];
     if (sysPrompt) out.push({ role: 'system', content: sysPrompt });
-    const textOnlyModel = cfg.provider === 'deepseek' || cfg.protocol === 'puter' || /deepseek-chat|deepseek-r1|deepseek-reasoner|llama-3\.3/i.test(cfg.model);
+    const caps = getModelCapabilities(cfg.provider, cfg.model);
+    const textOnlyModel = !caps.vision;
 
     chat.messages.forEach((m, idx) => {
       const isLastUser = m.role === 'user' && idx === chat.messages.length - 1;
@@ -4101,7 +5520,7 @@ aside.drawer.open{transform:translateX(0)}
                 parts.push({ type: 'image_url', image_url: { url: 'data:' + a.mediaType + ';base64,' + a.data } });
               }
             } else if (a.kind === 'pdf' && a.data) {
-              if (cfg.provider === 'openrouter') {
+              if (caps.pdf && cfg.protocol !== 'puter') {
                 hasRich = true;
                 parts.push({ type: 'file', file: { filename: a.name, file_data: 'data:application/pdf;base64,' + a.data } });
               } else {
@@ -4293,15 +5712,20 @@ aside.drawer.open{transform:translateX(0)}
     return { textAcc, assistantMsgObj, toolUses, inTok, outTok };
   }
 
-  async function callAnthropicTurn(messages, sysPrompt, tools, botMsg, bubble) {
+  async function callAnthropicTurn(messages, sysPrompt, tools, botMsg, bubble, disableThinkingRetry = false) {
     const key = getActiveApiKey();
+    const wantsThinking = cfg.claudeThinkingEnabled && !disableThinkingRetry && /claude-(3-7|sonnet-4|opus-4|.*5)/i.test(cfg.model);
     const payload = {
       model: cfg.model,
       max_tokens: cfg.maxTokens,
-      temperature: Math.min(1, cfg.temperature),
+      temperature: wantsThinking ? 1 : Math.min(1, cfg.temperature),
       messages,
       stream: cfg.stream
     };
+    if (wantsThinking) {
+      const budget = Math.min(10000, Math.max(1024, Math.floor(cfg.maxTokens * 0.4)));
+      payload.thinking = { type: 'enabled', budget_tokens: budget };
+    }
     if (sysPrompt) payload.system = sysPrompt;
     if (tools.length) payload.tools = tools;
 
@@ -4319,6 +5743,9 @@ aside.drawer.open{transform:translateX(0)}
       let errDetail = 'Erro HTTP ' + res.status;
       try { const j = await res.json(); errDetail = j.error?.message || j.message || errDetail; } catch {
         const txt = await res.text().catch(() => ''); if (txt) errDetail += ': ' + txt.slice(0, 260);
+      }
+      if (wantsThinking && /thinking|budget|temperature/i.test(errDetail) && res.status === 400) {
+        return await callAnthropicTurn(messages, sysPrompt, tools, botMsg, bubble, true);
       }
       throw new Error(errDetail);
     }
@@ -4452,6 +5879,11 @@ aside.drawer.open{transform:translateX(0)}
     if (name === 'search_file') return 'search_file ' + (input.path || '') + ' "' + (input.query || '') + '"';
     if (name === 'get_file_outline') return 'get_file_outline ' + (input.path || '');
     if (name === 'list_files') return 'list_files ' + (input.path || '/');
+    if (name === 'search_repo') return 'search_repo "' + (input.query || '') + '"';
+    if (name === 'delete_file') return 'delete_file ' + (input.path || '');
+    if (name === 'pc_run_command') return 'pc_run_command: ' + String(input.command || '').slice(0, 70);
+    if (name === 'pc_search_files') return 'pc_search_files "' + (input.query || '') + '"';
+    if (name.startsWith('pc_')) return name + ' ' + (input.path || '');
     return name + (input.path ? (' ' + input.path) : '');
   }
 
@@ -4465,7 +5897,7 @@ aside.drawer.open{transform:translateX(0)}
     }
 
     const chat = getActiveChat();
-    const botMsg = { role: 'assistant', content: '', thinking: '', toolLogs: [], generatedFiles: [], usage: { input: 0, output: 0 } };
+    const botMsg = { role: 'assistant', content: '', thinking: '', toolLogs: [], generatedFiles: [], changedFiles: [], processDone: false, permSnapshot: cfg.appMode === 'code' ? cfg.codePermMode : '', usage: { input: 0, output: 0 } };
     chat.messages.push(botMsg);
     const { bubble } = appendMessageEl(botMsg, true);
     setSending(true);
@@ -4652,7 +6084,8 @@ aside.drawer.open{transform:translateX(0)}
       }
 
       botMsg.content = botMsg.content.replace(/\[\[TOOL\]\][\s\S]*?\[\[\/TOOL\]\]/g, '').trim();
-      if (!botMsg.content && !botMsg.generatedFiles.length) botMsg.content = '(Resposta vazia recebida da API)';
+      if (botMsg.toolLogs.length) botMsg.processDone = true;
+      if (!botMsg.content && !botMsg.generatedFiles.length) botMsg.content = '(Processo concluído. Veja os detalhes no log de comandos abaixo.)';
       saveChatsSafe();
       renderMessages();
     } catch (err) {
@@ -4810,7 +6243,7 @@ aside.drawer.open{transform:translateX(0)}
   const PWA_ICON_192_B64 = "iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAFZklEQVR42u3dX2hWdRgH8HPaav8IhmVIkdpGA8vEIEaEuygoi4SyP0hTiLoJQulG6KINjNWVElG7iqAWKRRiXXhVFJQGIcGWmcVkAx1BkBeCN+YGdtfV70d71jmed9vnc/ns2dl5z7vvzt4fz/t7y672NdcKWKVucAkQABAAEAAQAFgt2nNfmPzyYrLe+8O8q8a/fu9pWxbn+cSB29wBQABAAEAAQABY3dqj37DmtZuS9Y0bBpP1jqI7WZ8v/471F8H+8mqmvytz/GB/9vgVnX+uv+yu5vxz/WVXzcev5vp8d+6DZP3YvivuACAAIAAgACAAkBJeBbprw4PJ+sO3v5mstxVl5gfXXC+rOU5b5m9E3T+37scbflwt9ngfGXg1Wd+7/R13ABAAEAAQABAASL/IDurMzHKwMpw6kX4n4ENDa5P1bc9tTtZ/PPprsv7Yia3J+rdDP4fOc6Go5p2J7gD4FwgEAAQABABWjfAqUFWvvmlNg0O3hvpPHj2T+cVKz/B8NTQV6s/pLHvcAUAAQABAAEAAIGIJs0A9rhqNMwsEAgACAAIAAgBBlc0Cjb7/uKvJddO5xywQCAAIAAgACACEhFeBOjKzQIM7N2Z+QEeyvpD5TCj9+hfTv6XnSXcAEAAQABAAEACIqGwWyOqE/uvZb18gEAAQABAAEAAIiu8LVPQs69UD/Sujf96+QCAAIAAgACAAEBOfBSrNAulvvj+3GukOAAIAAgACAAIAGWaB/qP/4qXztT4B63oHKjn/2SO/NfIL1De8qZnnqzQLBAIAAgACAAIAIY3NAk3vP5esDxy6u97Vg4pWe966bzLUP/LL/cn6n5emk/Xo6lBTdvcfT9YPz+yo9fkyCwQCAAIAAgACAEGNzQLlNLU6VJXxuV3J+kgxHTrO3js/Cx1//XBfsv5i/9fJ+thYf+h8RkdnQv1mgcC/QCAAIAAgANBiGpsFuufQ5mT97P4zyXrdq0NVaer4ucc7MfNosj5WzFZyPrnj2xcI/AsEAgACAAIALSa8CtRR875ATa0OReXe4TVSnK/5CWut2afG9nEyCwQCAAIAAgACANEX8UF1f0ZYbrUn5+WDzyfr24qtyfrJcmpZP2FVra602vlE+zvMAoEAgACAAIAAQExj+wJVtdqTk1vtqWo2pqrdoeNPmFmgojALBAIAAgACAAIAS3gRH7RQVDMLlFP3ak/dszHvzj2drFf1TrHc+V84Mlvr48rtJj0x3MwsUGfR7Q4AAgACAAIAAgAR8VmgsppZoNy+PdF3ci2X2Zjlcvyo3GeQ1b9rtFkgEAAQABAAEAAIaWwWKNdf92pPrn9d70CynvvE9vz1aeb4fcObkvXd/ccb+sWqeRaotC8QCAAIAAgACAAEX6xnTE3kXn131/rqvtX6x+d2LevjH57ZsUKfL7NAIAAgACAAIAAQEp4Fmq95Fki//sX0mwUCAQABAAEAAYCgxvYF2nPhvZa6EB+vfyV0/lZjmu43CwQCAAIAAgACACGN7Qv0yelTLXYhYuf/9pafkvU3Tj+gfwn90evfYRYIBAAEAAQABABiyq72NddSX/ho5x/Jb/j0m4PJ+veXP6zk1b1+/Yvpf+qWA8n69qFnkvWXvrjDHQAEAAQABAAEgNWt5T4jTL/+xfTbFwgEAAQABAAEAILi+wIV1ewLpF///+u3LxAIAAgACAAIAISEV4E+P/t6sv7CvTcm6/PZfV26Y/1Frv9q5vhdsf4i2F/Z+a/Q65M7n7Ka6zM++WyyfmzfFXcAEAAQABAAEABICe8L9NfsZVeNlrW27+Zk3b5AIAAgACAAIACsetlVIHAHAAEAAQABAAGAFeQfkCeEk7GxLkkAAAAASUVORK5CYII=";
   const PWA_ICON_512_B64 = "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAALwklEQVR42u3dTYhVZRjA8XPy1NyZSyDTB5LYh8NcsCwUQiKcRYF9kFBWIlkQuQnCaDPQohGMsZVDRLmKwIwKiqgWrZKCaoKIwEmnKWYYwUQIciG4yc6ArVsFPejjOef3278+7zn3zvXPu3nL4Wr0YgEAdMpVXgEACAAAQAAAAAIAABAAAIAAAAAEAAAgAAAAAQAACAAAQAAAAAIAABAAAIAAAAAEAADwX6roP3Ds87Oh9au/r30KAAl+66/yEhrs4f03OgEAAAQAACAAAAABAAAIAAAQAACAAAAABAAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAALq0qewOjL10TWn/rLVtC64eKkdD6uryQO79Inl/+HZw/HHz+5Pnh52/45x+dX440+/OPzi+HO/78zf7+f7P0dmj9py/+5QQAABAAAIAAAAAEAAAgAAAAAQAACAAAQAAAAAIAAAQAACAAAAABAAAIAABAAAAAAgAAuLJV2Ru47ZZ7Quvvu+nV0PpVRRl8gR1fXzZ7/6uCDdz199f171/698f3L3X9/YMXQuv3Pvi6EwAAQAAAAAIAABAAAIAAAAAEAAAgAAAAAQAACAAAEAAAgAAAAAQAACAAAAABAAAIAADgylZlb6BXjvgUgE768buzofX3TtwQWr/1yY2h9T988kto/QPfbQqt/3ri59TPb6WonQAAAAIAABAAAIAAAAAEAAAgAAAAAQAACAAAQAAAAAIAABAAAIAAAAAEAAAIAABAAAAA7VZlb6Dp9ykD/F9bJq5PnT/7yXzwP5AytP7LibnU+VG9su8EAAAQAACAAAAABAAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAAIAAAQAAAAAIAAGi3KnsDTb9PGYBuWilqJwAAgAAAAAQAACAAAAABAAAIAABAAAAAAgAAEAAAgAAAAAQAACAAAAABAAACAAAQAABAu1XZG4jep7zvrYd8igBcdr1n+k4AAAABAAAIAABAAAAAAgAAEAAAgAAAAAQAACAAAAABAAAIAABAAAAAAgAABAAAIAAAgHarsjcwVMbuU96y49bgCxgKrV8pLphvvvnmm9/B+Xf1H3ECAAAIAABAAAAAAgAAEAAAgAAAAAQAACAAAAABAAAIAABAAAAAAgAAEAAAIAAAAAEAALRblb2BlaIOPoD7rM0333zzzb/883tl3wkAACAAAAABAAAIAABAAAAAAgAAEAAAgAAAAAQAACAAAAABAAAIAABAAACAAAAABAAA0G5V9gZ6Rew+ZfdZm2+++eabnzG/LmonAACAAAAABAAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAAIAAAAAEAAAIAABAAAEC7VdkbWCnr4AO4z9p888033/zLP79X9J0AAAACAAAQAACAAAAABAAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAACAAAQAAAAO1WZW8gep+y+6zNjzh77lSnfwDWrB40+vM/+eGvfsUD1u/e4PcnMr+snQAAAAIAABAAAIAAAAAEAAAgAAAAAQAACAAAQAAAAAIAABAAAIAAAAAEAAAIAABAAAAA7VZlbyB6n3L2fdKLk0uh9YOZ8UY/f/b8s+dOpX5/D9x5LHX+1InNofV/nFsMrV+zepD6+RPz9NgXofUfLG/v9O9Pr+g7AQAABAAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAAIAAAAAEAAAgAABAAAIAAAADarcreQPQ+5ez7pKMWJ5dC6wcz46nP3/T3n+3Q6V2h9VPFYur+9677KPX5b969PrT+2bGjofXT02Op73/fvuXU+dl//+nzy9oJAAAgAAAAAQAACAAAQAAAAAIAABAAAIAAAAAEAAAgAAAAAQAACAAAQAAAgAAAAAQAANBuVfYGovcpZ98nffvMxtD6hcn50PrFyaXQ+sHMeKPff9N5/tz73I8sbwutny5ONvr9R58/++8/e36v6DsBAAAEAAAgAAAAAQAACAAAQAAAAAIAABAAAIAAAAAEAAAgAAAAAQAACAAAEAAAgAAAANqtyt7AUPA+5abfJ337zMbQ+oXJ+dD6xcml0PrBzHjq+882dWJzbH1xquM/QM2+T977v9Dt+WXtBAAAEAAAgAAAAAQAACAAAAABAAAIAABAAAAAAgAAEAAAgAAAAAQAACAAAEAAAAACAABotyp7A9H7lJt+n/TC5Hzq+99zcGdo/dZiU2j9bDnnr7DDmn6fvPc/1On5Q0XfCQAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAAIAAAAAEAAAgAAEAAAIAAAAAEAADQblX2BnrB+5Sz75NemJxPfX97Du5MnT9bzqW+/2wH7jyWOn/qxOaG/wA1+z755v8H0Oz3nz6/rJ0AAAACAAAQAACAAAAABAAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAACAAAQAAAAO1WZW9gpaiDD5B7n3TUnoM7U+fPlnOdfv/Z3jj9WGj9VHGq0c8f/fx///Bkp78/09NjofVHdl9o9N9/9vxeMeIEAAAQAACAAAAABAAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAAIAAAQAAAAAIAAGi3KnsDvbIfWp99n/RgZjy0fmuxKbR+tpxLff7s99/8P0DPT55nx46G1h9Z3tbp35+VonYCAAAIAABAAAAAAgAAEAAAgAAAAAQAACAAAAABAAAIAABAAAAAAgAAEAAAIAAAAAEAALRblb2B6H3KTb9Perac6/TzR+evWT0Ird+77qPk77/nj1i/e0No/dNjX/hfwO/P/9Yr+04AAAABAAAIAABAAAAAAgAAEAAAgAAAAAQAACAAAAABAAAIAABAAAAAAgAABAAAIAAAgHarov/A3JHofcojofVNv0/a/Nz5h07v8vwdfv4Plrf7+zM/ML92AgAACAAAQAAAAAIAABAAAIAAAAAEAAAgAAAAAQAACAAAQAAAAAIAABAAACAAAAABAAC0W5W9gTp4n7L7rM0333zzzc+Y3yv7TgAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAAIAAAAAEAAAgAAEAAAAACAAAEAAAgAACAdquyNxC9Tzn7Pulnfn/TtyjRuzc/n/r5u0/dfPO7PL92AgAACAAAQAAAAAIAABAAAIAAAAAEAAAgAAAAAQAACAAAQAAAAAIAABAAACAAAAABAAC0W5W9geh9ytn3Sb93/EffotQvcO7n/9pdP4XWv3L8bvPNN7+hf/9DZd8JAAAgAAAAAQAACAAAQAAAAAIAABAAAIAAAAAEAAAgAAAAAQAACAAAQAAAgAAAAAQAANBu5XA1ejHyDxzecSa0gfe/Ohha/+35d0Lrs++TNt988803v5nzH71uf2j9gxOPh9Y/99laJwAAgAAAAAQAACAAAAABAAACAAAQAACAAAAABAAAIAAAAAEAAAgAAEAAAAACAAAQAADApVVlb2ClqIMP4D5r880333zzL//8Xtl3AgAACAAAQAAAAAIAABAAAIAAAAAEAAAgAAAAAQAACAAAQAAAAAIAABAAACAAAAABAAC0W5W9gV4Ru0/Zfdbmm2+++ebnzK+dAAAAAgAAEAAAgAAAAAQAACAAAAABAAAIAABAAAAAAgAAEAAAgAAAAAQAAAgAAEAAAADtVmVv4OOFl0Prn7rj6tD6Onif9FA5kju/iM7/O/j8w7nzi+T5jf/8ff99/xPff9ns7/+hY0+E1n/64l9OAAAAAQAACAAAQAAAAAIAABAAAIAAAAAEAAAgAABAAAAAAgAAEAAAgAAAAAQAACAAAIArWzlcjV6M/AOHd5wJbeDPk+d9CgB0zg3rrw2tf+6ztU4AAAABAAAIAABAAAAAAgAABAAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAAIAAAgEurHK5GL3oNAOAEAAAQAACAAAAABAAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAAIAAAAAEAAAgAAOBf/gEkk4cTu64RNgAAAABJRU5ErkJggg==";
   const PWA_MANIFEST_JSON = "{\n  \"name\": \"Multi-IA Studio\",\n  \"short_name\": \"Multi-IA\",\n  \"description\": \"Chat Multi-IA com GitHub Universal, Skins Pixeladas e Gerador de Arquivos\",\n  \"start_url\": \"./\",\n  \"scope\": \"./\",\n  \"display\": \"standalone\",\n  \"orientation\": \"any\",\n  \"background_color\": \"#090412\",\n  \"theme_color\": \"#180933\",\n  \"icons\": [\n    {\n      \"src\": \"./icon-192.png\",\n      \"sizes\": \"192x192\",\n      \"type\": \"image/png\",\n      \"purpose\": \"any maskable\"\n    },\n    {\n      \"src\": \"./icon-512.png\",\n      \"sizes\": \"512x512\",\n      \"type\": \"image/png\",\n      \"purpose\": \"any maskable\"\n    }\n  ]\n}\n";
-  const PWA_SW_JS = "const CACHE_NAME = 'multi-ia-studio-v8';\nconst SHELL_ASSETS = [\n  './',\n  './index.html',\n  './manifest.json',\n  './icon-192.png',\n  './icon-512.png'\n];\n\nself.addEventListener('install', event => {\n  event.waitUntil(\n    caches.open(CACHE_NAME)\n      .then(cache => cache.addAll(SHELL_ASSETS).catch(() => {}))\n      .then(() => self.skipWaiting())\n  );\n});\n\nself.addEventListener('activate', event => {\n  event.waitUntil(\n    caches.keys()\n      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))\n      .then(() => self.clients.claim())\n  );\n});\n\nself.addEventListener('fetch', event => {\n  const req = event.request;\n  if (req.method !== 'GET') return;\n\n  const url = new URL(req.url);\n  // Nunca intercepta APIs externas (Claude, OpenRouter, DeepSeek, GitHub, Puter, Google Fonts)\n  if (url.origin !== self.location.origin) return;\n\n  // Network-first para HTML/navega\u00e7\u00e3o (sempre pega a vers\u00e3o nova no GitHub Pages)\n  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {\n    event.respondWith(\n      fetch(req)\n        .then(res => {\n          if (res && res.ok) {\n            const clone = res.clone();\n            caches.open(CACHE_NAME).then(c => c.put(req, clone)).catch(() => {});\n          }\n          return res;\n        })\n        .catch(() => caches.match(req).then(m => m || caches.match('./index.html')))\n    );\n    return;\n  }\n\n  // Cache-first com atualiza\u00e7\u00e3o em segundo plano para \u00edcones e manifest\n  event.respondWith(\n    caches.match(req).then(cached => {\n      const networkFetch = fetch(req).then(res => {\n        if (res && res.ok) {\n          const clone = res.clone();\n          caches.open(CACHE_NAME).then(c => c.put(req, clone)).catch(() => {});\n        }\n        return res;\n      }).catch(() => cached);\n      return cached || networkFetch;\n    })\n  );\n});\n";
+  const PWA_SW_JS = "const CACHE_NAME = 'multi-ia-studio-v10';\nconst SHELL_ASSETS = [\n  './',\n  './index.html',\n  './manifest.json',\n  './icon-192.png',\n  './icon-512.png'\n];\n\nself.addEventListener('install', event => {\n  event.waitUntil(\n    caches.open(CACHE_NAME)\n      .then(cache => cache.addAll(SHELL_ASSETS).catch(() => {}))\n      .then(() => self.skipWaiting())\n  );\n});\n\nself.addEventListener('activate', event => {\n  event.waitUntil(\n    caches.keys()\n      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))\n      .then(() => self.clients.claim())\n  );\n});\n\nself.addEventListener('fetch', event => {\n  const req = event.request;\n  if (req.method !== 'GET') return;\n\n  const url = new URL(req.url);\n  // Nunca intercepta APIs externas (Claude, OpenRouter, DeepSeek, GitHub, Puter, Google Fonts)\n  if (url.origin !== self.location.origin) return;\n\n  // Network-first para HTML/navega\u00e7\u00e3o (sempre pega a vers\u00e3o nova no GitHub Pages)\n  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {\n    event.respondWith(\n      fetch(req)\n        .then(res => {\n          if (res && res.ok) {\n            const clone = res.clone();\n            caches.open(CACHE_NAME).then(c => c.put(req, clone)).catch(() => {});\n          }\n          return res;\n        })\n        .catch(() => caches.match(req).then(m => m || caches.match('./index.html')))\n    );\n    return;\n  }\n\n  // Cache-first com atualiza\u00e7\u00e3o em segundo plano para \u00edcones e manifest\n  event.respondWith(\n    caches.match(req).then(cached => {\n      const networkFetch = fetch(req).then(res => {\n        if (res && res.ok) {\n          const clone = res.clone();\n          caches.open(CACHE_NAME).then(c => c.put(req, clone)).catch(() => {});\n        }\n        return res;\n      }).catch(() => cached);\n      return cached || networkFetch;\n    })\n  );\n});\n";
 
   let deferredInstallPrompt = null;
   const pwaState = {
@@ -4976,6 +6409,12 @@ aside.drawer.open{transform:translateX(0)}
     renderPwaChecks();
     updatePwaButtons();
   }
+
+
+  // Mobile Sidebar Quick Controls (Theme, PWA & Skins)
+  $('sideThemeBtn').addEventListener('click', () => $('themeBtn').click());
+  $('sidePwaBtn').addEventListener('click', () => { closeOverlays(); openPwaModal(); });
+  $('sideSkinsBtn').addEventListener('click', () => { closeOverlays(); $('openCfgBtn').click(); });
 
   // Init
   loadCfgToUI();
